@@ -1,6 +1,6 @@
 # Story 006 – Úprava a smazání osoby, přidání rodiče, partnera a dítěte
 
-**Stav:** rozpracováno
+**Stav:** čeká na uživatele
 **Větev:** `story/006-edit-delete-person`
 **Implementátor / recenzent:** developer-b / developer-a
 
@@ -267,6 +267,8 @@ V anonymním okně otevřete `http://localhost:4173/`, pak „Otevřít soubor�
 3. Drobnost, `src/model/addRelative.ts` (`partnerCount`) a `src/model/rules.ts` (`partnersOf`): počet partnerů se počítá na dvou místech. Obdobně `src/ui/App.tsx` (`remove`) opakuje pravidlo poslední osoby z `deletePerson`. Bez dopadu na chování.
 
 ## Výsledek testování
+**Výsledný verdikt: PROŠLO** (2026-12-25). Závada 1 byla opravena v `a7f1d9c`, recenze opravy (kolo 2) SCHVÁLENO, tester ji ověřil jako opravenou. Níže je záznam prvního kola.
+
 **Tester, 2026-12-25, po commit `957f996`. Verdikt: VRÁTIT VÝVOJÁŘI** (jedna závada, ostatní AC splněna).
 
 Prohlížeč: Edge headless ovládaný přes DevTools protokol (skutečné vstupy myši a klávesnice, pokud není uvedeno jinak), build z `preview` na `localhost:4173`.
@@ -300,7 +302,7 @@ Prohlížeč: Edge headless ovládaný přes DevTools protokol (skutečné vstup
 | AC25 | SPLNĚNO | Partner předvolený (dítě u Květy, `test`); „Druhý rodič neuveden“ u Bedřicha dala dítě jen jemu. |
 | AC26 | SPLNĚNO | Scénář 5: bez výběru `vyberte, s kým dítě je`; s Danou je Radka u Filipa polorodý sourozenec. |
 | AC27 | SPLNĚNO | Adoptované s partnerem (Květa + Bedřich) i bez (Samota), biologické s partnerem i bez; `adopce` a přerušovaná čára; „nevlastní“ se nenabízí. |
-| AC28 | NESPLNĚNO | Běžný postup funguje (úprava, smazání, přidání → `Neuložené změny`, dotaz u „Nový rodokmen“ i „Otevřít soubor“, varování při F5, uložení příznak zruší). **Závada 1:** při „Uložit soubor“ během mazání může příznak i varování zmizet, ač smazání v souboru není. |
+| AC28 | SPLNĚNO | Po opravě `a7f1d9c` ověřeno testerem: během přípravy stromu po smazání se neuloží nic a `Neuložené změny` zůstane (200 osob, myš i skript). |
 | AC29 | SPLNĚNO | Scénář 10: znovu otevřený soubor má stejné karty, druhé uložení bajt po bajtu shodné, `version` 1. Test v novém souboru (vazby, typy, sňatky). |
 | AC30 | SPLNĚNO | Ukázka: po úpravě i smazání `Upravená ukázková data`, také po uložení. |
 | AC31 | SPLNĚNO | Úsporný soubor 5 242 780 B (odsazený 5 243 476 B) se otevřel, uložil bajt po bajtu stejně a znovu otevřel. |
@@ -343,7 +345,7 @@ V pořádku: přiblížení a oddálení tlačítky, kolečkem a klávesami, pos
 Nové testy: `src/model/story006.acceptance.test.ts` (AC11, AC24, AC26, AC29, AC31). K závadě 1 test nepřidán, aby sada zůstala zelená.
 
 ## Návod pro uživatelský test
-Předat uživateli až po opravě závady 1 a novém otestování. Spuštění a scénáře jsou v části „Pro uživatele“; všechny 1–12 fungovaly tak, jak jsou napsané, beze změny. K tomu:
+Spuštění a scénáře jsou v části „Pro uživatele“; všechny 1–12 fungovaly tak, jak jsou napsané, beze změny. K tomu:
 - Zadávejte jen smyšlené údaje.
 - Ve scénáři 3 po hlášení zavřete formulář přes „Zrušit“ a zahození potvrďte.
 - Ve scénáři 12 se při F5 s neuloženými změnami prohlížeč nejdřív zeptá; to je správně.
