@@ -172,7 +172,30 @@ Testy a čtením souborů ověří tester: všechna pravidla tabulky „Platný 
 **Jak ručně vyzkoušet:** podle „Testovacích scénářů“ výše (`npm run build`, `npm run preview`, `http://localhost:4173/`, soubory z `examples/004/`).
 
 ## Recenze
-(verdikt a výhrady, po kolech)
+
+### Kolo 1 (developer-a, 2026-12-25): SCHVÁLENO
+
+**Ověřeno**
+- `npm run lint`, `typecheck` a `test` (342 testů ve 24 souborech) prošly. Build do samostatné složky prošel a CSP v něm odpovídá `architecture.md`. Závislosti, `config/` ani `index.html` se nezměnily.
+- `rules.ts` a `layout.ts` sdílejí řetězy partnerů i směr hran mezi bloky. Náhodné rodiny se 4–17 osobami (600 přijatých, 9 odmítnutých) neukázaly rozdíl; v přijatých byly všechny osoby rozvrženy. Platnou rodinu, kterou by kontrola odmítla a rozvržení zvládlo, jsem nenašel.
+- Pravidla z tabulky „Platný soubor“ jsou v `parse.ts`, `rules.ts` a `readFile.ts` pokryta.
+- Souběh: ukázka nepřepíše už otevřený soubor (`App.tsx:29`) a z více otevření platí poslední.
+- Bezpečnost: texty ze souboru jdou do stránky jen jako text, dlouhé hodnoty se v hlášení zkracují, v `src` není logování, úložiště ani síťové volání.
+
+**Blokující výhrady:** žádné.
+
+**Drobnosti** (podle závažnosti; neblokují test)
+1. `src/io/saveFile.ts:8` – aplikace umí uložit soubor, který sama neotevře: ukládá se s odsazením a limit 5 MB se při uložení nekontroluje. Ověřeno: 1000 osob s dlouhými poznámkami se v kompaktním zápisu vejde do limitu, po uložení ne. Dnes to vyžaduje ručně připravený soubor blízko limitu, po zavedení úprav (005, 006) to půjde i z aplikace. Návrh: nejpozději v 006 hlídat velikost stejnou konstantou.
+2. `src/io/readFile.ts:33` – zapíše-li někdo do jednoho objektu stejnou položku dvakrát (např. dvě `notes`), `JSON.parse` potichu nechá poslední a uložením se první ztratí. Tabulka to neřeší, ale jde proti smyslu rozhodnutí B1. Návrh: rozhodnout, zda to zapsat jako známé omezení do `data-model.md`.
+3. `src/model/parse.ts:182`, `src/ui/App.tsx:39` – neočekávaná výjimka mimo rozvržení by skončila nezachyceně a uživatel by neviděl žádné hlášení. Konkrétní vstup jsem nenašel. Návrh: obecná pojistka v `openFamily`.
+4. `src/model/layout.ts:93`, `:186` – `unionX` prochází všechna partnerství pro každé partnerství a jejich počet není omezen. 8000 partnerství bez dětí trvá 1,5 s, desítky tisíc by stránku zablokovaly. Jen umělý vstup.
+5. `src/ui/strings.ts:36` – u dvou párů, které jsou navzájem nad sebou, hlášení tvrdí, že jeden partner je potomkem druhého, což neplatí. Návrh: „partneři by museli stát v různých generacích“ nebo podobně.
+6. `src/io/examples.test.ts:3` – test v `io` importuje z `ui`, přitom `model` a `io` mají být na UI nezávislé. Návrh: použít `readFamilyFile` a `layoutTree`, nebo test přesunout do `ui`.
+7. `src/ui/App.tsx:29`, `:39-43` – pravidla „ukázka nepřepíše soubor“ a „po chybě zůstane vše“ nemají unit test. Návrh: vytáhnout přechod stavu do čisté funkce, jak žádá `conventions.md`.
+8. `docs/ai/architecture.md:49` – „kontrolu projde právě to, co jde rozvrhnout“ neplatí pro opakování v partnerství a dvojí rodiče, ty rozvržení nehlídá a test je vynechává. `docs/ai/data-model.md:29` – chybí prázdný řádek před nadpisem. V implementačních poznámkách chybí výsledky kontrol.
+
+**Výkon (k rozhodnutí uživatele, ne výhrada)**
+Umělý strom v Node: 100 osob 0,5 s, 150 osob 0,9 s, 200 osob 7 s. S `elk.layered.thoroughness` 7 místo 30 trvalo 200 osob 2,4 s (vzhled stromu jsem neporovnával); `BRANDES_KOEPF` nepomohl. Možnosti: a) snížit limit osob na zhruba 150–200; b) snížit `thoroughness` u velkých stromů; c) počítat rozvržení ve Web Workeru s ukazatelem průběhu (stránka nezamrzne, CSP to u vlastního skriptu dovoluje). Doporučení: teď a), c) jako samostatná story, pokud budou potřeba větší stromy.
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
