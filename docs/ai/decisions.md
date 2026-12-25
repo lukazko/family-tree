@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
+## 2026-12-25 – CSP a závislosti kostry aplikace
+- **Kontext:** story 001. Přísná CSP se nesnese s vývojovým serverem (Fast Refresh, vkládané styly, WebSocket).
+- **Rozhodnutí:** přísná CSP (nově i `form-action 'none'`) platí v buildu, vývojový server má uvolněnou bez cizích původů. Uživatel schválil vývojové závislosti `@vitejs/plugin-react`, `@types/react`, `@types/react-dom`, `@types/node` (jen bude-li potřeba), `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`.
+- **Důsledky:** bezpečnost se ověřuje vždy na buildu (`npm run build` + `npm run preview`).
+
 ## 2026-12-25 – Projektový manažer jako hlavní agent
 - **Kontext:** uživatel chce komunikovat primárně s jedním agentem, který orchestruje ostatní. Podagent nemůže spouštět další podagenty.
 - **Rozhodnutí:** `project-manager` běží jako hlavní agent session (`.claude/settings.json` → `"agent"`), smí spouštět jen `analyst`, `developer-a`, `developer-b`, `tester`.

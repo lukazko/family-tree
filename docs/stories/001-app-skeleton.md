@@ -1,6 +1,6 @@
 # Story 001 – Kostra aplikace a lokální spuštění
 
-**Stav:** plánováno
+**Stav:** rozpracováno
 **Větev:** `story/001-app-skeleton`
 **Implementátor / recenzent:** developer-a / developer-b
 
@@ -37,7 +37,7 @@ V přískoku:
 
 **Bezpečnost**
 - AC12: `dist/index.html` obsahuje právě jeden CSP meta tag s touto politikou, umístěný v `<head>` před všemi skripty a styly:
-  `default-src 'self'; connect-src 'none'; script-src 'self'; object-src 'none'; base-uri 'none'`
+  `default-src 'self'; connect-src 'none'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`
   Neobsahuje `unsafe-inline` ani `unsafe-eval` a nemá žádný inline skript ani inline styl.
 - AC13: Na adrese z `preview` prohlížeč zablokuje pokus o `fetch` na cizí i vlastní adresu a pokus o načtení cizího skriptu; v konzoli je hlášení o porušení CSP.
 - AC14: Při načtení stránky z `preview` míří všechny požadavky v záložce Síť jen na `localhost:4173`. Zdrojový `index.html`, `src/` a CSS neodkazují na CDN, cizí skripty, fonty, obrázky ani analytiku.
@@ -80,7 +80,7 @@ Ověřuje tester čtením souborů a výpisů: přesné verze a `engines` (AC1),
 **CSP a vývojový server.** Přísná politika se s `npm run dev` nesnese: React plugin vkládá inline skript (Fast Refresh), Vite vkládá styly jako `<style>` a živé obnovování používá WebSocket. Návrh:
 - CSP vkládá do `index.html` malý vlastní plugin ve `vite.config.ts` podle režimu (bez další závislosti).
 - Build (a tedy `preview`): přesně politika z AC12.
-- Dev: `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'`.
+- Dev: `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`.
 - **Bezpečnostní zásady se ověřují vždy na buildu.** Uživatelský akceptační test v tomto i dalších přískocích má proběhnout přes `npm run build` a `npm run preview`.
 
 **Testy:** stačí Vitest v prostředí Node, např. test, že politika pro build odpovídá AC12 a dev politika neobsahuje cizí původ, a test vykreslení `App` přes `react-dom/server`. Není potřeba jsdom ani Testing Library.
@@ -99,26 +99,26 @@ Ověřuje tester čtením souborů a výpisů: přesné verze a `engines` (AC1),
 | `typescript` | vývojová | jazyk, typecheck | schváleno (architecture.md) |
 | `vite` | vývojová | dev server, build, preview | schváleno (architecture.md) |
 | `vitest` | vývojová | testy | schváleno (architecture.md) |
-| `@vitejs/plugin-react` | vývojová | podpora Reactu ve Vite | **potvrdit** (nejmenovaná, plyne z React + Vite) |
-| `@types/react`, `@types/react-dom` | vývojová | typy pro React | **potvrdit** (nejmenované) |
-| `@types/node` | vývojová | typy pro konfiguraci a testy, jen bude-li potřeba | **potvrdit** |
-| `eslint`, `@eslint/js` | vývojová | lint | **potvrdit** (lint vyžaduje Definice hotového, nástroj není určen) |
-| `typescript-eslint` | vývojová | lint TypeScriptu, zákaz `any` | **potvrdit** |
-| `eslint-plugin-react-hooks` | vývojová | kontrola pravidel hooků | **potvrdit** |
+| `@vitejs/plugin-react` | vývojová | podpora Reactu ve Vite | schváleno uživatelem (nejmenovaná, plyne z React + Vite) |
+| `@types/react`, `@types/react-dom` | vývojová | typy pro React | schváleno uživatelem (nejmenované) |
+| `@types/node` | vývojová | typy pro konfiguraci a testy, jen bude-li potřeba | schváleno uživatelem |
+| `eslint`, `@eslint/js` | vývojová | lint | schváleno uživatelem (lint vyžaduje Definice hotového, nástroj není určen) |
+| `typescript-eslint` | vývojová | lint TypeScriptu, zákaz `any` | schváleno uživatelem |
+| `eslint-plugin-react-hooks` | vývojová | kontrola pravidel hooků | schváleno uživatelem |
 
-`decisions.md` zatím žádnou konkrétní závislost neschvaluje. Jakákoli další závislost mimo tabulku vyžaduje nové potvrzení. Zod, `family-chart`, D3 a ELK.js se v tomto přískoku neinstalují.
+Jakákoli další závislost mimo tabulku vyžaduje nové potvrzení. Zod, `family-chart`, D3 a ELK.js se v tomto přískoku neinstalují.
 
 ## Bezpečnostní poznámky
 - Story nepracuje s daty, soubory ani šifrováním. Zakládá ale CSP, o kterou se opírají další přískoky.
 - Uvolněná dev politika platí jen na vývojovém serveru. Do vývojového serveru se nikdy nezadávají skutečná rodinná data.
-- `connect-src 'none'` neblokuje navigaci ani odeslání formuláře. Aplikace žádné nemá; viz otevřená otázka 3.
+- `connect-src 'none'` neblokuje navigaci ani odeslání formuláře; formuláře blokuje `form-action 'none'`.
 - V repozitáři nesmí být `node_modules`, `dist` ani soubory `.env` (už je v `.gitignore`).
 
-## Otevřené otázky
-1. Schvaluje uživatel závislosti označené „potvrdit“?
-2. Souhlasí uživatel, aby vývojový server měl uvolněnou CSP a přísná platila v buildu? Navrhováno ano. Alternativou je vypnout živé obnovování a upravit nástroje, což zhorší vývoj a nic nepřidá k ochraně nasazené aplikace.
-3. Má se do politiky přidat `form-action 'none'` (`default-src` se na formuláře nevztahuje)? Šlo by o zpřísnění proti znění v architecture.md, takže by se upravil i ten a AC12. Doporučení: přidat. Bez rozhodnutí platí znění z AC12.
-4. Je na počítači uživatele nainstalovaný Node.js v aktuální LTS verzi? Pokud ne, je potřeba ho před testem nainstalovat.
+## Rozhodnutí k otevřeným otázkám (uživatel, 2026-12-25)
+1. Závislosti označené „potvrdit“ jsou schváleny.
+2. Vývojový server má uvolněnou CSP, přísná platí v buildu.
+3. Do CSP se přidává `form-action 'none'` (promítnuto do AC12 a dev politiky).
+4. Node.js je nainstalovaný (v26.15.1, npm 11.21.3).
 
 ## Implementační poznámky
 (vyplní vývojář: co a proč, jak ručně vyzkoušet)

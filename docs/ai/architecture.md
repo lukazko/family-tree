@@ -13,7 +13,7 @@ Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v soub
 ## Bezpečnostní zásady
 1. Soubor na disku je **šifrovaný**: AES-256-GCM, klíč z hesla přes PBKDF2-SHA256 (≥ 600 000 iterací), náhodná sůl, nový IV při každém uložení, hlavička souboru jako AAD. Web Crypto API, žádná vlastní kryptografie.
 2. Zapomenuté heslo nejde obnovit (zdokumentovat uživateli v aplikaci).
-3. CSP (meta tag, GitHub Pages neumí hlavičky): `default-src 'self'; connect-src 'none'; script-src 'self'; object-src 'none'; base-uri 'none'`. Žádné cizí zdroje (CDN, fonty, analytika).
+3. CSP (meta tag, GitHub Pages neumí hlavičky): `default-src 'self'; connect-src 'none'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`. Žádné cizí zdroje (CDN, fonty, analytika).
 4. Obsah souboru se vykresluje jen jako text (žádné `innerHTML`, `dangerouslySetInnerHTML`). Vstup se validuje schématem; neplatný soubor se odmítne srozumitelnou chybou.
 5. Heslo ani rozšifrovaná data se nelogují, neukládají do `localStorage`/URL.
 6. V repozitáři jsou jen smyšlená ukázková data.
