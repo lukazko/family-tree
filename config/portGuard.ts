@@ -19,14 +19,16 @@ export function isPortTaken(host: string, port: number): Promise<boolean> {
   })
 }
 
-function guard(httpServer: Pick<Server, 'once' | 'address'> | null): void {
+// Checked only once listening: a check in configureServer would hit our own previous server
+// when Vite restarts after a config change.
+function guard(httpServer: Pick<Server, 'once' | 'address'> | null, isTaken: typeof isPortTaken): void {
   httpServer?.once('listening', () => {
     const bound = httpServer.address()
     if (!bound || typeof bound === 'string') return
     const other = otherLoopback[bound.address]
     if (!other) return
 
-    void isPortTaken(other, bound.port).then((taken) => {
+    void isTaken(other, bound.port).then((taken) => {
       if (!taken) return
       console.error(`Error: Port ${bound.port} is already in use (on ${other}). Stop the other program first.`)
       process.exit(1)
@@ -34,10 +36,10 @@ function guard(httpServer: Pick<Server, 'once' | 'address'> | null): void {
   })
 }
 
-export function portGuardPlugin(): Plugin {
+export function portGuardPlugin(isTaken = isPortTaken): Plugin {
   return {
     name: 'rodokmen-port-guard',
-    configureServer: (server) => guard(server.httpServer),
-    configurePreviewServer: (server) => guard(server.httpServer),
+    configureServer: (server) => guard(server.httpServer, isTaken),
+    configurePreviewServer: (server) => guard(server.httpServer, isTaken),
   }
 }
