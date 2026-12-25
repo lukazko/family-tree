@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
+## 2026-12-25 – Knihovna pro rozvržení stromu: elkjs
+- **Kontext:** story 002. Zvažovány `family-chart` + D3 (karty skládá jako HTML řetězce, zobrazuje okolí jedné osoby), `elkjs` + vlastní vykreslení a vlastní rozvržení.
+- **Rozhodnutí (schválil uživatel):** `elkjs` 0.12.2 (přesná verze), import `elkjs/lib/elk.bundled.js` bez web workeru. Knihovna dostane jen pořadová id a rozměry, texty vykresluje React. Posun a přiblížení jsou vlastní.
+- **Ověření balíku před instalací:** licence `EPL-2.0 OR GPL-3.0-or-later`, žádné závislosti ani `engines`, poslední vydání 2026-11-25. V `elk.bundled.js` není `eval(`, `new Function`, `innerHTML`, `.html(`, `insertAdjacentHTML`, `setAttribute('style'`, `fetch(`, `XMLHttpRequest`, `importScripts` ani práce s `document`. Nálezy: `new Worker(url)` se spustí jen při zadané `workerUrl` (nezadáváme, použije se náhradní „worker“ v hlavním vlákně); `setTimeout` dostává jen funkce; adresy `http://` jsou jmenné prostory a odkazy na licence, nic se nestahuje.
+- **Důsledky:** bundle větší o cca 1,5 MB (Vite to při buildu hlásí jako varování). Distribuovaná aplikace má uvést licenci knihovny (dořešit nejpozději ve story 009).
+
 ## 2026-12-25 – Nástroje a konfigurace kostry aplikace
 - **Kontext:** story 001, implementace.
 - **Rozhodnutí:**
