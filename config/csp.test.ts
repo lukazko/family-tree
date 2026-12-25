@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCsp, devCsp, injectCsp } from './csp'
+import { buildCsp, cspPlugin, devCsp, injectCsp } from './csp'
 
 describe('content security policy', () => {
   it('is strict in the build', () => {
@@ -28,5 +28,23 @@ describe('CSP injection', () => {
 
   it('fails loudly when there is no <head>', () => {
     expect(() => injectCsp('<html></html>', buildCsp)).toThrow()
+  })
+})
+
+describe('CSP plugin', () => {
+  // Vite passes `server` in the context only when the dev server transforms the page.
+  function transform(context: { server?: object }): string {
+    const { handler } = cspPlugin().transformIndexHtml as unknown as {
+      handler: (html: string, context: { server?: object }) => string
+    }
+    return handler('<html><head></head></html>', context)
+  }
+
+  it('uses the strict policy in the build', () => {
+    expect(transform({})).toContain(`content="${buildCsp}"`)
+  })
+
+  it('uses the relaxed policy only on the dev server', () => {
+    expect(transform({ server: {} })).toContain(`content="${devCsp}"`)
   })
 })
