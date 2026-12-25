@@ -6,7 +6,7 @@ Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – 
 - **Kontext:** story 001, implementace.
 - **Rozhodnutí:**
   - TypeScript 6.0 místo 7, protože `typescript-eslint` podporuje jen `<6.1.0`.
-  - `engines`: `^22.13.0 || ^24.0.0 || >=26.0.0` (průnik požadavků Vite, Vitest a ESLint); `@types/node` ve verzi 22 odpovídá minimu a potřebují ho typy Vite a testy.
+  - `engines`: `^22.18.0 || ^24.0.0 || >=26.0.0` (průnik požadavků všech balíčků v `package-lock.json` včetně tranzitivních; dolní mez 22.18 určují `hashery` a `hookified`, které přináší ESLint). Po změně závislostí je potřeba rozsah znovu ověřit; `@types/node` ve verzi 22 odpovídá minimu a potřebují ho typy Vite a testy.
   - Vlastní kontrola obsazeného portu (`config/portGuard.ts`), protože `strictPort` nepozná obsazení druhé adresy `localhost`.
   - Vypnutý `modulePreload.polyfill` (používá `fetch()`), `assetsInlineLimit: 0` (`data:` URL by CSP zablokovala).
   - Vitest běží v `vmThreads`; výchozí nastavení selhává, je-li ve cestě terminálu malé písmeno disku.

@@ -134,10 +134,20 @@ Jakákoli další závislost mimo tabulku vyžaduje nové potvrzení. Zod, `fami
 **Pozor na port 5173:** při implementaci ho na tomto počítači držel Vite server jiného projektu (`127.0.0.1:5173`). Dokud běží, `npm run dev` správně skončí chybou o obsazeném portu; pro scénáře 2–4 je potřeba ho nejdřív ukončit. `preview` (port 4173) tím dotčen není.
 
 **Ověřeno vývojářem** (Windows 11, Node 26.15.1, npm 11.21.3)
-- `npm ci` na čistém klonu, `lint`, `typecheck`, `test` (4 soubory, 8 testů), `build`: bez chyb. Build s úmyslnou typovou chybou skončil chybou.
+- `npm ci` na čistém klonu, `lint`, `typecheck`, `test` (5 souborů, 19 testů), `build`: bez chyb. Build s úmyslnou typovou chybou skončil chybou.
 - `preview` a `dev` (dev na portu 5174 přes `npm run dev -- --port 5174`, protože 5173 byl obsazený) v headless Edge: obsah, `lang`, titulek a vycentrování v pořádku, žádná chyba v konzoli, požadavky jen na `localhost`, živá změna textu bez obnovení.
 - `preview` v headless Edge: `fetch` na cizí i vlastní adresu a cizí skript zablokovány kvůli CSP.
 - Neověřeno: běžné (ne headless) okno prohlížeče, `dev` přímo na portu 5173, Node 22 a 24.
+
+**Opravy po recenzi kola 1**
+1. `engines` zvýšeno na `^22.18.0 || ^24.0.0 || >=26.0.0` v `package.json` i lockfile; ověřeno proti `engines` všech zamčených balíčků (porovnáním vzorku verzí 18.0–32.40).
+2. Pojistka portu má testy pro `dev` i `preview`, oba směry obsazení i volnou adresu. `portGuardPlugin` kvůli tomu volitelně přijímá kontrolní funkci. `config/viteConfig.test.ts` hlídá, že jsou oba pluginy zapojené.
+3. Volba politiky podle režimu má test.
+4. Test nad skutečným `index.html` hlídá, že politika neskončí v komentáři.
+5. Do `portGuard.ts` doplněn komentář, proč se kontroluje až po `listening`.
+6. Kontrola cizích zdrojů nově prochází i `src/` včetně CSS, s oběma druhy uvozovek a `url()`.
+
+U bodů 2–4 a 6 ověřeno, že po záměrném rozbití kódu testy selžou.
 
 ## Recenze
 ### Kolo 1 (developer-b, 2026-12-25): PŘEPRACOVAT
