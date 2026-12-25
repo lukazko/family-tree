@@ -27,6 +27,19 @@
 - Datum je text a smí být neúplné (`1921`, `1921-05`, `1921-05-02`, `about 1890`). Nepoužívat `Date`.
 - Id jsou neprůhledné řetězce, generují se v aplikaci, nikdy se nepřepoužívají.
 
+## Zápis z formuláře
+Texty se oříznou, prázdné položky se vynechají; povinné je `firstName` nebo `lastName` (soubor to nevyžaduje). Datum (`normalizeDate`) se převede, jinak se uloží doslova (jen oříznuté):
+
+| Zapsáno | Uloženo |
+|---|---|
+| `2. 4. 1915`, `2.4.1915` | `1915-04-02` |
+| `5/1921` | `1921-05` |
+| `1921`, `1921-05`, `1915-04-02` | beze změny |
+| `asi` nebo `about` před kterýmkoli tvarem výše | `about …` |
+| `jaro 1920`, `13/1921`, `32. 1. 1920` | beze změny |
+
+Kontroluje se jen měsíc 1–12 a den 1–31, ne zda den existuje.
+
 ## Platný soubor
 Kontroluje `model/parse.ts` a `model/rules.ts`; první chyba odmítne celý soubor, nic se neopravuje.
 

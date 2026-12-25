@@ -1,6 +1,6 @@
 # Architektura a bezpečnost
 
-> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003) a umí soubor otevřít a uložit jako nešifrovaný JSON (004). Úpravy a šifrování jsou zatím jen plán. Aktualizuj po každém přískoku.
+> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003), umí soubor otevřít a uložit jako nešifrovaný JSON (004), založit nový rodokmen a přidat osobu bez vztahů (005). Úpravy, mazání, vztahy a šifrování jsou zatím jen plán. Aktualizuj po každém přískoku.
 
 ## Cíl
 Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v souboru; aplikace ho otevře, zobrazí strom, umožní detail osoby a úpravy a uloží zpět.
@@ -31,7 +31,7 @@ src/
   main.tsx       připojení Reactu do stránky
   ui/            React komponenty, vyhodnocení kláves, kolečka a ukazatele (input.ts), texty (strings.ts), styly
   model/         typy, ukázková data, formát textů, příbuzní, rozvržení, výpočet pohledu, kontrola a zápis
-                 formátu souboru, pravidla vztahů (bez UI); (plán) operace úprav
+                 formátu souboru, pravidla vztahů, přidání osoby (bez UI); (plán) úpravy a vztahy
   io/            čtení a stažení souboru; (plán) šifrování
 examples/        smyšlené zkušební soubory pro ruční scénáře
 docs/ai/         dokumentace pro AI
@@ -43,11 +43,21 @@ Zásada: logika (model, io) je nezávislá na UI a pokrytá unit testy.
 `File` → `readFamilyFile` (`io/readFile.ts`: nejvýše 5 MB, UTF-8 s BOM i bez, `JSON.parse`) → `parseFamily` (`model/parse.ts`: struktura, neznámé položky, id a odkazy) → `checkRelations` (`model/rules.ts`) → `loadTree`. Spojuje to `openFamily` (`ui/treeState.ts`).
 
 - Zobrazený strom se nahradí jen po úspěchu celého řetězce. `App` pak dá `TreeContent` nový `key`, takže výběr osoby, pohled i odsazení panelu začnou znovu.
-- Při rychlém dvojím otevření platí jen poslední pokus (`latestOnly`).
+- Najednou se připravuje jen jeden strom (`oneAtATime`): během startu, otevírání a přidávání jsou „Nový rodokmen“, „Otevřít soubor“ a „Přidat osobu“ vypnuté (`aria-disabled`, aby tlačítko neztratilo fokus; klik se ignoruje).
 - Chyby jsou kódy s údaji (bez textů); českou větu skládá `ui/errorMessage.ts`. Chyby dekodéru a `JSON.parse` se nezobrazují ani nelogují.
 - Hlášení leží nad stránkou (mimo tok), aby nezměnilo velikost plochy a nepohnulo stromem.
 - `checkRelations` vrací id dotčené osoby, takže ho mohou použít i úpravy (006). Řetězy partnerů (`partnerChains`) sdílí s rozvržením; test ověřuje, že kontrolu projde právě to, co jde rozvrhnout.
 - Uložení (`io/saveFile.ts`): `serializeFamily` → `Blob` → odkaz s `download`. Pořadí polí určuje `model/fields.ts`; prázdná pole se při čtení vypouštějí.
+
+## Přidání osoby a neuložené změny
+Formulář (`ui/PersonForm.tsx`) → `addToTree` (`ui/treeState.ts`) → `addPerson` (`model/addPerson.ts`: oříznutí, převod data, id z `crypto.randomUUID()`, limity) → `layoutTree` → `addedShown`. Nový rodokmen je totéž bez předchozích dat.
+
+- Jako u otevření se zobrazené nemění, dokud neprojde celý řetězec; formulář zůstane vyplněný a ukáže důvod.
+- Limity (`MAX_PERSONS`, `MAX_BYTES` v `model/parse.ts`) jsou stejné jako při čtení; velikost se měří na výstupu `serializeFamily`, aby aplikace nevytvořila soubor, který sama neotevře.
+- Co je zobrazené a zda je to uložené, drží jeden objekt `Shown` s čistými přechody (`ui/shown.ts`). Přidání do stejného stromu nemění jeho `id`, takže `TreeView` si pamatuje pohled; nový rodokmen a otevření souboru `id` mění.
+- Přidanou osobu dostane `TreeView` jako `added`, otevře její detail a ukáže kartu vedle panelu: nastavené přiblížení zůstává (jen se posune), v režimu „celý strom“ se strom vejde do nezakryté části.
+- Formulář je modální `<dialog>`: stránka pod ním je nedostupná, klik vedle ho nezavře, Esc obsluhuje aplikace (prohlížeč by ho při opakování zavřel bez dotazu). Nic se neodesílá (`preventDefault`), pole nemají doplňování ani kontrolu pravopisu.
+- Dotazy na zahození jsou `window.confirm`; u otevření až po úspěšné kontrole souboru. Varování při zavření stránky (`ui/unload.ts`) je zapnuté jen při neuložených změnách nebo vyplněném formuláři.
 
 ## Tok dat při zobrazení
 Ukázka (`sampleFamily`) nebo data ze souboru → `loadTree` → `layoutTree` (bloky partnerů, generace, graf pro ELK) → `TreeLayout` (polohy karet a lomené čáry) → `TreeDrawing`. Pohled (`View`: posun a měřítko) drží `TreeView` a mění ho čisté funkce z `viewport.ts`; `null` znamená „celý strom“. Přibližování i oddalování drží bod pod ukazatelem. Omezuje se jen měřítko (od „celý strom“ po 2×), poloha ne.

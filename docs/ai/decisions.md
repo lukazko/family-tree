@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
+## 2026-12-25 – Nový rodokmen, přidání osoby a neuložené změny
+- **Kontext:** story 005.
+- **Rozhodnutí (uživatel):** formulář má všechna zobrazovaná pole; povinné je jméno nebo příjmení; česká data se převádějí, jiný text zůstává; před zahozením se ptá standardní okno prohlížeče; oprava a mazání až ve story 006.
+- **Rozhodnutí (implementace):** id osoby z `crypto.randomUUID()` (bez závislosti; vyžaduje HTTPS nebo `localhost`). Formulář je nativní modální `<dialog>`. Zámek „jedna příprava stromu najednou“ nahradil pravidlo „platí poslední otevření“ ze story 004. Neuložené změny jsou jediný příznak, bez porovnávání dat.
+- **Důsledky:** uložení se považuje za provedené, i když uživatel stažení v prohlížeči zruší; úpravy (006) musí nastavovat tentýž příznak.
+
 ## 2026-12-25 – Otevření a uložení souboru
 - **Kontext:** story 004.
 - **Rozhodnutí (uživatel):** soubor s neznámou položkou se odmítne, aby se při uložení nic potichu neztratilo.

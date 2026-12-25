@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -31,7 +32,7 @@ const FRAME_GAP = 6
 
 const cardAt = (element: Element) => element.closest('[data-person]')?.getAttribute('data-person') ?? null
 
-export function TreeView({ tree, data }: { tree: TreeLayout; data: FamilyData }) {
+export function TreeView({ tree, data, added }: { tree: TreeLayout; data: FamilyData; added?: Selection }) {
   const stage = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
   const press = useRef<Press | null>(null)
@@ -42,6 +43,12 @@ export function TreeView({ tree, data }: { tree: TreeLayout; data: FamilyData })
   // Width the panel covered when the whole tree was last asked for. Opening or closing the panel does
   // not change it, so that neither of them moves the tree.
   const [fitInset, setFitInset] = useState(0)
+  // A newly added person gets their detail opened.
+  const [seen, setSeen] = useState<Selection>()
+  if (added !== seen) {
+    setSeen(added)
+    if (added) setSelection(added)
+  }
 
   // The panel lies over the right part of the stage.
   const covered = () => panel.current?.offsetWidth ?? 0
@@ -76,6 +83,19 @@ export function TreeView({ tree, data }: { tree: TreeLayout; data: FamilyData })
     const card = tree.cards.find(({ personId }) => personId === id)!
     change((current) => reveal(current, { ...card, ...CARD }, beside(size, covered())))
   }
+  // Shows the card of the added person beside the panel, which by now is in the page.
+  // A zoom set by the user stays; the whole tree is fitted into the free part instead.
+  const showAdded = useRef<(id: string) => void>(() => {})
+  useLayoutEffect(() => {
+    showAdded.current = (id) => {
+      if (!view) return setFitInset(covered())
+      const card = tree.cards.find(({ personId }) => personId === id)!
+      if (size) setView(reveal(view, { ...card, ...CARD }, beside(size, covered())))
+    }
+  })
+  useLayoutEffect(() => {
+    if (added) showAdded.current(added.id)
+  }, [added])
   const close = () => {
     setSelection(null)
     stage.current!.focus({ preventScroll: true })

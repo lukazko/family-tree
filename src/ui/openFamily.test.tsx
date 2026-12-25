@@ -9,7 +9,7 @@ import { takeFile } from './input'
 import { LoadError } from './LoadError'
 import { PersonPanel } from './PersonPanel'
 import { strings } from './strings'
-import { latestOnly, openFamily, type OpenError } from './treeState'
+import { openFamily, type OpenError } from './treeState'
 
 const file = (value: unknown) => new Blob([JSON.stringify(value)])
 const hostile = '<img src=x onerror=alert(1)>'
@@ -37,16 +37,6 @@ describe('openFamily', () => {
     const opened = await openFamily(file(valid), () => Promise.reject(new Error('boom')))
 
     expect(opened).toEqual({ ok: false, error: { code: 'layout' } })
-  })
-})
-
-describe('latestOnly', () => {
-  it('lets only the latest attempt through', () => {
-    const start = latestOnly()
-    const first = start()
-    expect(first()).toBe(true)
-    const second = start()
-    expect([first(), second()]).toEqual([false, true])
   })
 })
 
@@ -123,7 +113,7 @@ describe('errorMessage', () => {
 
 describe('file controls', () => {
   it('offers both buttons and warns that the file is not encrypted', () => {
-    const html = renderToStaticMarkup(<FileBar onOpen={() => {}} onSave={() => {}} />)
+    const html = renderToStaticMarkup(<FileBar busy={false} onNew={() => {}} onOpen={() => {}} onSave={() => {}} onAdd={() => {}} />)
 
     for (const text of [strings.openFile, strings.saveFile, strings.notEncrypted]) expect(html).toContain(text)
     expect(html).toContain('type="file"')

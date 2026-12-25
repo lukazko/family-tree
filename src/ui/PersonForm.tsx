@@ -1,0 +1,169 @@
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { emptyInput, isBlank, type PersonInput } from '../model/addPerson'
+import { mayDiscard } from './shown'
+import { strings } from './strings'
+import type { AddError } from './treeState'
+import { warnBeforeUnload } from './unload'
+
+const text = strings.form
+
+// Nothing typed here may be remembered by the browser or sent away by an extended spell check.
+const PRIVATE = { autoComplete: 'off', spellCheck: false } as const
+
+interface Props {
+  /** The first person of a new tree. */
+  fresh: boolean
+  /** The tree with the new person is being prepared. */
+  busy: boolean
+  /** The button that opened the form gets the focus back. */
+  opener?: HTMLElement
+  /** Resolves to the reason why nobody was added. */
+  onSubmit: (input: PersonInput) => Promise<AddError | undefined>
+  onCancel: () => void
+}
+
+export function PersonForm({ fresh, busy, opener, onSubmit, onCancel }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const firstName = useRef<HTMLInputElement>(null)
+  const [input, setInput] = useState(emptyInput)
+  // The number makes a repeated error a new element, so that screen readers announce it again.
+  const [failure, setFailure] = useState<{ error: AddError; attempt: number }>()
+  const attempts = useRef(0)
+  const titleId = useId()
+  const errorId = useId()
+  const hintId = useId()
+  const nameHintId = useId()
+  const filled = !isBlank(input)
+  const noName = failure?.error === 'noName'
+
+  // A modal dialog keeps the page under it out of reach. Layout effect: closed while still in the page.
+  useLayoutEffect(() => {
+    const element = dialog.current!
+    element.showModal()
+    return () => {
+      element.close()
+      opener?.focus()
+    }
+  }, [opener])
+
+  useEffect(() => (filled ? warnBeforeUnload(window) : undefined), [filled])
+
+  const cancel = () => {
+    if (!busy && mayDiscard(filled, () => window.confirm(text.discard))) onCancel()
+  }
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return
+    // Otherwise the browser closes the dialog itself, on a repeated Escape even without asking.
+    event.preventDefault()
+    if (!event.repeat) cancel()
+  }
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (busy) return
+    setFailure(undefined)
+    const error = await onSubmit(input)
+    if (!error) return
+    setFailure({ error, attempt: ++attempts.current })
+    if (error === 'noName') firstName.current?.focus()
+  }
+
+  const bind = (key: keyof PersonInput) => ({
+    value: input[key],
+    onChange: (event: { target: { value: string } }) => {
+      const { value } = event.target
+      setInput((previous) => ({ ...previous, [key]: value }))
+    },
+  })
+
+  const nameProps = {
+    'aria-invalid': noName || undefined,
+    'aria-describedby': noName ? `${errorId} ${nameHintId}` : nameHintId,
+  }
+
+  const event = (legend: string, date: 'birthDate' | 'deathDate', place: 'birthPlace' | 'deathPlace') => (
+    <fieldset>
+      <legend>{legend}</legend>
+      <label>
+        {text.date}
+        <input type="text" aria-describedby={hintId} {...PRIVATE} {...bind(date)} />
+      </label>
+      <label>
+        {text.place}
+        <input type="text" {...PRIVATE} {...bind(place)} />
+      </label>
+    </fieldset>
+  )
+
+  return (
+    <dialog
+      ref={dialog}
+      className="person-form"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      onKeyDown={onKeyDown}
+      onCancel={(event) => {
+        event.preventDefault()
+        cancel()
+      }}
+      // Closed by the browser although the form is still wanted.
+      onClose={() => {
+        const element = dialog.current
+        if (element?.isConnected && !element.open) element.showModal()
+      }}
+    >
+      <form onSubmit={(event) => void submit(event)} autoComplete="off">
+        <h2 id={titleId}>{fresh ? text.newTreeTitle : strings.addPerson}</h2>
+        <label>
+          {text.firstName}
+          <input ref={firstName} type="text" {...nameProps} {...PRIVATE} {...bind('firstName')} />
+        </label>
+        <label>
+          {text.lastName}
+          <input type="text" {...nameProps} {...PRIVATE} {...bind('lastName')} />
+        </label>
+        <p id={nameHintId} className="hint">
+          {text.nameHint}
+        </p>
+        <label>
+          {strings.sex}
+          <select autoComplete="off" {...bind('sex')}>
+            <option value="">{text.unknownSex}</option>
+            <option value="M">{strings.sexes.M}</option>
+            <option value="F">{strings.sexes.F}</option>
+          </select>
+        </label>
+        {event(strings.birth, 'birthDate', 'birthPlace')}
+        {event(strings.death, 'deathDate', 'deathPlace')}
+        <p id={hintId} className="hint">
+          {text.dateHint}
+        </p>
+        <label>
+          {strings.occupation}
+          <input type="text" {...PRIVATE} {...bind('occupation')} />
+        </label>
+        <label>
+          {strings.notes}
+          <textarea rows={3} {...PRIVATE} {...bind('notes')} />
+        </label>
+        <p className="hint">{text.notEncrypted}</p>
+        {failure && (
+          <p key={failure.attempt} id={errorId} className="form-error" role="alert">
+            {text.errors[failure.error]}
+          </p>
+        )}
+        {busy && <p role="status">{strings.loading}</p>}
+        {/* aria-disabled: a really disabled button would lose the focus, and Escape with it. */}
+        <div className="form-buttons">
+          <button type="submit" aria-disabled={busy}>
+            {text.submit}
+          </button>
+          <button type="button" aria-disabled={busy} onClick={cancel}>
+            {text.cancel}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  )
+}
