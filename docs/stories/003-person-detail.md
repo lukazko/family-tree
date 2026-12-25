@@ -168,7 +168,20 @@ Ověřuje tester testy a čtením souborů: hranici 5 px (AC2), sestavení pří
 - Rozhodnutí uživatele: doporučená varianta (2026-12-25).
 
 ## Implementační poznámky
-(vyplní vývojář)
+**Co a proč**
+- `src/model/relatives.ts`: z osob a partnerství sestaví rodiče (biologičtí před adoptivními), sourozence a partnerství s dětmi. Polorodý je ten, kdo má společného rodiče, ale není dítětem žádného stejného partnerství.
+- `src/model/format.ts` (`formatDate`), `src/model/viewport.ts` (`reveal`, `nearestToCentre`), `src/ui/input.ts` (`startPress`, `movePress`, `clickTarget`, Enter): čisté funkce s testy.
+- `src/ui/PersonPanel.tsx`: panel. `TreeView`: klik, Enter, Esc, fokus, posun na kartu, rámeček, „celý strom“ vedle panelu. `TreeContent` dostává celá data místo seznamu osob.
+- `src/model/sampleFamily.ts`: doplněny jen údaje z tabulky; datový model se nemění.
+
+**Upřesnění a odchylky**
+- Karta viditelná jen zčásti se po kliknutí posune doprostřed, i když není pod panelem (AC15 a pravidla chování; AC4 mluví jen o kartách mimo panel).
+- Po zavření panelu, v němž se zvolilo „Zobrazit celý strom“, strom zůstane na místě; na celou plochu se roztáhne až při změně velikosti okna nebo novým „Zobrazit celý strom“.
+- S otevřeným panelem je nejmenší měřítko „celý strom v nezakryté části“. Přiblížení tlačítky a klávesami dál míří na střed celé plochy.
+- Nad rámec AC: nad kartou je kurzor ruky.
+- `backlog.md` (AC21) implementátor neupravoval, patří orchestrátorovi.
+
+**Jak ručně vyzkoušet:** podle „Testovacích scénářů“ výše. Běží-li už jiný `preview` tohoto projektu, Vite další nespustí; nejdřív ho ukončete.
 
 ## Recenze
 (verdikt a výhrady, po kolech)

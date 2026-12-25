@@ -1,6 +1,6 @@
 # Architektura a bezpečnost
 
-> Stav: aplikace zobrazuje zabudovaný ukázkový strom s posunem a přiblížením (story 002). Práce se soubory, úpravy a šifrování jsou zatím jen plán. Aktualizuj po každém přískoku.
+> Stav: aplikace zobrazuje zabudovaný ukázkový strom s posunem a přiblížením (story 002) a detail osoby ke čtení (story 003). Práce se soubory, úpravy a šifrování jsou zatím jen plán. Aktualizuj po každém přískoku.
 
 ## Cíl
 Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v souboru; aplikace ho otevře, zobrazí strom, umožní detail osoby a úpravy a uloží zpět.
@@ -28,8 +28,8 @@ public/          statické soubory (ikona)
 config/          Vite pluginy: CSP, kontrola obsazeného portu (+ testy)
 src/
   main.tsx       připojení Reactu do stránky
-  ui/            React komponenty, převod kláves a kolečka (input.ts), texty (strings.ts), styly
-  model/         typy, ukázková data, text na kartě, rozvržení, výpočet pohledu (bez UI); (plán) schéma a operace
+  ui/            React komponenty, vyhodnocení kláves, kolečka a ukazatele (input.ts), texty (strings.ts), styly
+  model/         typy, ukázková data, formát textů, příbuzní, rozvržení, výpočet pohledu (bez UI); (plán) schéma a operace
   io/            (plán) čtení a zápis souboru, šifrování
 docs/ai/         dokumentace pro AI
 docs/stories/    user stories s AC a výsledky testů
@@ -44,5 +44,13 @@ Zásada: logika (model, io) je nezávislá na UI a pokrytá unit testy.
 - Partnerství s biologickými i adoptovanými dětmi má dva začátky čar, aby plný kmen nepřekryl přerušovanou čáru.
 - Rozvržení odmítne (chyba) tři a více partnerů, kruh partnerů, zdvojenou dvojici, cyklus předků a řetěz partnerů, v němž je jeden potomkem druhého (např. vztah s matkou i s její dcerou). Chyba se neloguje, mohla by obsahovat data.
 - Rozvržení se počítá jen při načtení; posun a zoom mění jen `transform` (kresba je `memo`).
+
+## Detail osoby
+`TreeView` drží vybranou osobu jen v paměti a vykresluje `PersonPanel`; příbuzné mu skládá čistá funkce `relativesOf` (`model/relatives.ts`).
+
+- **Klik a tažení:** plocha zachytává ukazatel, proto se karta (`data-person`) určí už při stisku a o kliku se rozhodne při puštění (`input.ts`). Do 5 px se strom nehýbe.
+- Panel je **sourozenec** plochy stromu, ne potomek, takže kolečko, tažení a klávesy v něm strom neovládají. Překrývá jeho pravou část; „nezakrytá část“ = šířka plochy minus šířka panelu.
+- Otevření a zavření panelu strom nepřepočítá. Šířka panelu se pro „celý strom“ zapamatuje ve chvíli, kdy o něj uživatel požádá, a přepočítá se až při změně velikosti okna. Nejmenší měřítko je „celý strom“ v právě nezakryté části.
+- Rámeček vybrané karty je samostatný `rect` nad kresbou, kresba stromu se kvůli němu nepřekresluje.
 
 Servery `dev` (port 5173) a `preview` (4173) poslouchají jen na `localhost` a při obsazeném portu skončí chybou.
