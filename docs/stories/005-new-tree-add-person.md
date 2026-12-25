@@ -277,6 +277,19 @@ Zkontrolován jen `git diff c0c9bd7~1..HEAD` (oprava fokusu). `npm run lint`, `t
 
 **Neověřeno:** hlas čtečky obrazovky, fyzická klávesa F5, jiné prohlížeče než Edge.
 
+### Retest po opravě fokusu (tester, 2026-12-25): PROŠLO
+`npm run lint` a `typecheck` bez chyb, `npm test` 28 souborů / 404 testů, `npm run build` prošel; servírované soubory na `http://localhost:4173/` shodné s čerstvým `dist`. Edge bez okna, skutečné kliky a klávesy; okno pro výběr souboru nahradil skript.
+
+| Ověřeno | Verdikt | Důkaz |
+|---|---|---|
+| Fokus po „Otevřít soubor“ (drobnost 1) | SPLNĚNO | Zůstává na tlačítku: úspěch a vadný soubor (Enter i mezerník, po klávesnici s viditelným rámečkem), odmítnutí i přijetí zahození, otevření myší. |
+| AC8 | SPLNĚNO | U obou tlačítek fokus v prvním poli; po Esc, „Zrušit“ (klávesnicí i myší) i zahození vyplněného formuláře zpět na tlačítku. Po přidání klávesnicí na nadpisu detailu. |
+| AC10 | SPLNĚNO | Dvojklik na „Přidat“ i dvojí Enter: přibyla právě jedna osoba. |
+| Žádná další akce během přípravy stromu | SPLNĚNO | Při zdrženém čtení souboru klik, dvojklik, Enter ani mezerník na „Nový rodokmen“, „Otevřít soubor“ a „Přidat osobu“ nic nespustily (žádný formulář, výběr souboru ani dotaz); tlačítka ztlumená, ve stromu přístupnosti `disabled`, po dokončení opět fungují. |
+| AC14, AC15 (regrese) | SPLNĚNO | Dotaz jen s neuloženými změnami, odmítnutí nic nezmění, souhlas pokračuje; vadný soubor jen ohlásí chybu bez dotazu. |
+
+Během průchodu žádná chyba v konzoli (jen známé upozornění z drobnosti 2), žádný požadavek mimo `localhost:4173`, úložiště prázdné. Nové závady: žádné.
+
 ## Návod pro uživatelský test
 Spusťte podle „Testovací scénáře – Pro uživatele“ a projděte body 1–8. Pokud `npm run preview` ohlásí obsazený port, už jeden server běží: po `npm run build` stačí otevřít `http://localhost:4173/` a obnovit stránku.
 
@@ -286,7 +299,7 @@ Na co se při tom podívat:
 - bod 6: stažený soubor se může jmenovat `rodokmen (1).json`, pokud už ve složce stejný je.
 - bod 7: po přidání je nad stromem `Ukázková data doplněná o přidané osoby`.
 - volitelně se čtečkou (Windows: Ctrl+Win+Enter spustí Předčítání): odešlete prázdný formulář, chyba se má přečíst.
-- volitelně klávesnicí: po „Otevřít soubor“ se ztratí zvýraznění tlačítka (drobnost 1); rozhodněte, zda to opravit hned.
+- klávesnicí (opravená drobnost 1): Tab na „Otevřít soubor“, Enter, vyberte soubor (i vadný) → zvýraznění má zůstat na tlačítku.
 
 ## Rozhodnutí uživatele
 2026-12-25: vráceno – opravit ztrátu fokusu klávesnice po „Otevřít soubor“.
