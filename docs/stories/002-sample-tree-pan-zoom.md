@@ -1,6 +1,6 @@
 # Story 002 – Ukázkový strom s posunem a přiblížením
 
-**Stav:** čeká na uživatele
+**Stav:** hotovo
 **Větev:** `story/002-sample-tree-pan-zoom`
 **Implementátor / recenzent:** developer-b / developer-a
 
@@ -357,4 +357,4 @@ V anonymním okně otevřete `http://localhost:4173/`, stiskněte F12 a obnovte 
 Posuďte hlavně, zda je strom po přiblížení přehledný a vztahy srozumitelné.
 
 ## Rozhodnutí uživatele
-(schváleno / vráceno + připomínky, datum)
+Uživatel porovnal obě verze oddalování, zvolil původní a schválil zařazení do `main`, 2026-12-25.
