@@ -244,7 +244,22 @@ V anonymním okně otevřete `http://localhost:4173/`, pak „Otevřít soubor�
 **Jak vyzkoušet**: scénáře „Pro uživatele“ výše; všechny osoby v nich jsou v `examples/004/ok-mala-rodina.json`.
 
 ## Recenze
-(vyplní recenzent)
+**Recenzent:** developer-a, 2026-12-25, `git diff main..HEAD` po commit `fca3efe`.
+**Verdikt: SCHVÁLENO** (žádný blokující nález, jen drobnosti).
+
+**Ověřeno**
+- `lint`, `typecheck`, `test` (501 testů) a `build` prošly; závislosti se nezměnily.
+- Dočasný náhodný test (do repozitáře nepřidán): 7181 kroků přidání a smazání, z toho 270 stavů s více partnerstvími bez druhého rodiče. Každý výsledek prošel `parseFamily`, `checkRelations` a `layoutTree` bez překryvu karet a `relationOptions` se vždy shodla s `addRelative`.
+- `findDuplicateKey` na textech 4,5–5,2 MB: 5–813 ms, vždy nejvýše asi dvojnásobek `JSON.parse`, bez pádu i u milionů escape sekvencí.
+- Bezpečnost: texty jen přes JSX a `window.confirm`/`alert`, nic se neloguje, neukládá ani neodesílá.
+- Úprava textu v `PersonPanel.test.tsx` test neoslabuje: vypouští jen blok tlačítek, který je pro všechny stejný a testuje se zvlášť.
+- Odchylky: dvě partnerství bez druhého rodiče po smazání (odpovídá pravidlům smazání, „Přidat dítě“ použije první), `alert` u jediné osoby, zkrácení jména v dotazu i odstranění vyřešených „Drobností“ z backlogu jsou přijatelné.
+- Chování v prohlížeči (fokus, měřítko, zavření detailu) recenze posoudila jen z kódu; nemá automatické testy, musí ho ověřit tester (AC8, AC13, AC15, AC35).
+
+**Nálezy**
+1. Drobnost, `src/ui/PersonPanel.tsx` (řádek s `actions.busy && <p role="status">`): „Strom se připravuje…“ se v detailu ukáže při jakékoli práci, i při otevírání souboru, a při odesílání formuláře je na stránce dvakrát. Reprodukce: s otevřeným detailem otevřít velký soubor, nebo přidat příbuzného ve velkém stromu. Návrh: ukazovat jen při mazání, nebo ponechat vědomě.
+2. Drobnost, tato story, „Přidat dítě“ / „S kým“: věta, že víc partnerství bez druhého rodiče vzniká „jen ze souboru“, neplatí; vznikne i smazáním partnera (viz `data-model.md`). Reprodukce: osoba s vlastním dítětem a s dítětem s partnerem, smazat partnera. Návrh: upřesnit text.
+3. Drobnost, `src/model/addRelative.ts` (`partnerCount`) a `src/model/rules.ts` (`partnersOf`): počet partnerů se počítá na dvou místech. Obdobně `src/ui/App.tsx` (`remove`) opakuje pravidlo poslední osoby z `deletePerson`. Bez dopadu na chování.
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
