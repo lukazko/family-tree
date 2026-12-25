@@ -188,7 +188,28 @@ V anonymním okně otevřete `http://localhost:4173/`. Zadávejte jen smyšlené
 **Jak ručně vyzkoušet:** scénáře „Pro uživatele“ výše (`npm run build`, `npm run preview`, `http://localhost:4173/`).
 
 ## Recenze
-(verdikt a výhrady, po kolech)
+### Kolo 1 (developer-b, 2026-12-25): SCHVÁLENO
+
+Ověřeno: `npm run lint`, `typecheck`, `test` (27 souborů, 393 testů) a `build` (do dočasné složky) prošly, závislost nepřibyla. Nic neodesílá ani neloguje, texty jdou jen přes JSX, formulář neodesílá (`preventDefault`), dokumentace odpovídá kódu.
+
+**Posouzené body**
+- `latestOnly` → `oneAtATime`: není to regrese požadavku ze 004 (starší výsledek nepřepíše novější), protože druhé otevření nelze spustit (tlačítko vypnuté a druhá úloha se zahodí). Nově nejde otevřít soubor, dokud se při startu připravuje ukázka; to odpovídá pravidlům 005.
+- AC4 v režimu „celý strom“: v pořádku. Uživatel přiblížení nenastavil, strom se vejde do části vedle panelu; ručně nastavené měřítko zůstává.
+- `beforeunload`: zapíná se jen při neuložených změnách nebo vyplněném formuláři a správně se odpojuje (viz drobnost 3).
+- Hlavička po přidání do ukázky: text k opravě, ne porušení AC (drobnost 1).
+- Limit 5 MB: měří se v bajtech stejný výstup, jaký se ukládá, se stejnou konstantou i ostrostí nerovnosti jako při čtení; v pořádku.
+
+**Blokující:** žádné.
+
+**Drobnosti**
+1. `src/ui/shown.ts:48`, `src/ui/strings.ts:3` – po přidání vlastní osoby do ukázky hlavička dál tvrdí „všechny osoby, místa a data jsou smyšlené“, což aplikace už neví. Doporučuji opravit ještě před uživatelským testem: při `origin === 'sample'` a vyplněném `added` ukázat např. „Ukázková data doplněná o přidané osoby“ (`added` přežije i uložení) a přidat test.
+2. `src/ui/TreeView.tsx:88-98` – rozhodnutí po přidání (celý strom / posun k nové kartě), tedy jádro AC4, nemá automatický test a kryje ho jen ruční scénář; podle konvencí vytáhnout do čisté funkce. Stejně tak pořadí „nejdřív kontrola souboru, potom dotaz“ (`src/ui/App.tsx:51-59`, AC15) ověřuje jen ruční scénář.
+3. `src/ui/unload.ts:3` – pro starší prohlížeče (např. Chrome/Edge před verzí 119) samotné `preventDefault()` varování nevyvolá; doplnit do obsluhy i `returnValue`.
+4. `src/ui/FileBar.tsx:22` – „Otevřít soubor“ se během zpracování vypne, takže uživatel klávesnice může po otevření (i po chybě nebo odmítnutí dotazu) přijít o fokus. Ověřit v prohlížeči; případně použít `aria-disabled` jako ve formuláři.
+5. `src/ui/App.tsx:61` – `add` neruší dřívější hlášení o chybě otevření, to pak zůstane ležet přes spodní část nového stromu. Návrh: po úspěšném přidání `setError(null)`.
+6. `src/io/readFile.ts:5` – zpětný export `MAX_BYTES` slouží už jen testům; mohou ho brát z `model/parse`.
+
+**Mimo rozsah 005 (ke zvážení do backlogu):** soubor zapsaný úsporně těsně pod 5 MB se otevře, ale po uložení (s odsazením) může limit překročit a znovu nepůjde otevřít. Chování je už ze 004; přidání osoby je v tom případě správně odmítnuto.
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
