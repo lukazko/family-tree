@@ -205,8 +205,44 @@ Lint, typecheck, testy (124/124) a build prošly; závislosti ani CSP se nezměn
 Dokumentace odpovídá stavu; stav 003 v `backlog.md` přepne orchestrátor před předáním uživateli.
 
 ## Výsledek testování
+**Tester, 2026-12-25: PROŠLO** (AC1–AC21 splněna, blokující závady nejsou).
+
+**Jak se ověřovalo**
+- `npm run lint`, `typecheck`, `test` (124/124 před doplněním, 225/225 po něm) a `build` prošly.
+- Doplněné testy: `src/model/relatives.everyone.test.ts` (příbuzní všech 98 osob proti definicím ze story) a hranice přesně 5 px v `src/ui/input.test.ts`.
+- Prohlížeč: Edge (headless, čistý profil, InPrivate) nad buildem z `preview` na `http://localhost:4173/`, myš, kolečko a klávesy posílané přes DevTools protokol, okno 1280 × 800 a jiné šířky. Dále označeno „S1“–„S11“ = testovací scénář.
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | SPLNĚNO | S1: klik na Karla otevře jeho panel, klik na Marii přepne, opakovaný klik ponechá otevřený. |
+| AC2 | SPLNĚNO | S2 s otevřeným i zavřeným panelem: tažení za kartu i pozadí, i tam a zpět, posouvá strom a panel nemění; pravé a prostřední tlačítko nic. Posun o 5 px je klik, o 6 px nebo (4, 4) tažení. |
+| AC3 | SPLNĚNO | S3: tlačítko, Esc (fokus v ploše, na textu panelu, na příbuzném) i klik do prázdna zavřou; tři tlačítka lišty nezavřou. |
+| AC4 | SPLNĚNO | S3: otevření a zavření nezměnilo `transform` stromu, v přiblížení ani v zobrazení celého stromu. |
+| AC5 | SPLNĚNO | S1: text panelu Karla odpovídá doslova, poznámky na dvou řádcích. |
+| AC6 | SPLNĚNO | S1: rodiče, sourozenci a obě partnerství v požadovaném pořadí, nikdo jiný. |
+| AC7 | SPLNĚNO | S5: David biologičtí (Hana) a adoptivní (Vojtěch, Zdenka), Michal, Monika se třemi dětmi; Eva jen adoptivní. |
+| AC8 | SPLNĚNO | S4: Petr má Tomáše a Hanu jako polorodé, jiné sourozence ne. |
+| AC9 | SPLNĚNO | S6: Božena `Druhý rodič neuveden` s Aloisem; Alois má jen Boženu. |
+| AC10 | SPLNĚNO | S6: Sam má jen jméno a partnerství. Panely všech 98 osob prošlé přes tlačítka příbuzných se shodují s nezávisle sestaveným očekávaným textem, bez `undefined`, `null`, `about` a ISO data. |
+| AC11 | SPLNĚNO | S7: špičaté závorky doslova, v panelu žádný `img`, `a`, `b`, `i`, žádný dialog. |
+| AC12 | SPLNĚNO | S8: bez vodorovného posuvníku; kolečko, šipky, PageUp/PageDown, Home, End a mezerník posouvají panel až ke `Konec poznámky.`, strom se nehýbe. |
+| AC13 | SPLNĚNO | S4: klik, Enter i mezerník na příbuzném přepnou; po posunutém panelu začíná nový detail nahoře. |
+| AC14 | SPLNĚNO | U všech 98 osob rámeček na kartě osoby z panelu; snímek celého stromu: rámeček zřetelný; po zavření žádný. |
+| AC15 | SPLNĚNO | S4, S8: karta mimo plochu, zčásti pod panelem i Alžběta v celém stromu se ukážou celé při stejném měřítku; viditelný příbuzný stromem nepohne. |
+| AC16 | SPLNĚNO | S8: s otevřeným panelem tlačítko i `0` (fokus v ploše) zobrazí všech 98 karet vlevo od panelu. K tomu poznámky 1 a 2 níže. |
+| AC17 | SPLNĚNO | S9: Tab na plochu, Enter, Tab přes příbuzné (fokus viditelný), Enter, Esc → fokus v ploše; Enter se stromem mimo obrazovku otevře nejbližší osobu a přisune ji; popis plochy zmiňuje Enter. |
+| AC18 | SPLNĚNO | S9: čtyři šipky posouvají o 60 px, `+`, `-`, `0` fungují; unit testy kláves prošly. |
+| AC19 | SPLNĚNO | S11: konzole prázdná, žádné porušení CSP, požadavky jen na `localhost:4173` (stránka, JS, CSS, ikona), adresa beze změny, obě úložiště i cookies prázdné, CSP shodná se zásadami. |
+| AC20 | SPLNĚNO | Hledání `innerHTML`, `dangerouslySet`, `insertAdjacentHTML`, `console.`, úložišť v `src/` nic nenašlo; `package.json`, lockfile, `config/`, `index.html` a `vite.config.ts` se oproti `main` nezměnily. |
+| AC21 | SPLNĚNO | `architecture.md` popisuje nové moduly a chování; `backlog.md` má 003 „rozpracováno“, na „čeká na uživatele“ ho přepne orchestrátor před předáním. |
+
+S10 (okno 800 a 600 px): panel i „Zavřít detail“ dostupné, vedle panelu zůstává plocha stromu.
+
+**Poznámky, které nevracejí story**
+1. Změna velikosti okna po otevření panelu (potvrzené podezření z recenze): obnovit stránku, v celém stromu kliknout na Karla, změnit velikost okna (i jen výšku). Strom se přizpůsobí celé šířce a 23–40 karet zůstane pod panelem. Nové „Zobrazit celý strom“ to napraví a po něm už změny velikosti drží strom vedle panelu. Neporušuje AC16 ani pravidla chování (ta mluví o tlačítku a `0`; panel strom překrývá i před změnou velikosti). Komentář v `TreeView.tsx` u `ResizeObserver` ale slibuje víc, než kód dělá.
+2. Scénář 8 „stiskněte `0` po kliknutí do plochy“ nejde provést doslova: klik do prázdna panel zavře a klik na kartu dá fokus nadpisu panelu, kde `0` neplatí. Do návodu pro uživatele psát „krátce táhněte za plochu a stiskněte `0`“.
+
+**Neověřeno:** jiné prohlížeče než Edge; ruční ovládání skutečnou myší a klávesnicí; `npm ci` (běžel cizí `preview` z téže složky). Server na portu 4173 tester nespouštěl (běžel už od 12:09) a nechal ho běžet.
 
 ## Návod pro uživatelský test
 (doplní se před předáním uživateli; vychází z testovacích scénářů)
