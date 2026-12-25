@@ -72,6 +72,14 @@ describe('press', () => {
     expect(clickTarget(moved.press, 'karel')).toBe('karel')
   })
 
+  it.each([
+    [105, 100],
+    [103, 104],
+    [100, 95],
+  ])('counts a movement of exactly 5 px to (%i, %i) as a click (AC2)', (x, y) => {
+    expect(movePress(down('karel'), x, y).press.dragging).toBe(false)
+  })
+
   it('becomes a drag beyond 5 px, moving by the whole distance', () => {
     const first = movePress(down('karel'), 106, 100)
     expect(first).toMatchObject({ dx: 6, dy: 0, press: { dragging: true } })
