@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import type { TreeLayout } from '../model/layout'
 import type { Person } from '../model/types'
-import { fitView, pan, zoomAt, type Size, type View } from '../model/viewport'
+import {
+  fitView,
+  pan,
+  storedView,
+  viewAfterResize,
+  zoomAt,
+  type Size,
+  type View,
+} from '../model/viewport'
 import { keyAction, wheelFactor, zoomIn, zoomOut } from './input'
 import { strings } from './strings'
 import { TreeDrawing } from './TreeDrawing'
@@ -33,24 +41,28 @@ export function TreeView({ tree, persons }: { tree: TreeLayout; persons: Person[
       const current = previous ?? fitted
       const result = next(current, fitted)
       if (result === current) return previous
-      // Zoomed out to the whole tree: follow the size of the window again.
-      return result === fitted ? null : result
+      return storedView(result, fitted)
     })
   }
   const zoom = (factor: number, point?: { x: number; y: number }) => {
     if (!size) return
     const around = point ?? { x: size.width / 2, y: size.height / 2 }
-    change((current, whole) => zoomAt(current, factor, around, whole))
+    change((current) => zoomAt(current, factor, around, tree, size))
   }
   const move = (dx: number, dy: number) => change((current) => pan(current, dx, dy))
 
   useEffect(() => {
+    let previous: Size | null = null
     const observer = new ResizeObserver(([entry]) => {
-      setSize({ width: entry.contentRect.width, height: entry.contentRect.height })
+      const next = { width: entry.contentRect.width, height: entry.contentRect.height }
+      const last = previous
+      previous = next
+      if (last) setView((current) => viewAfterResize(current, tree, last))
+      setSize(next)
     })
     observer.observe(stage.current!)
     return () => observer.disconnect()
-  }, [])
+  }, [tree])
 
   // React registers wheel listeners as passive, which cannot stop the page from scrolling or zooming.
   const onWheel = useRef<(event: WheelEvent) => void>(() => {})

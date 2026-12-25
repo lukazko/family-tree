@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
+## 2026-12-25 – Oddalování: kompromis mezi ukotvením a celým stromem
+- **Kontext:** story 002. Držet místo pod ukazatelem (AC11) a mít na nejmenším měřítku vždy celý strom (AC14) nejde u okrajů zároveň.
+- **Rozhodnutí (uživatel):** při oddalování místo pod ukazatelem drží; poloha se upraví jen tehdy, když by strom vyjížděl z plochy. Volný posun se neomezuje.
+- **Důsledky:** u okrajů stromu místo pod ukazatelem ujede; na nejmenším měřítku nemusí být strom svisle uprostřed (vycentruje ho „Zobrazit celý strom“ nebo změna velikosti okna).
+
 ## 2026-12-25 – Způsob rozvržení a ovládání stromu
 - **Kontext:** story 002. ELK neumí sám držet partnery vedle sebe.
 - **Rozhodnutí:** partneři se slučují do jednoho uzlu s pevnými porty; generace se předávají jako ELK partitioning; posun a zoom jsou vlastní (bez `d3-zoom`); čáry mají `non-scaling-stroke`, aby byly vidět i na zmenšeném stromu.

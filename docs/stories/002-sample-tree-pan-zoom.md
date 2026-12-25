@@ -183,20 +183,25 @@ Případy z první a poslední odrážky je potřeba vyřešit dřív, než půj
 
 **Jak ručně vyzkoušet:** `npm ci`, `npm run build`, `npm run preview`, otevřít `http://localhost:4173/` a projít testovací scénáře výše. Celý strom je v úvodním pohledu drobný (měřítko asi 0,2 na šířce 1400 px); ke čtení je potřeba přiblížit. Build hlásí varování o velikosti balíku (kvůli `elkjs`), není to chyba.
 
-### Oprava po testování (závada 1, AC14)
-**Co a proč:** dřív držel bod pod ukazatelem i oddalování, takže na nejmenším měřítku mohl strom zůstat mimo plochu. Nyní (`zoomAt` ve `viewport.ts`):
-- přibližování drží místo pod ukazatelem jako dosud,
-- oddalování (kolečko, tlačítko, klávesa) posouvá polohu i měřítko k pohledu „celý strom“ ve stejném poměru; na mezi je pohled přesně „celý strom“, bez skoku v posledním kroku, a dál se nemění,
-- oddálí-li se tam, kde se přiblížilo (bez posunu a bez přesunu ukazatele), vrací se pohled stejnou cestou. Jinak místo pod ukazatelem při oddalování nedrží (AC11: drží při přibližování; při oddalování jen v tomto případě).
+### Oprava po testování (závada 1, AC14) a po recenzi kola 3
+**Jak se pohled chová** (`zoomAt` ve `viewport.ts`, rozhodnutí uživatele v bodě 4 výše)
+- Přibližování drží místo pod ukazatelem, jako dřív.
+- Oddalování ho drží také. Po osách se poloha upraví jen tehdy, když by strom vyjížděl z plochy (menší strom zůstává uvnitř s okrajem 16 px, větší ji pokrývá bez mezery).
+- Na nejmenším měřítku je vidět celý strom a další oddalování nic nemění. Vodorovně je uprostřed, svisle může zůstat výš nebo níž, podle toho, kde byl ukazatel.
+- Strom předem odtažený za okraj se vrací postupně během oddalování, úměrně tomu, jak se blíží nejmenší měřítko.
+- Oddálení na stejném místě, kde se přiblížilo, vede přesně stejnou cestou zpět.
+- Po oddálení na mez (s celým stromem v ploše) se pohled při změně velikosti okna znovu přizpůsobí. Tolerance zaokrouhlení zajistí, že krok tam a zpět skončí přesně na „celý strom“.
 
-**Na nejmenším měřítku**
-- Po oddálení na mez se pohled znovu přizpůsobuje velikosti okna, jako po „Zobrazit celý strom“.
-- Posun tažením a šipkami zůstává volný, strom tedy lze záměrně odsunout i mimo plochu. Další oddalování pak pohled nemění; vrátí ho „Zobrazit celý strom“, klávesa `0`, nebo přiblížení a nové oddálení. Po takovém posunu se pohled oknu nepřizpůsobuje.
-- Zvětší-li se okno, když je pohled posunutý nebo přiblížený, měřítko může být pod novou mezí: oddalování nedělá nic (nikdy nepřibližuje), přibližování funguje.
+**Co nejde splnit najednou**
+- U okraje stromu místo pod ukazatelem ujede. Platí to i pro reprodukci recenzenta (přiblížit u samého kraje stromu, oddálit u opačného kraje plochy), protože jinak by u kraje vznikla mezera.
+- Strom odtažený daleko se při malém zbývajícím rozsahu měřítka (těsně nad mezí) vrátí velkým skokem, v krajním případě celý v jednom kroku; na mezi musí být vidět.
+- Byl-li strom odtažen až na nejmenším měřítku, oddalování už nic nedělá (měřítko se nemění). Vrátí ho „Zobrazit celý strom“ nebo `0`.
+- Přibližování se neomezuje: přiblížením nad prázdným místem lze strom dostat mimo plochu.
+- Zvětší-li se okno, když je pohled přiblížený nebo odtažený, měřítko může být pod novou mezí: oddalování nedělá nic (nikdy nepřibližuje).
 
-**Ověřeno:** lint, typecheck, testy (90/90) a build prošly (jen známé varování o velikosti balíku). Na buildu (headless Edge, 1400×900) obě reprodukce testera končí v pohledu „celý strom“ (okraje 19/19 a 332/332 px), po zmenšení okna se strom přizpůsobil, konzole bez hlášení.
+**Ověřeno:** lint, typecheck, testy (105/105) a build prošly (jen známé varování o velikosti balíku). Na buildu (headless Edge, 1400×900, simulovaná myš): obě reprodukce testera končí s celým stromem v ploše (okraje vlevo/vpravo 19/19 px); po přesunu ukazatele uprostřed stromu jeden krok oddálení ujel o 0,2 px; krok tam a zpět vrátil „celý strom“; po zmenšení okna se strom přizpůsobil; konzole bez hlášení.
 
-**Jak ručně vyzkoušet:** přibližte kolečkem v pravém dolním rohu, přejeďte vlevo nahoru a oddalte na mez; totéž po přiblížení a několika taženích s tlačítkem „Oddálit“. Vždy má skončit celý strom uprostřed.
+**Jak ručně vyzkoušet:** přibližte kolečkem doprostřed stromu, přejeďte jinam nad strom a oddalujte: místo pod ukazatelem má držet, dokud nenarazí na okraj. Na mezi má být vidět celý strom, i po přiblížení v rohu nebo po odtažení tažením.
 
 ## Recenze
 
