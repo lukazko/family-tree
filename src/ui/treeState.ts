@@ -1,4 +1,5 @@
 import { readFamilyFile, type FileError } from '../io/readFile'
+import { addPerson, type AddProblem, type PersonInput } from '../model/addPerson'
 import { layoutTree, type TreeLayout } from '../model/layout'
 import type { FamilyData } from '../model/types'
 
@@ -26,11 +27,33 @@ export async function openFamily(file: Blob, layout = layoutTree): Promise<Opene
   return { ok: true, data: read.data, tree: state.tree }
 }
 
-/** Every call starts an attempt; the returned function says whether it is still the latest one. */
-export function latestOnly(): () => () => boolean {
-  let last = 0
-  return () => {
-    const mine = ++last
-    return () => mine === last
+export type AddError = AddProblem | 'layout'
+
+export type Added = { ok: true; data: FamilyData; tree: TreeLayout; id: string } | { ok: false; error: AddError }
+
+/** Like opening a file: nothing on the screen changes unless the new family can be laid out. */
+export async function addToTree(family: FamilyData | undefined, input: PersonInput, layout = layoutTree): Promise<Added> {
+  const addition = addPerson(family, input)
+  if (!addition.ok) return addition
+  const state = await loadTree(addition.data, layout)
+  if (state.status !== 'ready') return { ok: false, error: 'layout' }
+  return { ...addition, tree: state.tree }
+}
+
+/**
+ * Runs one task at a time: a task asked for while another one is running is dropped.
+ * The returned promise says whether the task was run.
+ */
+export function oneAtATime(): (task: () => Promise<void>) => Promise<boolean> {
+  let running = false
+  return async (task) => {
+    if (running) return false
+    running = true
+    try {
+      await task()
+    } finally {
+      running = false
+    }
+    return true
   }
 }

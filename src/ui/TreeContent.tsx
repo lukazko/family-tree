@@ -1,10 +1,18 @@
 import type { FamilyData } from '../model/types'
+import type { Selection } from './PersonPanel'
 import { strings } from './strings'
 import type { TreeState } from './treeState'
 import { TreeView } from './TreeView'
 
-export function TreeContent({ state, data }: { state: TreeState; data: FamilyData }) {
+interface Props {
+  state: TreeState
+  data: FamilyData
+  /** The person added last, to be shown. */
+  added?: Selection
+}
+
+export function TreeContent({ state, data, added }: Props) {
   if (state.status === 'loading') return <p role="status">{strings.loading}</p>
   if (state.status === 'error') return <p role="alert">{strings.layoutError}</p>
-  return <TreeView tree={state.tree} data={data} />
+  return <TreeView tree={state.tree} data={data} added={added} />
 }
