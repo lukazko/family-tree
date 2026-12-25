@@ -262,11 +262,87 @@ V anonymním okně otevřete `http://localhost:4173/`, pak „Otevřít soubor�
 3. Drobnost, `src/model/addRelative.ts` (`partnerCount`) a `src/model/rules.ts` (`partnersOf`): počet partnerů se počítá na dvou místech. Obdobně `src/ui/App.tsx` (`remove`) opakuje pravidlo poslední osoby z `deletePerson`. Bez dopadu na chování.
 
 ## Výsledek testování
+**Tester, 2026-12-25, po commit `957f996`. Verdikt: VRÁTIT VÝVOJÁŘI** (jedna závada, ostatní AC splněna).
+
+Prohlížeč: Edge headless ovládaný přes DevTools protokol (skutečné vstupy myši a klávesnice, pokud není uvedeno jinak), build z `preview` na `localhost:4173`.
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | SPLNĚNO | Scénář 1: formulář u Bedřicha `5. 3. 1950`, `Vzorov`, `truhlář`; soubor `raw.json`: `1915-04-02` → `2. 4. 1915`, `1921-05` → `5/1921`, `about 1890-05` → `asi 5/1890`, `2.4.1915` doslova. Tlačítko i v ukázce a novém stromu. |
+| AC2 | SPLNĚNO | Scénář 1: nové jméno a povolání v detailu i na kartě; polohy všech karet i `transform` stromu shodné před a po. |
+| AC3 | SPLNĚNO | Scénář 2: povolání zmizelo z detailu; po vymazání narození a změně úmrtí uložený soubor `birth` neobsahuje. |
+| AC4 | SPLNĚNO | `raw.json`: potvrzení beze změny → bez `Neuložené změny`, uložený soubor bajt po bajtu jako vstup; po změně jen poznámky se jinak neliší (i mezery na okrajích a zalomení v povolání). |
+| AC5 | SPLNĚNO | Scénář 3: u Květy `Změny nelze uložit: osoba musí mít jméno nebo příjmení.`, fokus na „Jméno“; `Neznámé jméno` přijalo povolání. |
+| AC6 | SPLNĚNO | Scénář 2: Esc i „Zrušit“ → `Zahodit rozepsané úpravy?`; odmítnutí nechalo formulář, souhlas nic nezměnil; beze změny bez dotazu. |
+| AC7 | SPLNĚNO | Soubor 5 242 780 B (bez odsazení): úprava o 200 znaků → hlášení o 5 MB, pole zůstalo vyplněné, bez `Neuložené změny`. |
+| AC8 | SPLNĚNO | Scénář 8: dotaz `Smazat osobu „Bedřich Zkušební“? … Smazání nejde vrátit.`; po odmítnutí stejný stav, fokus na „Smazat“. |
+| AC9 | SPLNĚNO | Scénáře 8, 9: ubyla jedna karta, detail se zavřel; v uloženém `ok-mala-rodina.json` žádný odkaz na `p1`/`p3`. Dvojklik na „Smazat“ smazal jednu osobu. Smazání právě přidané osoby funguje. |
+| AC10 | SPLNĚNO | Scénář 8: Květa má pod „Druhý rodič neuveden“ všechny děti, `married` v uloženém souboru žádné. |
+| AC11 | SPLNĚNO | Prohlížeč: po smazání Radky Matyáš bez rodičů; po Květě a Bedřichovi Radka, `<b>Zkouška</b>`, Nela bez rodičů i sourozenců; po smazání `Neznámé jméno` u `<b>Zkouška</b>` žádné partnerství. Testy. |
+| AC12 | SPLNĚNO | Scénář 11: okno `Jedinou osobu nelze smazat, … použijte „Nový rodokmen“.`, nic se nezměnilo. |
+| AC13 | SPLNĚNO | Přiblížení 2×: měřítko po smazání stejné, viditelné karty. Plocha odsunutá tak, že nebylo vidět nic (0 karet) → po smazání 4 karty, měřítko 2 beze změny. |
+| AC14 | SPLNĚNO | Tlačítka v detailu, nadpisy `Přidat rodiče/partnera/dítě k osobě …`; prázdné potvrzení u všech tří → `vyplňte jméno nebo příjmení`, počet karet beze změny. |
+| AC15 | SPLNĚNO | Scénáře 4–7, 12: vždy +1 karta, detail původní osoby s příbuzným, její karta celá vlevo od panelu, i když byla předtím mimo obrazovku; ručně nastavené měřítko beze změny (měřeno `transform`); bez překryvů karet. |
+| AC16 | SPLNĚNO | Jen vyplněné datum sňatku + Esc/„Zrušit“ → dotaz, odmítnutí nic neztratí; dvojklik i dvojí Enter přidaly jednu osobu; 1000 osob i 5 MB (všechna tři tlačítka) → hlášení, nic nepřidáno. Po rychlém dvojím Enter se někdy znovu otevře prázdný formulář (druhý Enter stiskne tlačítko s fokusem). |
+| AC17 | SPLNĚNO | Scénář 4: `Otec` se sňatkem `5/2001` → u Matyáše i Emy oba v jedné skupině, u Radky `Otec sňatek květen 2001`. |
+| AC18 | SPLNĚNO | Scénář 4: formulář vyjmenoval `Matyáš Zkušební`, `Ema`; po potvrzení je mají oba rodiče. |
+| AC19 | SPLNĚNO | Nele přidáni biologičtí, Radce adoptivní; v detailu skupina `adoptivní`, čáry `.link-adopted`. |
+| AC20 | SPLNĚNO | Dva rodiče → volba nedostupná s důvodem; rodič se dvěma partnery → důvod ho jmenuje; oba typy → „Přidat rodiče“ `aria-disabled`, dosažitelné Tabem, Enter, mezerník ani klik nic neudělají; na nedostupnou volbu se dá dojít šipkou a nezvolí se. |
+| AC21 | SPLNĚNO | Partner bez data (Dana k Bedřichovi, který už jednoho měl) i s datem `1.2.1999` → `sňatek 1. 2. 1999`. |
+| AC22 | SPLNĚNO | Scénář 5: `Aplikace neumí zobrazit tři a více partnerů jedné osoby.`; dvojklik, Enter, mezerník nic neudělaly. |
+| AC23 | SPLNĚNO | Scénář 6: formulář `Děti bez druhého rodiče (Gita) se novému partnerovi nepřiřadí…`; Gita má jen Samotu. |
+| AC24 | SPLNĚNO | Scénář 4: `Druhý rodič neuveden`; Ema a Matyáš sourozenci bez poznámky „polorodý“. Test v novém souboru. |
+| AC25 | SPLNĚNO | Partner předvolený (dítě u Květy, `test`); „Druhý rodič neuveden“ u Bedřicha dala dítě jen jemu. |
+| AC26 | SPLNĚNO | Scénář 5: bez výběru `vyberte, s kým dítě je`; s Danou je Radka u Filipa polorodý sourozenec. |
+| AC27 | SPLNĚNO | Adoptované s partnerem (Květa + Bedřich) i bez (Samota), biologické s partnerem i bez; `adopce` a přerušovaná čára; „nevlastní“ se nenabízí. |
+| AC28 | NESPLNĚNO | Běžný postup funguje (úprava, smazání, přidání → `Neuložené změny`, dotaz u „Nový rodokmen“ i „Otevřít soubor“, varování při F5, uložení příznak zruší). **Závada 1:** při „Uložit soubor“ během mazání může příznak i varování zmizet, ač smazání v souboru není. |
+| AC29 | SPLNĚNO | Scénář 10: znovu otevřený soubor má stejné karty, druhé uložení bajt po bajtu shodné, `version` 1. Test v novém souboru (vazby, typy, sňatky). |
+| AC30 | SPLNĚNO | Ukázka: po úpravě i smazání `Upravená ukázková data`, také po uložení. |
+| AC31 | SPLNĚNO | Úsporný soubor 5 242 780 B (odsazený 5 243 476 B) se otevřel, uložil bajt po bajtu stejně a znovu otevřel. |
+| AC32 | SPLNĚNO | Kořen, osoba, `birth`, partnerství, dítě i zápis přes `\u004e` → odmítnuto se jménem položky, strom zůstal; stejné názvy a text v hodnotách prošly. Všech 10 souborů `chyba-*` dál odmítnuto. |
+| AC33 | SPLNĚNO | Edge (headless), Issues přes DevTools protokol: žádný nález u úpravy a tří formulářů příbuzných; kontrolní pole bez `id`/`name` hlášeno bylo. Všechna pole mají `id` i `name`, `autocomplete="off"`, `spellcheck="false"`. |
+| AC34 | SPLNĚNO | `<img onerror>`, `<b>`, `<i>`, `<s>` v nadpisu, volbách „S kým“, důvodu zákazu, formuláři, detailu, kartě a dotazu na smazání jen jako text; žádný prvek nevznikl, skript se nespustil. |
+| AC35 | SPLNĚNO | Jen klávesnicí: všechny formuláře otevřeny, zavřeny Esc i „Zrušit“ → fokus na otevíracím tlačítku; po úpravě na „Upravit“; po přidání na příslušném tlačítku; po smazání na ploše, Enter pak otevře detail. |
+| AC36 | SPLNĚNO | Build z `preview`: konzole i Issues prázdné, požadavky jen 4× GET `localhost:4173`, `localStorage`, `sessionStorage` i cookies prázdné, v HTML CSP `connect-src 'none'`. |
+| AC37 | SPLNĚNO | `lint`, `typecheck`, `build` prošly, `test` 501 (s mými testy 506); `package.json` a lock beze změny. `build` upozorňuje na velikost balíčku (elkjs, neblokuje). |
+| AC38 | SPLNĚNO | Diff `docs/ai/` odpovídá chování; backlog uvádí „rozpracováno“. |
+
+### Závady
+1. **„Uložit soubor“ jde spustit, zatímco se strom po smazání připravuje** (porušuje pravidlo „Společné“: „nelze spustit … akci z lišty“; dotýká se AC28). `src/ui/FileBar.tsx` tlačítko nevypíná a `save` v `src/ui/App.tsx` nekontroluje `busy`; tlačítko během mazání nemá `aria-disabled`.
+   - Reprodukce myší: otevřít soubor s 200 až 1000 osobami, otevřít detail, „Smazat“, potvrdit a během „Strom se připravuje…“ kliknout na „Uložit soubor“. Stáhne se soubor, ve kterém smazaná osoba **stále je** (opakovaně ověřeno).
+   - Horší varianta: klik zpracovaný mezi dokončením rozvržení a překreslením uloží stará data **a smaže příznak** `Neuložené změny`; osoba ze stromu zmizí, F5 nevaruje a soubor ji obsahuje. Vyvoláno 4 ze 4 pokusů skriptovaným kliknutím (`element.click()` 20–100 ms po potvrzení, 200 osob). Skutečnou myší se v 42 pokusech nepodařilo.
+   - Návrh: během přípravy stromu uložení vypnout (`aria-disabled`, kontrola přes zámek, ne jen přes vykreslený stav). Test `addPerson.test.tsx` (řádek 169) dnes očekává, že se „Uložit soubor“ nevypíná, bude potřeba ho upravit.
+
+### Postřehy (neblokují)
+- Dvojklik na „Uložit změny“: úprava se provede jednou, ale druhý klik dopadne na plochu pod zavřeným formulářem a může zavřít detail.
+- Víceřádkový text ze souboru v jednořádkovém poli (např. povolání) se ve formuláři ukáže spojený; nezměněný zůstane v datech beze změny, po úpravě pole o zalomení přijde.
+
+### Velký strom (od potvrzení po překreslení, včetně cca 0,2 s čekání skriptu)
+| Strom | Přidání | Smazání |
+|---|---|---|
+| ukázka (98 osob) | 0,28–0,47 s | 0,33 s |
+| ukázka + 102 samostatných osob (200) | 0,46 s | 0,43 s |
+| 200 osob v šesti generacích | 0,55–0,57 s | 0,41–0,57 s |
+
+Karty se nepřekrývaly v žádném zkoušeném stavu.
+
+### Regrese 002–005
+V pořádku: přiblížení a oddálení tlačítky, kolečkem a klávesami, posun tažením a šipkami, „celý strom“, detail (Enter, odkaz na příbuzného, Esc), „Přidat osobu“, „Nový rodokmen“ s dotazem, uložení, otevření, odmítnutí vadných souborů.
+
+### Neověřeno
+- Ruční průchod člověkem v okně Edge (vizuálně jen dva snímky obrazovky; panel „Problémy“ čten přes protokol).
+- `npm ci` (nespouštěno kvůli běžícímu cizímu `preview`).
+- Během testování dvakrát přestal odpovídat headless ovladač (při dlouhé sérii pokusů). Vytížení procesu nenasvědčovalo smyčce v aplikaci a opakovaný průchod stejným krokem prošel; příčina nezjištěna.
+- Šifrování a špatné heslo: netýká se (story 007).
+
+Nové testy: `src/model/story006.acceptance.test.ts` (AC11, AC24, AC26, AC29, AC31). K závadě 1 test nepřidán, aby sada zůstala zelená.
 
 ## Návod pro uživatelský test
-(doplní se před předáním; vychází ze scénářů „Pro uživatele“)
+Předat uživateli až po opravě závady 1 a novém otestování. Spuštění a scénáře jsou v části „Pro uživatele“; všechny 1–12 fungovaly tak, jak jsou napsané, beze změny. K tomu:
+- Zadávejte jen smyšlené údaje.
+- Ve scénáři 3 po hlášení zavřete formulář přes „Zrušit“ a zahození potvrďte.
+- Ve scénáři 12 se při F5 s neuloženými změnami prohlížeč nejdřív zeptá; to je správně.
+- Na „Uložit změny“ klikejte jen jednou (viz postřehy).
 
 ## Rozhodnutí uživatele
 2026-12-25:
