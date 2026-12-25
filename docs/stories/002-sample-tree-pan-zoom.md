@@ -275,56 +275,55 @@ Posouzen `git show 58ce762` proti bodu 4 v „Rozhodnutí k otevřeným otázká
 2. Tamtéž, „Co nejde splnit najednou“, poslední odrážka, a `src/model/viewport.ts:54-58` – platí jen pro jednorázovou změnu velikosti okna. Při postupném roztahování další událost zjistí, že měřítko je pod mezí a strom je v ploše, a přepne na „celý strom“. Chování je v pořádku, jen popis je neúplný.
 
 ## Výsledek testování
-**Verdikt: VRÁTIT VÝVOJÁŘI** (tester, 2026-12-25, kód na `b05d79e`). 20 kritérií splněno, **AC14 nesplněno**.
+**Verdikt: PROŠLO** (tester, 2. kolo, 2026-12-25, kód na `58ce762`). Všech 21 kritérií splněno. AC11 a AC14 jsou posouzeny podle rozhodnutí uživatele (bod 4 v „Rozhodnutí k otevřeným otázkám“). Závada 1 z 1. kola je opravená.
 
-Prostředí: Windows 11, Node 26.15.1, headless Edge přes DevTools protokol (1400×900, není-li uvedeno jinak), build z `npm run preview`. Pomocné skripty a snímky jsou mimo repozitář.
+Prostředí: Windows 11, headless Edge přes DevTools protokol (1400×900, není-li uvedeno jinak), build z `npm run preview`, vstupy simulované. Pomocné skripty a snímky jsou mimo repozitář.
 
-**Příkazy:** `npm run lint` bez chyb; `npm run typecheck` bez chyb; `npm test` 83/83, po doplnění testů 85/85; `npm run build` prošel (jen varování o velikosti balíku 1,68 MB / 525 kB gzip). V čisté kopii (`git archive`) prošlo `npm ci` (0 zranitelností) i build se stejnými soubory.
+**Příkazy:** `npm run lint` a `npm run typecheck` bez chyb; `npm test` 105/105, po doplnění testů 107/107; `npm run build` prošel (jen známé varování o velikosti balíku 1,68 MB / 525 kB gzip). `npm ci` v čisté kopii se neopakoval, `package.json` a lockfile se od 1. kola nezměnily.
 
-**Doplněné testy:** `config/htmlSinks.test.ts` (AC18: v `src/` žádné vkládání HTML), `src/model/layoutInput.test.ts` (graf předaný ELK neobsahuje žádné id, jméno ani datum z dat).
+**Doplněný test:** `src/model/viewport.limits.test.ts` (AC14: po 300 náhodných sledech jen přibližování a oddalování je na nejmenším měřítku strom vždy celý v ploše; po 300 sledech s posunem a změnou velikosti ho tam vrátí oddálení, pokud bylo měřítko nad mezí).
+
+V 2. kole znovu ověřeno v prohlížeči AC1, AC10–AC14, AC16 a AC17. U ostatních se od 1. kola dotčený kód (data, rozvržení, kreslení, závislosti) nezměnil; platí důkazy z 1. kola a procházející testy.
 
 | AC | Verdikt | Důkaz |
 |---|---|---|
-| AC1 | SPLNĚNO | Strom se zobrazil za 0,54 s; okraje vlevo/vpravo 19,45/19,45 px, nahoře/dole 332,13/332,13 px; nadpis „Rodokmen“ a text o smyšlených datech; věta o prázdné aplikaci není. |
-| AC2 | SPLNĚNO | 98 karet v DOM, 5 řad; testy `layout` a `sampleFamily` (každá osoba právě jednou, 5 generací, souvislý strom). |
-| AC3 | SPLNĚNO | Testy `sampleFamily` (P1–P9, neexistující a duplicitní id) a kontrola `sampleFamily.ts` čtením. |
-| AC4 | SPLNĚNO | Geometrie z DOM: 0 překryvů karet, 0 úseků čar přes kartu, navíc 0 křížení čar; prohlédnuto na 5 snímcích celého stromu v měřítku 1. |
-| AC5 | SPLNĚNO | Testy „partners side by side“ a „children lower than the parents“; snímky (Marie – Karel – Anna – Jindřich v jedné řadě). |
-| AC6 | SPLNĚNO | Snímky: z dvojice Marie–Karel jde čára k Janovi, Elišce a Vojtěchovi, z dvojice Karel–Anna k Haně a Tomášovi, z dvojice Anna–Jindřich k Petrovi. |
-| AC7 | SPLNĚNO | U Evy celá čára přerušovaná; David má přerušovanou od Vojtěcha a Zdenky a plnou od Hany; přerušované jsou právě 2 čáry; legenda je na stránce a čárky jsou vidět i v úvodním pohledu (drobné). |
-| AC8 | SPLNĚNO | Texty karet: `asi 1890 – 1961`, `† 1981`, `* 1945`, prázdný řádek (Sam Vymyšlený), jen `Příkladný`; v textu stránky není `undefined`, `null`, `about`, `NaN`. Dlouhé jméno se zkrátí třemi tečkami a `<title>` karty ho obsahuje celé. |
-| AC9 | SPLNĚNO | Na kartě Oty a Anety je doslova `<b>Zkouška</b>`; v DOM není žádný prvek `<b>`. |
-| AC10 | SPLNĚNO | Tažení za pozadí posunulo o přesně +200/+100 px, za kartu funguje stejně i při vyjetí z okna; `getSelection()` prázdný; pravé tlačítko neposouvá; kliknutí na kartu nezměnilo DOM ani adresu. |
-| AC11 | SPLNĚNO | 6 kroků kolečka nad Karlem: karta se zvětšila z 31 na 90 px, střed se posunul o 1,3 px (souřadnice ukazatele je celé číslo); `scrollX/Y` 0, měřítko prohlížeče 1; u Ctrl+kolečko je `defaultPrevented`. |
-| AC12 | SPLNĚNO | Myší i jen klávesnicí: Tab na „Přiblížit“, „Oddálit“, „Zobrazit celý strom“, Enter i mezerník u všech tří mění pohled. |
-| AC13 | SPLNĚNO | Plocha po Tabu má rámeček 3 px; šipky ±60 px; `+` (i numerické, i `=`) a `-`; `0`, numerická nula i `é` s `code=Digit0` zobrazí celý strom; Ctrl+`-` a Ctrl+`0` zůstávají prohlížeči; po kliknutí do plochy klávesy fungují. |
-| AC14 | **NESPLNĚNO** | Meze měřítka fungují (2× a 0,2045; na mezi se pohled nemění). Na nejmenším měřítku ale **strom nemusí být vidět**, viz závada 1. |
-| AC15 | SPLNĚNO | Jména 15 px, roky 14 px; snímky při měřítku 1 jsou čitelné. |
-| AC16 | SPLNĚNO | 0 hlášení v konzoli (Runtime, Log, Audits) během všech průchodů; kontrolní zakázaný `fetch` se zachytil, takže sběr funguje. `dist/index.html` má stejné CSP, `config/` se proti `main` nezměnil (jen nově přidaný test). |
-| AC17 | SPLNĚNO | Jen 4 požadavky, všechny na `localhost:4173` (stránka, JS, CSS, ikona). |
-| AC18 | SPLNĚNO | Hledání v `src/` bez nálezu; v `elk.bundled.js` není `eval(`, `new Function`, `innerHTML`, `.html(`, `fetch(`; nové testy výše. Výskyty `innerHTML` v `dist/` neobsahuje ani `src/`, ani ELK. |
-| AC19 | SPLNĚNO | Test `TreeContent`; navíc v dočasné kopii se třetím partnerem (build, port 4174) se zobrazilo „Strom se nepodařilo zobrazit.“, bez plochy a bez hlášení v konzoli. |
-| AC20 | SPLNĚNO | Příkazy výše; jediná nová závislost `elkjs` `0.12.2` (přesná verze, bez závislostí a `engines`), `engines` projektu vyhovuje lockfile. |
-| AC21 | SPLNĚNO | `decisions.md` zdůvodňuje volbu, ověření i licenci (`npm view`: 0.12.2, `EPL-2.0 OR GPL-3.0-or-later`, 2026-11-25); `architecture.md`, `data-model.md`, `conventions.md`, `backlog.md` odpovídají kódu. |
+| AC1 | SPLNĚNO | Strom za 0,42 s, celý v ploše a uprostřed (18,5/18,5 px, 331/331 px). |
+| AC2 | SPLNĚNO | 98 karet v DOM; testy `layout`, `sampleFamily`. |
+| AC3 | SPLNĚNO | Testy `sampleFamily`; kód od 1. kola beze změny. |
+| AC4 | SPLNĚNO | Geometrie ověřena v 1. kole, rozvržení a kreslení beze změny; testy `layout`. |
+| AC5 | SPLNĚNO | Testy `layout`; beze změny od 1. kola. |
+| AC6 | SPLNĚNO | Snímky z 1. kola; beze změny. |
+| AC7 | SPLNĚNO | Snímky z 1. kola a testy; beze změny. |
+| AC8 | SPLNĚNO | Testy `format`, ověření z 1. kola; beze změny. |
+| AC9 | SPLNĚNO | Testy `TreeDrawing`, ověření z 1. kola; beze změny. |
+| AC10 | SPLNĚNO | Tažení za pozadí +200/+100 px, za kartu i s vyjetím z okna −900/−700 px; výběr textu prázdný; pravé tlačítko a pohyb po puštění neposouvají; kliknutí na kartu nezměnilo DOM ani adresu. |
+| AC11 | SPLNĚNO | 6 kroků dovnitř a 6 ven nad Karlem: místo pod ukazatelem ujelo o 0 px, karta 31 → 90 px, na konci přesně „celý strom“. Po přesunu ukazatele tři kroky ven s ujetím 0 px. U okraje ustupuje podle rozhodnutí (test „gives way at the edge“). Stránka se neposunula, měřítko prohlížeče 1, kolečko i Ctrl+kolečko mají `defaultPrevented`. |
+| AC12 | SPLNĚNO | Tab na každé ze tří tlačítek, Enter i mezerník: „Přiblížit“ 0,319 → 0,399, „Oddálit“ → 0,256, „Zobrazit celý strom“ → 0,204. |
+| AC13 | SPLNĚNO | Plocha po Tabu má modrý rámeček 3 px; šipky ±60 px; `+`, numerické `+`, `=`, `-`; `0`, `é` s `code=Digit0` a numerická nula zobrazí celý strom; Ctrl+`-` a Ctrl+`0` pohled nemění. |
+| AC14 | SPLNĚNO | Obě reprodukce z 1. kola končí s celým stromem (okraje 18,5/18,5 px), i po přiblížení o 1, 2, 4, 8 kroků a na maximum se čtyřmi taženími. Meze 2× a 0,2045, na mezi se pohled nemění. Kolečko, tlačítka, klávesy a změna velikosti (800×600, 360×300, 1900×1000): po oddálení na mez celý strom. 34 náhodných sledů akcí v prohlížeči bez závady. |
+| AC15 | SPLNĚNO | Velikosti písma beze změny od 1. kola (15 a 14 px). |
+| AC16 | SPLNĚNO | 0 hlášení v konzoli ve všech průchodech; CSP v `dist/index.html` beze změny. |
+| AC17 | SPLNĚNO | Jen požadavky na `localhost:4173` (stránka, JS, CSS, ikona). |
+| AC18 | SPLNĚNO | Test `config/htmlSinks.test.ts`. |
+| AC19 | SPLNĚNO | Test `TreeContent`; ověření na buildu z 1. kola, kód beze změny. |
+| AC20 | SPLNĚNO | Příkazy výše; závislosti beze změny (`elkjs` `0.12.2`). |
+| AC21 | SPLNĚNO | `architecture.md` a `decisions.md` popisují nové chování oddalování a rozhodnutí; ostatní dokumentace z 1. kola platí. |
 
-**Scénáře 1–11:** 1, 2, 3, 5, 6, 7, 8, 9, 11 prošly. 4 prošel s ukazatelem na jednom místě, neprošel při změně místa mezi přiblížením a oddálením (závada 1). 10 prošel pro okna 800×600, 500×400 a 360×300: strom je po „Zobrazit celý strom“ celý v ploše, tlačítka dostupná (u malých oken se stránka svisle posouvá).
+**Scénáře 1–11:** 2–6, 10 a 11 znovu prošly; u 1 a 7–9 se kód nezměnil a platí výsledek 1. kola.
 
-### Závady
-1. **Na nejmenším měřítku je strom částečně nebo úplně mimo plochu** (AC14, „aby byl vždy vidět celý strom“; scénář 4). `src/model/viewport.ts`, `zoomAt` drží bod pod ukazatelem i při dosažení nejmenšího měřítka a pozici nijak neomezuje. Na mezi pak další oddalování nic nedělá.
-   - Úplně prázdná plocha: 1) otevřít v okně 1400×900; 2) ukazatel dát vpravo dolů do plochy (asi 1340, 850) a kolečkem přiblížit na maximum; 3) ukazatel přesunout vlevo nahoru (asi 30, 120) a kolečkem oddálit na maximum. Plocha je prázdná (strom je nad ní, svisle −219 až −103 px, plocha začíná na 104 px).
-   - Běžné použití: 1) přiblížit kolečkem; 2) čtyřikrát táhnout zprava doleva; 3) mačkat „Oddálit“ až na mez. Asi třetina stromu je vlevo mimo plochu (levý okraj −455 px, plocha od 16 px).
-   - Očekávání: na nejmenším měřítku je vidět celý strom. Recenze (bod 7) to navrhovala a oprava byla odmítnuta kvůli skoku pohledu; skok nutný není, polohu lze během oddalování přibližovat k poloze „celý strom“ plynule a na mezi už neměnit.
-   - Pokud projektový manažer s uživatelem rozhodnou, že AC14 omezuje jen měřítko (celý strom se na něj vejde, ale může být odsunutý), je potřeba upravit znění AC14; ostatní kritéria jsou splněná.
+### Známé meze (odpovídají popisu v implementačních poznámkách, nejsou závadou)
+- U okraje stromu místo pod ukazatelem při oddalování ujede.
+- Daleko odtažený strom se těsně nad mezí vrátí velkým skokem, případně v jednom kroku.
+- Strom odtažený na nejmenším měřítku oddalováním vrátit nejde (ověřeno: levý okraj −701 px, „Oddálit“ nic); vrátí ho „Zobrazit celý strom“ nebo `0`.
+- Po přiblížení v malém okně a jeho velkém zvětšení může být měřítko pod novou mezí; „Oddálit“ pak nedělá nic, i když část stromu zůstala mimo plochu (ověřeno: 800×600 → 1900×1000, levý okraj −145 px). Vrátí ho totéž tlačítko nebo `0`.
 
 ### Neověřeno
-- Skutečná myš, touchpad a fyzická česká klávesnice (vstupy byly simulované).
+- Skutečná myš, touchpad a fyzická česká klávesnice.
 - Jiné prohlížeče než Edge.
-- Vzhled nativní bubliny s dlouhým jménem (headless ji nevykreslí; ověřen jen obsah `<title>` a že ukazatel nad kartou ji trefí).
-- Subjektivní přehlednost stromu posoudí uživatel. V úvodním pohledu je strom jen úzký pruh s nečitelnými jmény (očekávané podle technického návrhu).
+- Vzhled nativní bubliny s dlouhým jménem.
+- Subjektivní přehlednost stromu a to, jak působí ujetí u okraje, posoudí uživatel.
 
 ## Návod pro uživatelský test
-Testování zatím vrátilo story vývojáři (závada 1); po opravě platí tento postup.
-
 V PowerShellu (pokud odmítne `npm`, pište `npm.cmd`):
 
 ```powershell
@@ -337,8 +336,8 @@ npm run preview
 V anonymním okně otevřete `http://localhost:4173/`, stiskněte F12 a obnovte stránku. Server ukončíte Ctrl+C.
 
 1. Po načtení vidíte celý strom v 5 řadách a upozornění na smyšlená data.
-2. Najeďte na kartu a točte kolečkem; karta zůstane pod ukazatelem. Táhněte za pozadí i za kartu.
-3. Přibližte na maximum v jednom rohu, přejeďte jinam a oddalte na maximum: **celý strom má být vidět** (nyní závada 1). „Zobrazit celý strom“ nebo klávesa `0` ho vrátí.
+2. Najeďte na kartu a točte kolečkem oběma směry; karta zůstane pod ukazatelem. Táhněte za pozadí i za kartu.
+3. Přibližte na maximum v jednom rohu, přejeďte jinam a oddalte na maximum: celý strom je vidět (nemusí být svisle uprostřed; „Zobrazit celý strom“ nebo `0` ho vycentruje).
 4. Klikněte do plochy (nebo na ni přejděte Tabem) a zkuste šipky, `+`, `-` a `0` na své klávesnici, i bez Shiftu.
 5. Karel Vzorný (2. řada uprostřed): jiné čáry k dětem s Marií a s Annou, Petr jen od Anny a Jindřicha.
 6. Eva (dítě Jana a Jarmily) má přerušovanou čáru; David má přerušovanou od Vojtěcha a Zdenky a plnou od Hany.
@@ -347,7 +346,12 @@ V anonymním okně otevřete `http://localhost:4173/`, stiskněte F12 a obnovte 
 9. Zmenšete okno a stiskněte „Zobrazit celý strom“.
 10. Konzole je bez chyb a v záložce Síť jsou jen požadavky na `localhost:4173`.
 
-Posuďte hlavně, zda je strom po přiblížení přehledný a vztahy srozumitelné.
+**Co je záměr, ne chyba:**
+- U okraje stromu místo pod myší při oddalování ujede (jinak by strom nebyl na nejmenším měřítku celý vidět).
+- Daleko odtažený strom se těsně nad mezí oddálení vrátí velkým skokem.
+- Strom odtažený na nejmenším měřítku vrátí jen „Zobrazit celý strom“ nebo klávesa `0`; „Oddálit“ už nic nedělá. Totéž platí, když po přiblížení okno výrazně zvětšíte.
+
+Posuďte hlavně, zda je strom po přiblížení přehledný, vztahy srozumitelné a chování při oddalování přijatelné.
 
 ## Rozhodnutí uživatele
 (schváleno / vráceno + připomínky, datum)
