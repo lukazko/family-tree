@@ -13,13 +13,17 @@ interface Props {
 
 export function FileBar({ busy, onNew, onOpen, onSave, onAdd }: Props) {
   const field = useRef<HTMLInputElement>(null)
+  const unlessBusy = (start: () => void) => {
+    if (!busy) start()
+  }
 
   return (
     <div className="file-bar">
-      <button type="button" disabled={busy} onClick={(event) => onNew(event.currentTarget)}>
+      {/* aria-disabled: a really disabled button would lose the focus. */}
+      <button type="button" aria-disabled={busy} onClick={(event) => unlessBusy(() => onNew(event.currentTarget))}>
         {strings.newTree}
       </button>
-      <button type="button" disabled={busy} onClick={() => field.current!.click()}>
+      <button type="button" aria-disabled={busy} onClick={() => unlessBusy(() => field.current!.click())}>
         {strings.openFile}
       </button>
       <input
@@ -35,7 +39,7 @@ export function FileBar({ busy, onNew, onOpen, onSave, onAdd }: Props) {
       <button type="button" onClick={onSave}>
         {strings.saveFile}
       </button>
-      <button type="button" disabled={busy} onClick={(event) => onAdd(event.currentTarget)}>
+      <button type="button" aria-disabled={busy} onClick={(event) => unlessBusy(() => onAdd(event.currentTarget))}>
         {strings.addPerson}
       </button>
       <p>{strings.notEncrypted}</p>

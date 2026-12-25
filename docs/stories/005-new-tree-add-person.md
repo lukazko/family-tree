@@ -191,6 +191,12 @@ V anonymním okně otevřete `http://localhost:4173/`. Zadávejte jen smyšlené
 - Úspěšné přidání zavře dřívější hlášení o chybě otevření. Bez automatického testu (testy nemají DOM); ručně: otevřít `examples\004\chyba-neni-json.json`, přidat osobu, hlášení zmizí.
 - Kontroly po opravách: lint a typecheck bez chyb, 27 souborů a 394 testů prošlo, build prošel.
 
+**Oprava po vrácení uživatelem (fokus)**
+- Tlačítka „Nový rodokmen“, „Otevřít soubor“ a „Přidat osobu“ se během přípravy stromu nevypínají atributem `disabled` (tím ztrácela fokus), ale mají `aria-disabled` a klik i klávesu ignorují; vypadají dál ztlumeně.
+- Kontroly: lint a typecheck bez chyb, 28 souborů a 404 testů prošlo, build prošel.
+- Ověřeno v Edge bez okna na buildu: fokus zůstává na „Otevřít soubor“ po otevření, vadném souboru, odmítnutí i přijetí zahození; „Nový rodokmen“ a „Přidat osobu“ ho po zrušení formuláře nebo odmítnutí dotazu drží, po přidání jde dál na detail osoby. Během zdrženého čtení souboru žádné z tlačítek nic nespustilo. Skutečné okno pro výběr souboru nahradil skript.
+- Ručně: Tab na „Otevřít soubor“, Enter, vybrat `examples\004\ok-mala-rodina.json` (pak `chyba-neni-json.json`) → rámeček fokusu zůstane na tlačítku.
+
 **Jak ručně vyzkoušet:** scénáře „Pro uživatele“ výše (`npm run build`, `npm run preview`, `http://localhost:4173/`).
 
 ## Recenze

@@ -1,4 +1,5 @@
 // Story 005: adding a person and keeping unsaved work.
+import { Children, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { emptyInput } from '../model/addPerson'
@@ -160,14 +161,35 @@ describe('controls', () => {
       )
 
     for (const text of [strings.newTree, strings.openFile, strings.addPerson]) {
-      expect(bar(false)).toContain(`<button type="button">${text}</button>`)
-      expect(bar(true)).toContain(`<button type="button" disabled="">${text}</button>`)
+      expect(bar(false)).toContain(`<button type="button" aria-disabled="false">${text}</button>`)
+      // Not really disabled, which would take the focus away from the button.
+      expect(bar(true)).toContain(`<button type="button" aria-disabled="true">${text}</button>`)
     }
     expect(bar(true)).toContain(`<button type="button">${strings.saveFile}</button>`)
     // At the start the sample is being prepared.
     const app = renderToStaticMarkup(<App />)
-    expect(app).toContain(`disabled="">${strings.addPerson}`)
+    expect(app).toContain(`aria-disabled="true">${strings.addPerson}`)
     expect(app).not.toContain(strings.unsaved)
+  })
+
+  it('ignores a click on a button that is unavailable', () => {
+    const started: string[] = []
+    let bar!: ReactElement<{ children: ReactNode }>
+    const Probe = () =>
+      (bar = FileBar({
+        busy: true,
+        onNew: () => started.push('new'),
+        onOpen: () => started.push('open'),
+        onSave: () => started.push('save'),
+        onAdd: () => started.push('add'),
+      }))
+    renderToStaticMarkup(<Probe />)
+
+    // Opening would throw here: there is no file field to click without a DOM.
+    for (const child of Children.toArray(bar.props.children)) {
+      if (isValidElement<{ onClick?: (event: object) => void }>(child)) child.props.onClick?.({})
+    }
+    expect(started).toEqual(['save'])
   })
 
   it('offers a labelled form that the browser neither remembers nor spell checks', () => {

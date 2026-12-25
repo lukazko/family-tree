@@ -367,6 +367,7 @@ button {
   gap: 0.5rem;
 }
 
+.file-bar button[aria-disabled='true'],
 .form-buttons button[aria-disabled='true'] {
   opacity: 0.5;
 }
