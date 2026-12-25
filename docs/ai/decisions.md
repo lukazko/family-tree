@@ -2,6 +2,23 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
+## 2026-12-25 – Nástroje a konfigurace kostry aplikace
+- **Kontext:** story 001, implementace.
+- **Rozhodnutí:**
+  - TypeScript 6.0 místo 7, protože `typescript-eslint` podporuje jen `<6.1.0`.
+  - `engines`: `^22.18.0 || ^24.0.0 || >=26.0.0` (průnik požadavků všech balíčků v `package-lock.json` včetně tranzitivních; dolní mez 22.18 určují `hashery` a `hookified`, které přináší ESLint). Po změně závislostí je potřeba rozsah znovu ověřit; `@types/node` ve verzi 22 odpovídá minimu a potřebují ho typy Vite a testy.
+  - Vlastní kontrola obsazeného portu (`config/portGuard.ts`), protože `strictPort` nepozná obsazení druhé adresy `localhost`.
+  - Vypnutý `modulePreload.polyfill` (používá `fetch()`), `assetsInlineLimit: 0` (`data:` URL by CSP zablokovala).
+  - Vitest běží v `vmThreads`; výchozí nastavení selhává, je-li ve cestě terminálu malé písmeno disku.
+- **Důsledky:** přechod na TypeScript 7 až po podpoře v `typescript-eslint`.
+
+## 2026-12-25 – CSP a závislosti kostry aplikace
+- **Kontext:** story 001. Přísná CSP se nesnese s vývojovým serverem (Fast Refresh, vkládané styly, WebSocket).
+- **Rozhodnutí:** přísná CSP (nově i `form-action 'none'`) platí v buildu, vývojový server má uvolněnou bez cizích původů. Uživatel schválil vývojové závislosti `@vitejs/plugin-react`, `@types/react`, `@types/react-dom`, `@types/node` (jen bude-li potřeba), `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`.
+- **Zdůvodnění závislostí:** `react`, `react-dom` (rozhraní), `typescript` (jazyk a typecheck), `vite` s `@vitejs/plugin-react` (vývojový server a build), `vitest` (testy), `@types/*` (typy), `eslint`, `@eslint/js`, `typescript-eslint` (lint a zákaz `any`), `eslint-plugin-react-hooks` (pravidla hooků).
+- **Proč se CSP liší:** vývojový server potřebuje inline skript (Fast Refresh), inline styly a WebSocket na vlastní adresu; build nic z toho nepotřebuje.
+- **Důsledky:** bezpečnost se ověřuje vždy na buildu (`npm run build` + `npm run preview`).
+
 ## 2026-12-25 – Projektový manažer jako hlavní agent
 - **Kontext:** uživatel chce komunikovat primárně s jedním agentem, který orchestruje ostatní. Podagent nemůže spouštět další podagenty.
 - **Rozhodnutí:** `project-manager` běží jako hlavní agent session (`.claude/settings.json` → `"agent"`), smí spouštět jen `analyst`, `developer-a`, `developer-b`, `tester`.
