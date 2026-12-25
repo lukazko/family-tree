@@ -242,6 +242,20 @@ Posouzen `git diff 4c2899b...HEAD`. Lint, typecheck, testy (83/83) a build proš
 
 Neověřeno: ruční průchod v prohlížeči (úkol testera).
 
+### Kolo 3 (oprava po testu, developer-a, 2026-12-25): PŘEPRACOVAT
+
+Posouzen `git show 7875b82`. Lint, typecheck, testy (90/90) a build prošly (jen známé varování o velikosti balíku). Vychází se z výkladu projektového manažera, že volný posun na nejmenším měřítku AC14 neporušuje.
+
+AC14 je při oddalování splněno: na mezi je pohled „celý strom“ a dál se nemění. Dělení nulou nehrozí (do výpočtu `part` se dojde jen při `view.scale > fitted.scale`), měřítko pod mezí po zvětšení okna vrací pohled beze změny a plocha nulové velikosti dává kladné měřítko.
+
+**Blokující**
+1. `src/model/viewport.ts:44-48` (AC11: „přibližuje a oddaluje kolem místa pod ukazatelem“) – oddalování na žádném měřítku bod pod ukazatelem nedrží, pokud se po přiblížení pohnul ukazatel nebo se strom posunul. Změřeno (1368×780): přiblížit u levého okraje, ukazatel přesunout k pravému a udělat jeden krok oddálení na měřítku 0,9: místo pod ukazatelem ujede o 162 px. Dřív AC11 v obou směrech platilo; výklad k AC14 tuto změnu nekryje a přiznaná poznámka v implementačních poznámkách kritérium nemění. Návrh: oddalovat kolem ukazatele jako dřív a výsledek jen omezit mezemi, po osách `clamp(x, min(a, b), max(a, b))`, kde `a = PADDING` a `b = šířka plochy - PADDING - šířka stromu * měřítko` (svisle obdobně). Na nejmenším měřítku je pak strom vždy celý v ploše a bod pod ukazatelem drží všude kromě okrajů stromu. Pozor na skok, když byl strom před oddálením odsunutý za okraj. Pokud projektový manažer s uživatelem raději přijmou nynější chování, je potřeba upravit znění AC11; pak tento bod odpadá a zbývají jen drobnosti.
+
+**Drobnosti**
+2. `src/model/viewport.ts:44` a `src/ui/TreeView.tsx:43` – porovnání čísel na přesnou shodu: jeden krok přiblížení a jeden oddálení (`×1,25`, `×0,8`) skončí u 486 z 1601 šířek okna (400–2000 px) o zaokrouhlovací chybu nad mezí. Vypadá to jako „celý strom“, ale `view` nezůstane `null` a pohled se nepřizpůsobuje oknu, dokud uživatel neoddálí ještě jednou. Návrh: `scale <= fitted.scale * (1 + 1e-9)` brát jako mez; doplnit test.
+3. `src/model/viewport.ts:45` – „bez skoku“ neplatí vždy: poblíž meze (přiblížení o 1 %, posun o 3000 px, oddálení o 1 %) se pohled v jednom kroku vrátí o celých 3000 px. Může nastat s touchpadem. Buď omezit posun na krok, nebo upřesnit dokumentaci (`docs/ai/architecture.md`, implementační poznámky).
+4. `src/model/viewport.test.ts` – testy „shows the whole tree…“ pokrývají obě reprodukce testera. Chybí test, že oddálení po pohybu ukazatele drží místo pod ním (podle řešení bodu 1) a že jeden krok tam a zpět skončí přesně na „celý strom“. Test „gets there in steps…“ jen opakuje vzorec implementace a jeho `while` se při chybě nezastaví; návrh: omezit počet kroků. Návrat na `null` (`TreeView.tsx:35-37`) nemá žádný test.
+
 ## Výsledek testování
 **Verdikt: VRÁTIT VÝVOJÁŘI** (tester, 2026-12-25, kód na `b05d79e`). 20 kritérií splněno, **AC14 nesplněno**.
 
