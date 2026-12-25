@@ -228,11 +228,79 @@ Posouzen `git diff 4c2899b...HEAD`. Lint, typecheck, testy (83/83) a build proš
 Neověřeno: ruční průchod v prohlížeči (úkol testera).
 
 ## Výsledek testování
+**Verdikt: VRÁTIT VÝVOJÁŘI** (tester, 2026-12-25, kód na `b05d79e`). 20 kritérií splněno, **AC14 nesplněno**.
+
+Prostředí: Windows 11, Node 26.15.1, headless Edge přes DevTools protokol (1400×900, není-li uvedeno jinak), build z `npm run preview`. Pomocné skripty a snímky jsou mimo repozitář.
+
+**Příkazy:** `npm run lint` bez chyb; `npm run typecheck` bez chyb; `npm test` 83/83, po doplnění testů 85/85; `npm run build` prošel (jen varování o velikosti balíku 1,68 MB / 525 kB gzip). V čisté kopii (`git archive`) prošlo `npm ci` (0 zranitelností) i build se stejnými soubory.
+
+**Doplněné testy:** `config/htmlSinks.test.ts` (AC18: v `src/` žádné vkládání HTML), `src/model/layoutInput.test.ts` (graf předaný ELK neobsahuje žádné id, jméno ani datum z dat).
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | SPLNĚNO | Strom se zobrazil za 0,54 s; okraje vlevo/vpravo 19,45/19,45 px, nahoře/dole 332,13/332,13 px; nadpis „Rodokmen“ a text o smyšlených datech; věta o prázdné aplikaci není. |
+| AC2 | SPLNĚNO | 98 karet v DOM, 5 řad; testy `layout` a `sampleFamily` (každá osoba právě jednou, 5 generací, souvislý strom). |
+| AC3 | SPLNĚNO | Testy `sampleFamily` (P1–P9, neexistující a duplicitní id) a kontrola `sampleFamily.ts` čtením. |
+| AC4 | SPLNĚNO | Geometrie z DOM: 0 překryvů karet, 0 úseků čar přes kartu, navíc 0 křížení čar; prohlédnuto na 5 snímcích celého stromu v měřítku 1. |
+| AC5 | SPLNĚNO | Testy „partners side by side“ a „children lower than the parents“; snímky (Marie – Karel – Anna – Jindřich v jedné řadě). |
+| AC6 | SPLNĚNO | Snímky: z dvojice Marie–Karel jde čára k Janovi, Elišce a Vojtěchovi, z dvojice Karel–Anna k Haně a Tomášovi, z dvojice Anna–Jindřich k Petrovi. |
+| AC7 | SPLNĚNO | U Evy celá čára přerušovaná; David má přerušovanou od Vojtěcha a Zdenky a plnou od Hany; přerušované jsou právě 2 čáry; legenda je na stránce a čárky jsou vidět i v úvodním pohledu (drobné). |
+| AC8 | SPLNĚNO | Texty karet: `asi 1890 – 1961`, `† 1981`, `* 1945`, prázdný řádek (Sam Vymyšlený), jen `Příkladný`; v textu stránky není `undefined`, `null`, `about`, `NaN`. Dlouhé jméno se zkrátí třemi tečkami a `<title>` karty ho obsahuje celé. |
+| AC9 | SPLNĚNO | Na kartě Oty a Anety je doslova `<b>Zkouška</b>`; v DOM není žádný prvek `<b>`. |
+| AC10 | SPLNĚNO | Tažení za pozadí posunulo o přesně +200/+100 px, za kartu funguje stejně i při vyjetí z okna; `getSelection()` prázdný; pravé tlačítko neposouvá; kliknutí na kartu nezměnilo DOM ani adresu. |
+| AC11 | SPLNĚNO | 6 kroků kolečka nad Karlem: karta se zvětšila z 31 na 90 px, střed se posunul o 1,3 px (souřadnice ukazatele je celé číslo); `scrollX/Y` 0, měřítko prohlížeče 1; u Ctrl+kolečko je `defaultPrevented`. |
+| AC12 | SPLNĚNO | Myší i jen klávesnicí: Tab na „Přiblížit“, „Oddálit“, „Zobrazit celý strom“, Enter i mezerník u všech tří mění pohled. |
+| AC13 | SPLNĚNO | Plocha po Tabu má rámeček 3 px; šipky ±60 px; `+` (i numerické, i `=`) a `-`; `0`, numerická nula i `é` s `code=Digit0` zobrazí celý strom; Ctrl+`-` a Ctrl+`0` zůstávají prohlížeči; po kliknutí do plochy klávesy fungují. |
+| AC14 | **NESPLNĚNO** | Meze měřítka fungují (2× a 0,2045; na mezi se pohled nemění). Na nejmenším měřítku ale **strom nemusí být vidět**, viz závada 1. |
+| AC15 | SPLNĚNO | Jména 15 px, roky 14 px; snímky při měřítku 1 jsou čitelné. |
+| AC16 | SPLNĚNO | 0 hlášení v konzoli (Runtime, Log, Audits) během všech průchodů; kontrolní zakázaný `fetch` se zachytil, takže sběr funguje. `dist/index.html` má stejné CSP, `config/` se proti `main` nezměnil (jen nově přidaný test). |
+| AC17 | SPLNĚNO | Jen 4 požadavky, všechny na `localhost:4173` (stránka, JS, CSS, ikona). |
+| AC18 | SPLNĚNO | Hledání v `src/` bez nálezu; v `elk.bundled.js` není `eval(`, `new Function`, `innerHTML`, `.html(`, `fetch(`; nové testy výše. Výskyty `innerHTML` v `dist/` neobsahuje ani `src/`, ani ELK. |
+| AC19 | SPLNĚNO | Test `TreeContent`; navíc v dočasné kopii se třetím partnerem (build, port 4174) se zobrazilo „Strom se nepodařilo zobrazit.“, bez plochy a bez hlášení v konzoli. |
+| AC20 | SPLNĚNO | Příkazy výše; jediná nová závislost `elkjs` `0.12.2` (přesná verze, bez závislostí a `engines`), `engines` projektu vyhovuje lockfile. |
+| AC21 | SPLNĚNO | `decisions.md` zdůvodňuje volbu, ověření i licenci (`npm view`: 0.12.2, `EPL-2.0 OR GPL-3.0-or-later`, 2026-11-25); `architecture.md`, `data-model.md`, `conventions.md`, `backlog.md` odpovídají kódu. |
+
+**Scénáře 1–11:** 1, 2, 3, 5, 6, 7, 8, 9, 11 prošly. 4 prošel s ukazatelem na jednom místě, neprošel při změně místa mezi přiblížením a oddálením (závada 1). 10 prošel pro okna 800×600, 500×400 a 360×300: strom je po „Zobrazit celý strom“ celý v ploše, tlačítka dostupná (u malých oken se stránka svisle posouvá).
+
+### Závady
+1. **Na nejmenším měřítku je strom částečně nebo úplně mimo plochu** (AC14, „aby byl vždy vidět celý strom“; scénář 4). `src/model/viewport.ts`, `zoomAt` drží bod pod ukazatelem i při dosažení nejmenšího měřítka a pozici nijak neomezuje. Na mezi pak další oddalování nic nedělá.
+   - Úplně prázdná plocha: 1) otevřít v okně 1400×900; 2) ukazatel dát vpravo dolů do plochy (asi 1340, 850) a kolečkem přiblížit na maximum; 3) ukazatel přesunout vlevo nahoru (asi 30, 120) a kolečkem oddálit na maximum. Plocha je prázdná (strom je nad ní, svisle −219 až −103 px, plocha začíná na 104 px).
+   - Běžné použití: 1) přiblížit kolečkem; 2) čtyřikrát táhnout zprava doleva; 3) mačkat „Oddálit“ až na mez. Asi třetina stromu je vlevo mimo plochu (levý okraj −455 px, plocha od 16 px).
+   - Očekávání: na nejmenším měřítku je vidět celý strom. Recenze (bod 7) to navrhovala a oprava byla odmítnuta kvůli skoku pohledu; skok nutný není, polohu lze během oddalování přibližovat k poloze „celý strom“ plynule a na mezi už neměnit.
+   - Pokud projektový manažer s uživatelem rozhodnou, že AC14 omezuje jen měřítko (celý strom se na něj vejde, ale může být odsunutý), je potřeba upravit znění AC14; ostatní kritéria jsou splněná.
+
+### Neověřeno
+- Skutečná myš, touchpad a fyzická česká klávesnice (vstupy byly simulované).
+- Jiné prohlížeče než Edge.
+- Vzhled nativní bubliny s dlouhým jménem (headless ji nevykreslí; ověřen jen obsah `<title>` a že ukazatel nad kartou ji trefí).
+- Subjektivní přehlednost stromu posoudí uživatel. V úvodním pohledu je strom jen úzký pruh s nečitelnými jmény (očekávané podle technického návrhu).
 
 ## Návod pro uživatelský test
-(doplní se po testování; vychází ze scénářů výše)
+Testování zatím vrátilo story vývojáři (závada 1); po opravě platí tento postup.
+
+V PowerShellu (pokud odmítne `npm`, pište `npm.cmd`):
+
+```powershell
+cd c:\Users\lukas\github-local\family-tree
+npm ci
+npm run build
+npm run preview
+```
+
+V anonymním okně otevřete `http://localhost:4173/`, stiskněte F12 a obnovte stránku. Server ukončíte Ctrl+C.
+
+1. Po načtení vidíte celý strom v 5 řadách a upozornění na smyšlená data.
+2. Najeďte na kartu a točte kolečkem; karta zůstane pod ukazatelem. Táhněte za pozadí i za kartu.
+3. Přibližte na maximum v jednom rohu, přejeďte jinam a oddalte na maximum: **celý strom má být vidět** (nyní závada 1). „Zobrazit celý strom“ nebo klávesa `0` ho vrátí.
+4. Klikněte do plochy (nebo na ni přejděte Tabem) a zkuste šipky, `+`, `-` a `0` na své klávesnici, i bez Shiftu.
+5. Karel Vzorný (2. řada uprostřed): jiné čáry k dětem s Marií a s Annou, Petr jen od Anny a Jindřicha.
+6. Eva (dítě Jana a Jarmily) má přerušovanou čáru; David má přerušovanou od Vojtěcha a Zdenky a plnou od Hany.
+7. Josef (`asi 1890`, nahoře vlevo), Božena s Aloisem, karta jen „Příkladný“, Sam Vymyšlený bez let, Ota `<b>Zkouška</b>`.
+8. Alžběta (4. řada úplně vpravo): podržte ukazatel nad kartou, bublina ukáže celé jméno.
+9. Zmenšete okno a stiskněte „Zobrazit celý strom“.
+10. Konzole je bez chyb a v záložce Síť jsou jen požadavky na `localhost:4173`.
+
+Posuďte hlavně, zda je strom po přiblížení přehledný a vztahy srozumitelné.
 
 ## Rozhodnutí uživatele
 (schváleno / vráceno + připomínky, datum)
