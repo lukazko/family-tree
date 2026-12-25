@@ -184,7 +184,25 @@ Ověřuje tester testy a čtením souborů: hranici 5 px (AC2), sestavení pří
 **Jak ručně vyzkoušet:** podle „Testovacích scénářů“ výše. Běží-li už jiný `preview` tohoto projektu, Vite další nespustí; nejdřív ho ukončete.
 
 ## Recenze
-(verdikt a výhrady, po kolech)
+### Kolo 1 (developer-b, 2026-12-25): SCHVÁLENO
+
+Lint, typecheck, testy (124/124) a build prošly; závislosti ani CSP se nezměnily, vkládání HTML, logování ani úložiště v `src/` nejsou. Namátkou ověřeno v Edge (headless) na buildu: otevření klikem, přepnutí přes Tab a Enter, Esc s návratem fokusu, „celý strom“ vedle panelu i při šířce 800 px, posun na zakrytou kartu, posouvání dlouhé poznámky; konzole čistá, požadavky jen na vlastní adresu, úložiště prázdná. Neověřovalo se všech AC, to je úkol testera.
+
+**Hlášené odchylky**
+1. Částečně viditelná karta se po kliknutí vycentruje: **v souladu** (AC15, pravidla chování, R3). Formulace AC4 „je-li klikaná karta mimo panel“ je širší, než má být; správně „je-li klikaná karta celá v nezakryté části“. Kód neměnit, AC4 případně upřesnit.
+2. Po „celý strom“ s panelem a zavření zůstane strom zmenšený vlevo: **v souladu** (AC4: zavření nezmění měřítko ani nepohne stromem).
+3. Přiblížení tlačítky a klávesami míří na střed celé plochy: **v souladu**, story cíl přiblížení s panelem neurčuje a AC18 chce chování ze story 002 (viz drobnost 1).
+4. Esc s fokusem v liště panel nezavře: **v souladu** (pravidla chování: „fokus v panelu nebo v ploše stromu“).
+
+**Blokující výhrady:** žádné.
+
+**Drobnosti** (nebrání předání testerovi)
+1. `src/ui/TreeView.tsx`, `zoom`: střed pro tlačítka a klávesy je `size.width / 2`. Je-li plocha užší než dvojnásobek panelu, leží u jeho okraje, u velmi úzké až pod ním, a přibližované místo mizí za panelem. Návrh: brát střed nezakryté části `beside(size, covered())`, stejně jako u Enteru.
+2. `src/ui/TreeView.tsx`, `ResizeObserver`: `previous && …` obnoví odsazení jen tehdy, když už nějaké bylo. Když je zobrazen celý strom (bez ručního posunu), panel se otevře a pak se změní velikost okna, strom se přizpůsobí celé šířce a část zůstane pod panelem. Komentář „the area that is free now“ tomu neodpovídá. Návrh: nastavit vždy `panel.current?.offsetWidth ?? 0`.
+3. `src/ui/TreeView.tsx`, `fitInset` a `beside`: pravidlo, kdy se odsazení mění, je jen v komponentě a nemá test (viz konvence o čistých funkcích). Stačí ho krýt ručním scénářem, případně vytáhnout.
+4. Kosmetika: `src/ui/TreeView.tsx` zbytečně rozlámaný import z `react`; `src/ui/styles.css` dvojitý prázdný řádek před `.card`.
+
+Dokumentace odpovídá stavu; stav 003 v `backlog.md` přepne orchestrátor před předáním uživateli.
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
