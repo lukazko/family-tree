@@ -3,7 +3,7 @@
 ## Role
 | Role | Agent | Dělá | Nedělá |
 |---|---|---|---|
-| Orchestrátor | hlavní session | spouští agenty, předává si výstupy, hlídá pravidla, komunikuje s uživatelem, spravuje git | nepíše kód ani nehodnotí sám sebe |
+| Projektový manažer („orchestrátor“) | `project-manager` (hlavní agent session) | spouští agenty, předává si výstupy, hlídá pravidla, komunikuje s uživatelem, spravuje git | nepíše kód ani nehodnotí sám sebe |
 | Analytik | `analyst` | vybere story, napíše akceptační kritéria a testovací scénáře | nepíše kód |
 | Vývojář A / B | `developer-a`, `developer-b` | jeden implementuje, druhý dělá recenzi kvality; role se střídají každý přískok | neschvaluje vlastní kód |
 | Tester | `tester` | nezávisle ověří každé AC, vrací závady | neopravuje produkční kód |

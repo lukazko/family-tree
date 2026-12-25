@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
+## 2026-12-25 – Projektový manažer jako hlavní agent
+- **Kontext:** uživatel chce komunikovat primárně s jedním agentem, který orchestruje ostatní. Podagent nemůže spouštět další podagenty.
+- **Rozhodnutí:** `project-manager` běží jako hlavní agent session (`.claude/settings.json` → `"agent"`), smí spouštět jen `analyst`, `developer-a`, `developer-b`, `tester`.
+- **Důsledky:** uživatel mluví vždy s projektákem; ten nepíše produkční kód. Funguje od nové session v tomto repozitáři.
+
 ## 2026-12-25 – Způsob práce
 - **Kontext:** vývoj má být po malých přískocích, s nezávislou kontrolou a s testem uživatelem před zařazením do `main`.
 - **Rozhodnutí:** multiagentní postup analytik → vývojář A/B (vzájemná recenze) → tester, zastavení po každé story, merge do `main` jen po výslovném souhlasu. Podrobnosti v `workflow.md`.
