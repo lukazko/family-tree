@@ -169,7 +169,23 @@ V anonymním okně otevřete `http://localhost:4173/`. Zadávejte jen smyšlené
 - Doporučení: **a**.
 
 ## Implementační poznámky
-(vyplní vývojář)
+**Co a proč**
+- `src/model/addPerson.ts`: čisté funkce (hodnoty formuláře → osoba, převod data, id, limity). `MAX_BYTES` se přesunula do `model/parse.ts`, aby model nezávisel na `io`.
+- `src/ui/PersonForm.tsx` (nový): modální `<dialog>`; Esc obsluhuje sám, tlačítka během přípravy stromu používají `aria-disabled`, aby neztratila fokus.
+- `src/ui/shown.ts` (nový): zobrazený strom, jeho zdroj a neuloženost jako čisté přechody, aby šly testovat bez DOM.
+- `src/ui/treeState.ts`: `addToTree` a `oneAtATime`; `latestOnly` ze story 004 (i s testem) je odstraněný, protože během otevírání nelze spustit další.
+- `TreeView`: po přidání otevře detail a ukáže kartu vedle panelu. V režimu „celý strom“ (uživatel přiblížení neměnil) se strom přepočítá do nezakryté části, takže se měřítko může změnit; ručně nastavené zůstává.
+- `FileBar`: „Nový rodokmen“ a „Přidat osobu“; `unload.ts`: varování při zavření stránky.
+- Neuložené změny po „Nový rodokmen“ → „Zrušit“ zůstávají, i když uživatel předtím potvrdil zahození (nic se ještě nenahradilo).
+
+**Kontroly (2026-12-25)**
+- `npm run lint`: bez chyb a varování.
+- `npm run typecheck`: bez chyb.
+- `npm test`: 27 souborů, 393 testů, vše prošlo.
+- `npm run build`: prošel (známé varování o velikosti bundlu kvůli `elkjs`). Nová závislost žádná.
+- Průchod buildem v Edge bez okna (skript mimo repozitář): formulář, Esc, fokus, dvojklik na „Přidat“, dotazy na zahození, vadný soubor, HTML jako text, adresa i úložiště beze změny, v konzoli nic, žádný cizí požadavek. Přidání do ukázky (98 osob) trvalo asi 0,4 s. Varování prohlížeče při F5 ověřeno jen syntetickou událostí.
+
+**Jak ručně vyzkoušet:** scénáře „Pro uživatele“ výše (`npm run build`, `npm run preview`, `http://localhost:4173/`).
 
 ## Recenze
 (verdikt a výhrady, po kolech)
