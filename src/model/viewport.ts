@@ -63,3 +63,12 @@ export function nearestToCentre<T extends Point>(boxes: T[], size: Size, view: V
   const distance = (box: T) => Math.hypot(box.x - x, box.y - y)
   return boxes.reduce<T | undefined>((best, box) => (!best || distance(box) < distance(best) ? box : best), undefined)
 }
+
+const isInside = (view: View, box: Point & Size, area: Size) => reveal(view, box, area) === view
+
+/** The view itself if some box of the given size is wholly inside the area, otherwise one showing the nearest. */
+export function keepOneVisible<T extends Point>(view: View, boxes: T[], size: Size, area: Size): View {
+  if (boxes.some((box) => isInside(view, { ...box, ...size }, area))) return view
+  const nearest = nearestToCentre(boxes, size, view, area)
+  return nearest ? reveal(view, { ...nearest, ...size }, area) : view
+}

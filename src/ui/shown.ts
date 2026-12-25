@@ -17,8 +17,10 @@ export interface Shown {
   unsaved: boolean
   /** The person added last. */
   added?: Selection
-  /** Somebody was changed. */
+  /** Somebody was changed or deleted. */
   edited?: boolean
+  /** A new object after every deletion. */
+  removed?: object
 }
 
 export const initialShown: Shown = {
@@ -49,6 +51,12 @@ export const editedShown = (previous: Shown, data: FamilyData): Shown => ({
   data,
   unsaved: true,
   edited: true,
+})
+
+export const deletedShown = (previous: Shown, data: FamilyData, tree: TreeLayout): Shown => ({
+  ...editedShown(previous, data),
+  state: { status: 'ready', tree },
+  removed: {},
 })
 
 export const savedShown = (previous: Shown): Shown => ({ ...previous, unsaved: false })

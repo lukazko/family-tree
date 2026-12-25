@@ -4,4 +4,5 @@ import type { PersonActions } from './PersonPanel'
 export const noActions: PersonActions = {
   busy: false,
   onEdit: () => {},
+  onDelete: () => {},
 }

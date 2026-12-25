@@ -34,13 +34,15 @@ describe('edit form', () => {
 })
 
 describe('detail of a person', () => {
-  it('offers editing', () => {
+  it('offers editing and deleting', () => {
     const data = { version: 1 as const, persons: [person], unions: [] }
     const html = renderToStaticMarkup(
       <PersonPanel data={data} selection={{ id: 'a' }} onSelect={() => {}} onClose={() => {}} actions={noActions} />,
     )
 
-    expect(html).toContain(`aria-disabled="false">${strings.editPerson}</button>`)
+    for (const label of [strings.editPerson, strings.deletePerson]) {
+      expect(html).toContain(`aria-disabled="false">${label}</button>`)
+    }
   })
 })
 

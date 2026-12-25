@@ -15,6 +15,7 @@ export interface PersonActions {
   busy: boolean
   /** `opener` gets the focus back from the form. */
   onEdit: (id: string, opener: HTMLElement) => void
+  onDelete: (id: string) => void
 }
 
 const date = (text: string) => formatDate(text, strings.about, strings.months)
@@ -83,7 +84,17 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
           >
             {strings.editPerson}
           </button>
+          <button
+            type="button"
+            aria-disabled={actions.busy}
+            onClick={() => {
+              if (!actions.busy) actions.onDelete(person.id)
+            }}
+          >
+            {strings.deletePerson}
+          </button>
         </div>
+        {actions.busy && <p role="status">{strings.loading}</p>}
         {facts.length > 0 && (
           <dl>
             {facts.map(([label, value]) => (

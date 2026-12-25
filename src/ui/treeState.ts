@@ -1,5 +1,6 @@
 import { readFamilyFile, type FileError } from '../io/readFile'
 import { addPerson, type AddProblem, type PersonInput } from '../model/addPerson'
+import { deletePerson } from '../model/deletePerson'
 import { layoutTree, type TreeLayout } from '../model/layout'
 import type { FamilyData } from '../model/types'
 
@@ -38,6 +39,18 @@ export async function addToTree(family: FamilyData | undefined, input: PersonInp
   const state = await loadTree(addition.data, layout)
   if (state.status !== 'ready') return { ok: false, error: 'layout' }
   return { ...addition, tree: state.tree }
+}
+
+export type Deleted =
+  | { ok: true; data: FamilyData; tree: TreeLayout }
+  | { ok: false; error: 'lastPerson' | 'layout' }
+
+export async function deleteFromTree(family: FamilyData, id: string, layout = layoutTree): Promise<Deleted> {
+  const deletion = deletePerson(family, id)
+  if (!deletion.ok) return deletion
+  const state = await loadTree(deletion.data, layout)
+  if (state.status !== 'ready') return { ok: false, error: 'layout' }
+  return { ...deletion, tree: state.tree }
 }
 
 /**

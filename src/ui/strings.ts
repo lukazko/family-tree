@@ -4,6 +4,12 @@ export const strings = {
   extendedSampleNotice: 'Ukázková data doplněná o přidané osoby',
   editedSampleNotice: 'Upravená ukázková data',
   editPerson: 'Upravit',
+  deletePerson: 'Smazat',
+  confirmDelete: (name: string) =>
+    `Smazat osobu „${name}“? Odstraní se i její vazby na ostatní osoby. Smazání nejde vrátit.`,
+  lastPerson:
+    'Jedinou osobu nelze smazat, soubor musí obsahovat aspoň jednu. Chcete-li začít znovu, použijte „Nový rodokmen“.',
+  deleteFailed: 'Osobu nelze smazat: strom se nepodařilo zobrazit.',
   openedFile: (name: string) => `Otevřený soubor: ${name}`,
   newTreeNotice: 'Nový rodokmen',
   unsaved: 'Neuložené změny',

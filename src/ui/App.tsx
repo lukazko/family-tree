@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { saveFamilyFile } from '../io/saveFile'
 import type { PersonInput } from '../model/addPerson'
+import { fullName, truncate } from '../model/format'
 import { updatePerson } from '../model/updatePerson'
 import { FileBar } from './FileBar'
 import { LoadError } from './LoadError'
 import { PersonForm, type FormError, type FormTask } from './PersonForm'
 import type { PersonActions } from './PersonPanel'
-import { addedShown, editedShown, initialShown, mayDiscard, openedShown, savedShown, sourceText } from './shown'
+import { addedShown, deletedShown, editedShown, initialShown, mayDiscard, openedShown, savedShown, sourceText } from './shown'
 import { strings } from './strings'
 import { TreeContent } from './TreeContent'
-import { addToTree, loadTree, oneAtATime, openFamily, type AddError, type OpenError } from './treeState'
+import { addToTree, deleteFromTree, loadTree, oneAtATime, openFamily, type AddError, type OpenError } from './treeState'
 import { warnBeforeUnload } from './unload'
 
 export function App() {
@@ -93,6 +94,21 @@ export function App() {
     return failure
   }
 
+  const remove = (id: string) => {
+    if (busy) return
+    const { data } = latest.current
+    if (data.persons.length === 1) return window.alert(strings.lastPerson)
+    const person = data.persons.find((other) => other.id === id)!
+    // A name from a file may be megabytes long.
+    if (!window.confirm(strings.confirmDelete(truncate(fullName(person, strings.unknownName), 80)))) return
+    void run(async () => {
+      const deleted = await deleteFromTree(latest.current.data, id)
+      if (!deleted.ok) return window.alert(deleted.error === 'layout' ? strings.deleteFailed : strings.lastPerson)
+      setShown((previous) => deletedShown(previous, deleted.data, deleted.tree))
+      setError(null)
+    })
+  }
+
   const submit = (task: FormTask, input: PersonInput, initial: PersonInput) =>
     task.kind === 'add' ? add(input, task.fresh) : edit(task.person.id, input, initial)
 
@@ -102,6 +118,7 @@ export function App() {
       const person = shown.data.persons.find((other) => other.id === id)!
       setForm({ task: { kind: 'edit', person }, opener })
     },
+    onDelete: remove,
   }
 
   const save = () => {
@@ -127,7 +144,7 @@ export function App() {
         onSave={save}
         onAdd={(opener) => setForm({ task: { kind: 'add', fresh: false }, opener })}
       />
-      <TreeContent key={shown.id} state={shown.state} data={shown.data} added={shown.added} actions={actions} />
+      <TreeContent key={shown.id} state={shown.state} data={shown.data} added={shown.added} removed={shown.removed} actions={actions} />
       {error && <LoadError error={error} onClose={() => setError(null)} />}
       {form && (
         <PersonForm
