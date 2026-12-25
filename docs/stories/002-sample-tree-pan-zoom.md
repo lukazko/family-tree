@@ -1,6 +1,6 @@
 # Story 002 – Ukázkový strom s posunem a přiblížením
 
-**Stav:** rozpracováno (před vývojem je potřeba schválit závislost, viz „Otevřené otázky“)
+**Stav:** rozpracováno
 **Větev:** `story/002-sample-tree-pan-zoom`
 **Implementátor / recenzent:** developer-b / developer-a
 
@@ -154,9 +154,9 @@ Posun a přiblížení: vlastní (ukazatelové události a atribut `transform` n
 - Nová běhová závislost uvidí rodinná data jen v rozsahu, který jí aplikace předá; u varianty B dostane pouze id a rozměry.
 - CSP se nemění. Síťové chování ověřovat na buildu, ne na vývojovém serveru.
 
-## Otevřené otázky
-1. **Schválení závislosti:** B (`elkjs`, EPL-2.0, doporučeno), A (`family-chart` + `d3`), nebo C (bez závislosti)? Bez odpovědi se nic neinstaluje.
-2. **Podoba zobrazení:** story předpokládá, že chcete vidět všechny osoby najednou. Stačil-li by vám pohled „předci a potomci vybrané osoby“, byl by strom přehlednější a zvýšila by se vhodnost varianty A; kritéria AC1, AC2 a výběr knihovny by se změnily.
+## Rozhodnutí k otevřeným otázkám (uživatel, 2026-12-25)
+1. Schválena varianta B: nová běhová závislost `elkjs`.
+2. Zobrazuje se celý strom (všechny osoby najednou).
 
 ## Implementační poznámky
 (vyplní vývojář)
