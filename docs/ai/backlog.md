@@ -6,7 +6,7 @@ Pořadí je orientační, analytik může navrhnout změnu. Každá položka se 
 | # | User story (stručně) | Stav |
 |---|---|---|
 | 001 | Kostra aplikace a nasazení lokálně: prázdná stránka s CSP, běží `npm run dev`, build prochází | hotovo |
-| 002 | Zobrazit ukázkový strom (~100 smyšlených osob) s posunem a přiblížením – ověření knihovny | plánováno |
+| 002 | Zobrazit ukázkový strom (~100 smyšlených osob) s posunem a přiblížením – ověření knihovny | hotovo |
 | 003 | Kliknutím na osobu se otevře detail s údaji a odkazy na příbuzné | plánováno |
 | 004 | Otevřít a uložit rodokmen jako (zatím nešifrovaný) JSON soubor, kontrola platnosti | plánováno |
 | 005 | Založit nový rodokmen a přidat osobu | plánováno |
@@ -17,3 +17,5 @@ Pořadí je orientační, analytik může navrhnout změnu. Každá položka se 
 | 010 | Tisk / export do PDF, mobilní zobrazení | plánováno |
 
 Poznámka: skutečná rodinná data se začnou zadávat až po story 007 (šifrování).
+
+Dluh ze story 002: rozvržení zatím neumí tři a více partnerů, kruh partnerů, stejnou dvojici dvakrát ani řetěz partnerů, v němž je jeden potomkem druhého (např. muž měl vztah s matkou i s její dcerou; hlásí se jako „vlastní předek“, ač jím nikdo není) (viz `architecture.md`); vyřešit nejpozději před 004–006.

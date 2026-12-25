@@ -12,4 +12,6 @@
 - UI texty v češtině, na jednom místě v `src/ui/strings.ts`. Výjimka: `<title>` v `index.html` (shodu hlídá test).
 - Přístupnost: ovládání klávesnicí, popisky formulářových polí, dostatečný kontrast.
 - Komentáře jen k „proč“, ne k „co“.
+- Grafika stromu: poloha a tvar atributy SVG (`transform`, `x`, `y`), vzhled v `styles.css`; SVG v JSX bez `xmlns`.
+- Logiku z komponent vytahuj do čistých funkcí, protože testy nemají DOM; chování v prohlížeči kryjí ruční scénáře.
 - Commit zprávy: `feat|fix|test|docs|chore(NNN): stručný popis` anglicky.

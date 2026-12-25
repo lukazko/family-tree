@@ -1,6 +1,6 @@
 # Architektura a bezpečnost
 
-> Stav: existuje kostra aplikace (story 001). Datový model, práce se soubory, šifrování a strom jsou zatím jen plán. Aktualizuj po každém přískoku.
+> Stav: aplikace zobrazuje zabudovaný ukázkový strom s posunem a přiblížením (story 002). Práce se soubory, úpravy a šifrování jsou zatím jen plán. Aktualizuj po každém přískoku.
 
 ## Cíl
 Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v souboru; aplikace ho otevře, zobrazí strom, umožní detail osoby a úpravy a uloží zpět.
@@ -8,7 +8,8 @@ Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v soub
 ## Zásadní rozhodnutí
 - **Čistě klientská aplikace** na GitHub Pages. Žádný backend, databáze ani přihlašování. Data se po síti nepřenáší: „nahrání“ = čtení lokálního souboru přes File API, „stažení“ = uložení Blob na disk.
 - **Technologie:** TypeScript, React, Vite, testy Vitest, lint ESLint.
-- **Technologie (plán):** vykreslení stromu `family-chart` (D3), ověřit prototypem, případně vlastní rozvržení přes ELK.js; validace dat Zod; nasazení GitHub Actions → Pages.
+- **Strom:** `elkjs` počítá jen souřadnice; vykreslení (SVG v JSX), posun a přiblížení jsou vlastní.
+- **Technologie (plán):** validace dat Zod; nasazení GitHub Actions → Pages.
 - **Datový formát:** vlastní JSON (osoby + partnerství), viz `data-model.md`. Verzovaný (`version`).
 
 ## Bezpečnostní zásady
@@ -27,12 +28,21 @@ public/          statické soubory (ikona)
 config/          Vite pluginy: CSP, kontrola obsazeného portu (+ testy)
 src/
   main.tsx       připojení Reactu do stránky
-  ui/            React komponenty, texty (strings.ts), styly
-  model/         (plán) typy, schéma, operace nad stromem (čisté funkce, bez UI)
+  ui/            React komponenty, převod kláves a kolečka (input.ts), texty (strings.ts), styly
+  model/         typy, ukázková data, text na kartě, rozvržení, výpočet pohledu (bez UI); (plán) schéma a operace
   io/            (plán) čtení a zápis souboru, šifrování
 docs/ai/         dokumentace pro AI
 docs/stories/    user stories s AC a výsledky testů
 ```
 Zásada: logika (model, io) je nezávislá na UI a pokrytá unit testy.
+
+## Tok dat při zobrazení
+`sampleFamily` → `loadTree` → `layoutTree` (bloky partnerů, generace, graf pro ELK) → `TreeLayout` (polohy karet a lomené čáry) → `TreeDrawing`. Pohled (`View`: posun a měřítko) drží `TreeView` a mění ho čisté funkce z `viewport.ts`; `null` znamená „celý strom“. Přibližování i oddalování drží bod pod ukazatelem. Omezuje se jen měřítko (od „celý strom“ po 2×), poloha ne.
+
+- ELK dostává jen pořadová id a rozměry, žádná data ze souboru.
+- Partneři (řetěz) jsou pro ELK jeden uzel s pevnými porty: nahoře pro rodiče každé osoby, dole pro děti každého partnerství.
+- Partnerství s biologickými i adoptovanými dětmi má dva začátky čar, aby plný kmen nepřekryl přerušovanou čáru.
+- Rozvržení odmítne (chyba) tři a více partnerů, kruh partnerů, zdvojenou dvojici, cyklus předků a řetěz partnerů, v němž je jeden potomkem druhého (např. vztah s matkou i s její dcerou). Chyba se neloguje, mohla by obsahovat data.
+- Rozvržení se počítá jen při načtení; posun a zoom mění jen `transform` (kresba je `memo`).
 
 Servery `dev` (port 5173) a `preview` (4173) poslouchají jen na `localhost` a při obsazeném portu skončí chybou.
