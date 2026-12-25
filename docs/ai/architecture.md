@@ -28,7 +28,7 @@ public/          statické soubory (ikona)
 config/          Vite pluginy: CSP, kontrola obsazeného portu (+ testy)
 src/
   main.tsx       připojení Reactu do stránky
-  ui/            React komponenty, texty (strings.ts), styly
+  ui/            React komponenty, převod kláves a kolečka (input.ts), texty (strings.ts), styly
   model/         typy, ukázková data, text na kartě, rozvržení, výpočet pohledu (bez UI); (plán) schéma a operace
   io/            (plán) čtení a zápis souboru, šifrování
 docs/ai/         dokumentace pro AI
@@ -41,7 +41,8 @@ Zásada: logika (model, io) je nezávislá na UI a pokrytá unit testy.
 
 - ELK dostává jen pořadová id a rozměry, žádná data ze souboru.
 - Partneři (řetěz) jsou pro ELK jeden uzel s pevnými porty: nahoře pro rodiče každé osoby, dole pro děti každého partnerství.
-- Rozvržení odmítne (chyba) tři a více partnerů, kruh partnerů, zdvojenou dvojici a cyklus předků. Chyba se neloguje, mohla by obsahovat data.
+- Partnerství s biologickými i adoptovanými dětmi má dva začátky čar, aby plný kmen nepřekryl přerušovanou čáru.
+- Rozvržení odmítne (chyba) tři a více partnerů, kruh partnerů, zdvojenou dvojici, cyklus předků a řetěz partnerů, v němž je jeden potomkem druhého (např. vztah s matkou i s její dcerou). Chyba se neloguje, mohla by obsahovat data.
 - Rozvržení se počítá jen při načtení; posun a zoom mění jen `transform` (kresba je `memo`).
 
 Servery `dev` (port 5173) a `preview` (4173) poslouchají jen na `localhost` a při obsazeném portu skončí chybou.

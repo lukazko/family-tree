@@ -169,13 +169,14 @@ Posun a přiblížení: vlastní (ukazatelové události a atribut `transform` n
 - Muž má ostré rohy, žena silně zaoblené, neuvedené pohlaví seříznuté (rozlišení nestojí jen na barvě). Legenda vysvětluje jen čáry, jak žádá story.
 - Šipky posouvají pohled stejně jako posouvání stránky (šipka vpravo ukáže, co je vpravo).
 - Po změně velikosti okna se celý strom přizpůsobí sám, dokud uživatel pohled neposune nebo nezmění měřítko.
-- U společných dětí jednoho partnerství je společný úsek čáry plný; přerušovaný je jen úsek vedoucí k adoptovanému dítěti.
+- Má-li partnerství biologické i adoptované děti, vycházejí z něj dvě čáry vedle sebe: plná k biologickým a celá přerušovaná k adoptovaným.
 
 **Známá omezení** (ukázková data je neobsahují; rozvržení je odmítne a zobrazí se „Strom se nepodařilo zobrazit.“)
 - osoba se třemi a více partnery, partneři do kruhu, stejná dvojice dvakrát,
-- osoba, která je svým vlastním předkem (i přes partnerství).
+- osoba, která je svým vlastním předkem (i přes partnerství),
+- řetěz partnerů, v němž je jeden potomkem druhého (např. vztah s matkou i s její dcerou).
 
-První tři případy je potřeba vyřešit dřív, než půjde data zadávat nebo otevírat ze souboru (004–006).
+Případy z první a poslední odrážky je potřeba vyřešit dřív, než půjde data zadávat nebo otevírat ze souboru (004–006).
 
 **Ověřeno vývojářem na buildu (headless Edge, 1400×900):** první zobrazení do 0,4 s; kolečko drží místo pod ukazatelem a zastaví se na mezích; tažení neoznačí text; klávesy a tlačítka (Enter, mezerník) fungují; konzole bez hlášení; požadavky jen na `localhost:4173`. Neověřeno: jiné prohlížeče, skutečná myš a česká klávesnice.
 
@@ -202,6 +203,17 @@ Jádro je v pořádku: lint, typecheck, testy (70/70) i build prošly; CSP v `di
 - Nepodporované kombinace (3+ partneři, kruh, dvojice dvakrát, cyklus): pro tuto story přijatelné, data jsou zabudovaná, AC5 žádá jen dva partnery a chyba je lepší než špatná kresba. Dluh je zapsán (story, `architecture.md`, `decisions.md`, `backlog.md`), viz bod 6. Tři partneři jsou v reálné rodině běžní, proto vyřešit před 004.
 - Balík 1,68 MB (525 kB gzip) a hlavní vlákno: přijatelné; rozvržení ukázkových dat trvalo v Node asi 250 ms a počítá se jen jednou. Znovu posoudit při úpravách dat (005, 006).
 - Licence EPL-2.0: odloženo do 009, zapsáno v `decisions.md`.
+
+### Opravy po recenzi kola 1
+1. Celý strom zobrazí i klávesa s nulou bez Shiftu na české klávesnici (`code` `Digit0`); `=` přibližuje stejně jako `+`.
+2. Mapování kláves (včetně výjimky pro Ctrl/Meta/Alt) a převod kolečka na měřítko jsou čisté funkce v `src/ui/input.ts` s testy.
+3. Doplněn test pravidla „kořen těsně nad svými dětmi“. Řazení čar v `TreeDrawing` je díky bodu 4 zbytečné a je odstraněno; místo něj test hlídá, že plná čára nikde nepřekrývá přerušovanou.
+4. Adoptované děti mají vlastní začátek čáry, takže u Evy je přerušovaná celá (dřív jen posledních 24 jednotek). V úvodním pohledu (1400×900) jsou čárky vidět, ale drobné.
+5. Rozestup čar na jedné kartě je `min(40, šířka / počet)`, začátky zůstávají na kartě i při mnoha partnerstvích s jedním rodičem.
+6. Řetěz partnerů s potomkem je zapsán do dluhu (`backlog.md`, `architecture.md`) a hlídá ho test, že se odmítne.
+7. **Neprovedeno.** Návrat na „celý strom“ při dosažení meze oddálením by pohled z místa pod ukazatelem skočil do středu plochy, což je proti AC14 („pohled neujíždí“) a scénáři 4 („strom neodskočí“). Celý strom vždy vrátí tlačítko „Zobrazit celý strom“ nebo klávesa `0`, které obnoví i přizpůsobování oknu.
+
+Ověřeno znovu na buildu (headless Edge, 1400×900): `=` přiblíží, `é`/`Digit0` vrátí celý strom, konzole bez hlášení, požadavky jen na `localhost:4173`. Fyzická česká klávesnice vyzkoušena nebyla (stisk byl simulován).
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |

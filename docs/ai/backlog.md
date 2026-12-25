@@ -18,4 +18,4 @@ Pořadí je orientační, analytik může navrhnout změnu. Každá položka se 
 
 Poznámka: skutečná rodinná data se začnou zadávat až po story 007 (šifrování).
 
-Dluh ze story 002: rozvržení zatím neumí tři a více partnerů, kruh partnerů ani stejnou dvojici dvakrát (viz `architecture.md`); vyřešit nejpozději před 004–006.
+Dluh ze story 002: rozvržení zatím neumí tři a více partnerů, kruh partnerů, stejnou dvojici dvakrát ani řetěz partnerů, v němž je jeden potomkem druhého (např. muž měl vztah s matkou i s její dcerou; hlásí se jako „vlastní předek“, ač jím nikdo není) (viz `architecture.md`); vyřešit nejpozději před 004–006.
