@@ -159,7 +159,27 @@ Posun a přiblížení: vlastní (ukazatelové události a atribut `transform` n
 2. Zobrazuje se celý strom (všechny osoby najednou).
 
 ## Implementační poznámky
-(vyplní vývojář)
+**Co vzniklo**
+- `src/model/`: `types.ts`, `sampleFamily.ts` (98 smyšlených osob, 5 generací, P1–P9), `format.ts`, `layout.ts`, `viewport.ts`.
+- `src/ui/`: `TreeView` (posun, přiblížení, klávesy, tlačítka, legenda), `TreeDrawing` (karty a čáry v SVG), `TreeContent` a `treeState.ts` (načítání a chyba rozvržení).
+- Nová závislost jen `elkjs` 0.12.2; výsledek ověření je v `decisions.md`. Varianta C nebyla potřeba, story se vešla do jednoho přískoku.
+
+**Proč takto**
+- Partneři tvoří jeden blok, který ELK rozvrhne jako jediný uzel; tím stojí vedle sebe. Řada (generace) se počítá u nás a předává se ELK jako „partition“.
+- Muž má ostré rohy, žena silně zaoblené, neuvedené pohlaví seříznuté (rozlišení nestojí jen na barvě). Legenda vysvětluje jen čáry, jak žádá story.
+- Šipky posouvají pohled stejně jako posouvání stránky (šipka vpravo ukáže, co je vpravo).
+- Po změně velikosti okna se celý strom přizpůsobí sám, dokud uživatel pohled neposune nebo nezmění měřítko.
+- U společných dětí jednoho partnerství je společný úsek čáry plný; přerušovaný je jen úsek vedoucí k adoptovanému dítěti.
+
+**Známá omezení** (ukázková data je neobsahují; rozvržení je odmítne a zobrazí se „Strom se nepodařilo zobrazit.“)
+- osoba se třemi a více partnery, partneři do kruhu, stejná dvojice dvakrát,
+- osoba, která je svým vlastním předkem (i přes partnerství).
+
+První tři případy je potřeba vyřešit dřív, než půjde data zadávat nebo otevírat ze souboru (004–006).
+
+**Ověřeno vývojářem na buildu (headless Edge, 1400×900):** první zobrazení do 0,4 s; kolečko drží místo pod ukazatelem a zastaví se na mezích; tažení neoznačí text; klávesy a tlačítka (Enter, mezerník) fungují; konzole bez hlášení; požadavky jen na `localhost:4173`. Neověřeno: jiné prohlížeče, skutečná myš a česká klávesnice.
+
+**Jak ručně vyzkoušet:** `npm ci`, `npm run build`, `npm run preview`, otevřít `http://localhost:4173/` a projít testovací scénáře výše. Celý strom je v úvodním pohledu drobný (měřítko asi 0,2 na šířce 1400 px); ke čtení je potřeba přiblížit. Build hlásí varování o velikosti balíku (kvůli `elkjs`), není to chyba.
 
 ## Recenze
 (verdikt a výhrady, po kolech)

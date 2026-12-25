@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
+## 2026-12-25 – Způsob rozvržení a ovládání stromu
+- **Kontext:** story 002. ELK neumí sám držet partnery vedle sebe.
+- **Rozhodnutí:** partneři se slučují do jednoho uzlu s pevnými porty; generace se předávají jako ELK partitioning; posun a zoom jsou vlastní (bez `d3-zoom`); čáry mají `non-scaling-stroke`, aby byly vidět i na zmenšeném stromu.
+- **Důsledky:** tři a více partnerů (a další výjimky v `architecture.md`) zatím zobrazit nelze; vyřešit před zadáváním vlastních dat.
+
 ## 2026-12-25 – Knihovna pro rozvržení stromu: elkjs
 - **Kontext:** story 002. Zvažovány `family-chart` + D3 (karty skládá jako HTML řetězce, zobrazuje okolí jedné osoby), `elkjs` + vlastní vykreslení a vlastní rozvržení.
 - **Rozhodnutí (schválil uživatel):** `elkjs` 0.12.2 (přesná verze), import `elkjs/lib/elk.bundled.js` bez web workeru. Knihovna dostane jen pořadová id a rozměry, texty vykresluje React. Posun a přiblížení jsou vlastní.
