@@ -9,6 +9,120 @@ body {
 }
 
 main {
-  padding: 4rem 1rem;
-  text-align: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100vh;
+  padding: 0.75rem 1rem 1rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+h1,
+header p {
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.25rem 0.75rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 240px;
+  overflow: hidden;
+  border: 1px solid #8a938c;
+  background: #fff;
+  cursor: grab;
+  user-select: none;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.stage:focus {
+  outline: 3px solid #1a6fd4;
+  outline-offset: 1px;
+}
+
+/* Out of the flow, so that the drawing never changes the size of the stage. */
+.stage > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.link {
+  fill: none;
+  stroke: #3d4a41;
+  stroke-width: 1.5px;
+  /* Lines and dashes stay visible when the whole tree is shown small. */
+  vector-effect: non-scaling-stroke;
+}
+
+.link-adopted {
+  stroke-dasharray: 5 4;
+}
+
+.card-shape {
+  stroke-width: 2px;
+}
+
+.card-M .card-shape {
+  fill: #d9e6f5;
+  stroke: #24456b;
+}
+
+.card-F .card-shape {
+  fill: #fdf1dd;
+  stroke: #8a5313;
+}
+
+.card-unknown .card-shape {
+  fill: #e6e6e6;
+  stroke: #555;
+}
+
+.card text {
+  fill: #1f2a22;
+  text-anchor: middle;
+}
+
+.card-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.card-years {
+  font-size: 14px;
 }
