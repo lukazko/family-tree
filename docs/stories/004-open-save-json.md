@@ -1,6 +1,6 @@
 # Story 004 – Otevření a uložení rodokmenu jako JSON souboru
 
-**Stav:** čeká na uživatele
+**Stav:** hotovo
 **Větev:** `story/004-open-save-json`
 **Implementátor / recenzent:** developer-b / developer-a
 
@@ -264,4 +264,4 @@ V anonymním okně otevřete `http://localhost:4173/`, stiskněte F12 a obnovte 
 9. V konzoli nejsou chyby, v kartě Network jen `localhost:4173`, v Application jsou úložiště prázdná.
 
 ## Rozhodnutí uživatele
-(schváleno / vráceno + připomínky, datum)
+Schváleno uživatelem, 2026-12-25.
