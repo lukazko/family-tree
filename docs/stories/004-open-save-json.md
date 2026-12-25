@@ -198,11 +198,70 @@ Testy a čtením souborů ověří tester: všechna pravidla tabulky „Platný 
 Umělý strom v Node: 100 osob 0,5 s, 150 osob 0,9 s, 200 osob 7 s. S `elk.layered.thoroughness` 7 místo 30 trvalo 200 osob 2,4 s (vzhled stromu jsem neporovnával); `BRANDES_KOEPF` nepomohl. Možnosti: a) snížit limit osob na zhruba 150–200; b) snížit `thoroughness` u velkých stromů; c) počítat rozvržení ve Web Workeru s ukazatelem průběhu (stránka nezamrzne, CSP to u vlastního skriptu dovoluje). Doporučení: teď a), c) jako samostatná story, pokud budou potřeba větší stromy.
 
 ## Výsledek testování
+
+**Verdikt: PROŠLO** (tester, 2026-12-25, commit `37ce033` a přidané testy)
+
+**Automatické kontroly:** `npm run lint`, `npm run typecheck`, `npm test` a `npm run build` prošly. Před doplněním testů 342 testů ve 24 souborech, po doplnění `src/ui/story004.acceptance.test.tsx` 352 testů ve 25 souborech. Build hlásí jen varování o velikosti balíčku (nad 500 kB).
+
+**Prohlížeč:** Edge v režimu bez okna, ovládaný přes DevTools protokol, s čistým profilem, proti `http://localhost:4173/`. Na portu běžel cizí server; ověřeno, že vydává bajtově stejné soubory jako čerstvý build. Dialog výběru souboru se zachytával (soubor se předal skutečnému poli `input`), stahování šlo do dočasné složky.
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | SPLNĚNO | Scénář 1: stažen `rodokmen.json`, 28 530 B, odsazený, bez BOM, LF, s diakritikou, `version: 1`, 98 osob a 32 partnerství. Test `serializeFamily` porovnává s ukázkou. |
+| AC2 | SPLNĚNO | Scénář 2: po otevření stejné karty, polohy i měřítko; detail Karla (poznámky na dvou řádcích) a Oty (`<b>`, `<i>`, `<img …>` doslova) shodný. Nový test porovnává detail všech osob a rozvržení u ukázky i malé rodiny. |
+| AC3 | SPLNĚNO | Scénář 2: druhé uložení bajtově stejné a se stejným názvem, `fc.exe` bez rozdílu. Testy: všechna pole a pořadí seznamů zachovány, i CR/LF, tabulátor a neobvyklé znaky. Krajní případy viz postřehy 1 a 2. |
+| AC4 | SPLNĚNO | Scénář 3 s otevřeným detailem Karla: 8 karet nové rodiny, žádná z předchozích, detail zavřený, `Otevřený soubor: ok-mala-rodina.json`. |
+| AC5 | SPLNĚNO s výhradou | Scénář 4: výběr vyvolán, nic nevybráno, stav beze změny a bez hlášení. Test `takeFile` s prázdným výběrem; aplikace na zrušení nijak nereaguje. **Tlačítko Storno v nativním dialogu nešlo automaticky stisknout**, ověří uživatel. |
+| AC6 | SPLNĚNO | Scénář 3: tažení posouvá, kolečko a tlačítka mění měřítko, šipky posouvají, „Zobrazit celý strom“ vrátí výchozí pohled, detail se otevře. |
+| AC7 | SPLNĚNO | Scénář 7: tentýž soubor odmítnut, po opravě otevřen, po změně jména otevřen s novým jménem. |
+| AC8 | SPLNĚNO | Scénář 10: po obnovení stránky ukázka, stejné karty, bez hlášení. |
+| AC9 | SPLNĚNO | Scénář 5: všech 10 souborů `chyba-*.json` odmítnuto s českým důvodem odpovídajícím názvu; `examples.test.ts` hlídá kódy chyb. |
+| AC10 | SPLNĚNO | Scénář 5: „Aplikace neumí zobrazit …“ se jménem osoby (Adam, Adam, Běla, Dana Zkušební); nový test. |
+| AC11 | SPLNĚNO | Scénář 6: PNG, ANSI a UTF-16 „není v kódování UTF-8, nebo to není textový soubor“; 6 MB „příliš velký (nejvýše 5 MB)“; text a prázdný soubor „není platný JSON“. Test: přesně 5 MB projde, o bajt víc ne. Posouzení hlášení u obrázku níže. |
+| AC12 | SPLNĚNO | Scénáře 5 a 6 s posunutým a přiblíženým stromem a otevřeným detailem: po každém odmítnutí shodné karty, `transform`, detail i text o zdroji; uložení dalo malou rodinu se stejným názvem. |
+| AC13 | SPLNĚNO | `role="alert"`, „Zavřít hlášení“ vrátí původní stav, v hlášeních žádné `undefined` ani anglický technický text (názvy položek ze souboru se citují doslova). Test projde všechny kódy chyb. Skutečná čtečka obrazovky nezkoušena. |
+| AC14 | SPLNĚNO | Scénář 9: `<b>Zkouška</b>` doslova; soubor s názvem a všemi poli `<img src=x onerror=alert(1)>` i stejná neznámá položka v hlášení: jen text, žádný prvek `img`, `alert` nezavolán. |
+| AC15 | SPLNĚNO | Build, po všech scénářích: jen 4 požadavky `GET` na `localhost:4173` (stránka, JS, CSS, ikona), při otevírání a ukládání žádný; žádné porušení CSP ani chyba či zpráva v konzoli (jediný záznam je informativní `PerformanceIssue` v panelu Issues); `localStorage`, `sessionStorage`, IndexedDB, cache i cookies prázdné; CSP stejná, `config/` a `index.html` beze změny. |
+| AC16 | SPLNĚNO | Scénář 10: Tab „Otevřít soubor“ → „Uložit soubor“, Enter i mezerník fungují, upozornění na nešifrovaný soubor je vidět trvale. |
+| AC17 | SPLNĚNO | Viz automatické kontroly; `git diff main..HEAD` nemění `package.json` ani `package-lock.json`. |
+| AC18 | SPLNĚNO | `architecture.md`, `data-model.md`, `decisions.md` a `backlog.md` (stav „rozpracováno“) odpovídají kódu a stavu; chybí jen prázdný řádek před nadpisem „Platný soubor“. |
+
+**Tabulka „Platný soubor“:** každé pravidlo odmítnuto s odpovídajícím důvodem (testy `parse.test.ts`, `rules.test.ts`, `readFile.test.ts` a v prohlížeči i chybějící verze, žádná osoba, `null`, `step`, opakované id partnerství, osoba dvakrát v partnerství, dva biologické páry, 1001 osob). Platné krajní případy se otevřely: BOM, jediná osoba bez jména, id `__proto__`, `constructor`, s mezerou a uvozovkou, 1000 osob bez vazeb (1,2 s). Nový test: 400 náhodných rodin, které kontrola přijala, se rozvrhly se všemi osobami. Ze dvou rychle po sobě zvolených souborů platí poslední.
+
+**AC11 a obrázek:** hlášení je přijatelné. Obrázek není textový soubor v UTF-8, takže druhá část věty je pravdivá a uživatel z ní pochopí, že vybral špatný soubor. Rozlišit binární soubor od textu v jiném kódování by vyžadovalo hádat formát.
+
+**Neověřeno automaticky:** nativní dialog výběru souboru (vzhled, filtr, Storno), chování složky Stažené soubory při shodném názvu (`rodokmen (1).json`), skutečná čtečka obrazovky, jiné prohlížeče než Edge.
+
+**Postřehy (neblokují)**
+1. Aplikace umí uložit soubor, který pak neotevře: kompaktní soubor 5 224 927 B (1000 osob s dlouhými poznámkami) se otevře, po uložení má 5 250 944 B a je odmítnut jako příliš velký. Přísně vzato výjimka z AC2; dnes jen s ručně připraveným souborem těsně pod limitem. Doporučeno vyřešit nejpozději ve story 006.
+2. Je-li v jednom objektu stejná položka dvakrát (dvě `notes`), zůstane poslední a první se uložením ztratí (ověřeno).
+3. Pomalé rozvržení velkých stromů (čeká na rozhodnutí uživatele, není závada této story): soubor s 200 propojenými osobami se v Edge otevíral 7,4 s a stránka po tu dobu nereaguje ani neukazuje průběh.
+4. Drobnosti 3–7 z recenze platí dál.
 
 ## Návod pro uživatelský test
-(doplní se před předáním)
+V PowerShellu (pokud odmítne `npm`, pište `npm.cmd`):
+
+```powershell
+cd c:\Users\lukas\github-local\family-tree
+git switch story/004-open-save-json
+npm ci
+npm run build
+npm run preview
+```
+
+Pokud `preview` hlásí obsazený port 4173, už tam nějaký server běží; zavřete ho (Ctrl+C v jeho okně) a spusťte příkaz znovu.
+
+V anonymním okně otevřete `http://localhost:4173/`, stiskněte F12 a obnovte stránku. Zkušební soubory jsou v `c:\Users\lukas\github-local\family-tree\examples\004\`.
+
+1. „Uložit soubor“ → ve Stažených je `rodokmen.json`, v Poznámkovém bloku čitelný i s diakritikou.
+2. „Otevřít soubor“ → tento soubor → stejný strom. Uložte znovu a porovnejte: `fc.exe "$HOME\Downloads\rodokmen.json" "$HOME\Downloads\rodokmen (1).json"` nenajde rozdíl.
+3. Otevřete detail někoho ze stromu, pak `ok-mala-rodina.json` → malý strom, detail zavřený, název souboru nahoře. Zkuste posun, kolečko a detail.
+4. „Otevřít soubor“ a **Storno** → nic se nezmění a nic se nehlásí (tento krok tester ověřit nemohl).
+5. Posuňte strom a postupně otevřete všechny `chyba-*.json` → pokaždé české hlášení, strom se nezmění. Hlášení zavřete tlačítkem.
+6. Vyberte obrázek (v dialogu „Všechny soubory“). Potom platný soubor s diakritikou uložte v Poznámkovém bloku v kódování ANSI a otevřete (bez diakritiky by prošel). Velký soubor: `Set-Content "$HOME\Downloads\velky.json" ('x' * 6MB)`.
+7. V kopii `ok-mala-rodina.json` smažte čárku → odmítnut; opravte a otevřete znovu; změňte jméno a otevřete potřetí.
+8. Tabem přejděte na obě tlačítka a stiskněte Enter. Po F5 je zpět ukázka.
+9. V konzoli nejsou chyby, v kartě Network jen `localhost:4173`, v Application jsou úložiště prázdná.
 
 ## Rozhodnutí uživatele
 (schváleno / vráceno + připomínky, datum)
