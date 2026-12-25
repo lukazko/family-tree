@@ -9,6 +9,7 @@ body {
 }
 
 main {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -22,11 +23,57 @@ header {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 1rem;
+  overflow-wrap: anywhere;
 }
 
 h1,
 header p {
   margin: 0;
+}
+
+.file-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.file-bar p {
+  margin: 0;
+  color: #4a554d;
+  font-size: 0.9rem;
+}
+
+/* The button next to it opens the dialog of this field. */
+.file-field {
+  display: none;
+}
+
+/* Over the page, so that showing it does not resize the stage and move the tree. */
+.load-error {
+  position: absolute;
+  z-index: 1;
+  right: 2rem;
+  bottom: 2rem;
+  left: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-height: 40vh;
+  overflow: auto;
+  padding: 0.75rem 1rem;
+  border: 2px solid #a1001f;
+  background: #fff0f0;
+  overflow-wrap: anywhere;
+}
+
+.load-error p {
+  margin: 0;
+}
+
+.load-error button {
+  flex: none;
 }
 
 .toolbar {
