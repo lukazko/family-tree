@@ -18,7 +18,7 @@ Jazyk komunikace s uživatelem a dokumentace: **česky**. Kód, názvy souborů 
 6. Po každém přískoku aktualizuj dokumentaci v `docs/ai/` (viz „Údržba dokumentace“ ve workflow).
 
 ## Agenti (`.claude/agents/`)
-`project-manager` (projektá, hlavní agent session, kontakt uživatele) řídí:
+`project-manager` (projekťák, hlavní agent session, kontakt uživatele) řídí:
 `analyst` → `developer-a` / `developer-b` (implementace a vzájemná recenze) → `tester`.
 Projektá je v `.claude/settings.json` nastaven jako hlavní agent. Podagenti si další podagenty nespouštějí,
 všechno orchestruje projektá. Pokud session běží bez projektáka, chovej se podle `.claude/agents/project-manager.md`.
