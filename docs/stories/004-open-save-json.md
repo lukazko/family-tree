@@ -1,6 +1,6 @@
 # Story 004 – Otevření a uložení rodokmenu jako JSON souboru
 
-**Stav:** rozpracováno
+**Stav:** čeká na uživatele
 **Větev:** `story/004-open-save-json`
 **Implementátor / recenzent:** developer-b / developer-a
 

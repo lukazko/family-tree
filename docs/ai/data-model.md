@@ -26,6 +26,7 @@
 - Typ dítěte `step` se zatím nepoužívá (nevlastní vztahy vyplývají z partnerství) a soubor s ním se odmítne; upřesní story 006.
 - Datum je text a smí být neúplné (`1921`, `1921-05`, `1921-05-02`, `about 1890`). Nepoužívat `Date`.
 - Id jsou neprůhledné řetězce, generují se v aplikaci, nikdy se nepřepoužívají.
+
 ## Platný soubor
 Kontroluje `model/parse.ts` a `model/rules.ts`; první chyba odmítne celý soubor, nic se neopravuje.
 
