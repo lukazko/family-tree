@@ -51,14 +51,15 @@ export function PersonPanel({ data, selection, onSelect, onClose, ref }: Props) 
   ].filter((fact): fact is [string, string] => Boolean(fact[1]))
 
   return (
-    <aside ref={ref} className="person-panel" aria-labelledby={headingId}>
+    // Focusable, so that a click on the text keeps the focus, and with it Esc and the scrolling keys, inside.
+    <aside ref={ref} className="person-panel" aria-labelledby={headingId} tabIndex={-1}>
       <div className="person-panel-bar">
         <button type="button" onClick={onClose}>
           {strings.closeDetail}
         </button>
       </div>
       {/* A new element for every person, so that the detail starts scrolled to the top. */}
-      <div key={person.id} className="person-panel-body">
+      <div key={person.id} className="person-panel-body" tabIndex={-1}>
         <h2 ref={heading} id={headingId} tabIndex={-1}>
           {fullName(person, strings.unknownName)}
         </h2>
