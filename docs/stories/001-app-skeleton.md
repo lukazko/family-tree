@@ -171,6 +171,18 @@ U bodů 2–4 a 6 ověřeno, že po záměrném rozbití kódu testy selžou.
 - CSP a cizí zdroje: bez výhrad. Nic nad rámec story kromě zdůvodněné pojistky portu.
 - Neověřováno: chování v prohlížeči (AC7, AC9, AC13), Node 22 a 24.
 
+### Kolo 2 (developer-b, 2026-12-25): SCHVÁLENO
+Posouzen `git diff 4ccf1db..85ef134`. Všech 6 výhrad z kola 1 je vyřešeno, bez regresí a zbytečné složitosti.
+
+**Drobnost (neblokuje, k řešení až při potřebě)**
+1. `config/indexHtml.test.ts:13` – vzor zakazuje v `src/` jakoukoli adresu `http(s)://`, tedy i jmenný prostor `http://www.w3.org/2000/svg`, který bude potřeba při ručním vytváření SVG (story 002). Pak do testu doplnit úzkou výjimku, ne ho oslabit plošně.
+
+**Ověřeno recenzentem** (Windows 11, Node 26.15.1)
+- `lint`, `typecheck`, `test` (5 souborů, 19 testů), `build`: bez chyb. `dist/index.html` odpovídá AC12.
+- `engines` vyhovuje všem 144 balíčkům s `engines` v lockfile (vzorek verzí Node 18–30).
+- V kopii mimo repozitář (po `npm ci`) testy selžou při prohozené politice, odstraněném ukončení procesu, chybějícím háčku pro `preview`, nezapojeném pluginu, `<head>` v komentáři i cizí adrese v CSS.
+- Neověřováno: chování v prohlížeči (AC7, AC9, AC13), Node 22 a 24.
+
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
 |---|---|---|
