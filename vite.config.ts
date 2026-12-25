@@ -1,11 +1,12 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import { cspPlugin } from './config/csp.ts'
+import { portGuardPlugin } from './config/portGuard.ts'
 
 const server = { host: 'localhost', strictPort: true }
 
 export default defineConfig({
-  plugins: [react(), cspPlugin()],
+  plugins: [react(), cspPlugin(), portGuardPlugin()],
   server: { ...server, port: 5173 },
   preview: { ...server, port: 4173 },
   build: {
