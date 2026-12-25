@@ -18,7 +18,7 @@ describe('App', () => {
 
 describe('TreeContent', () => {
   const render = (state: Awaited<ReturnType<typeof loadTree>>) =>
-    renderToStaticMarkup(<TreeContent state={state} persons={sampleFamily.persons} />)
+    renderToStaticMarkup(<TreeContent state={state} data={sampleFamily} />)
 
   it('says so when the layout cannot be computed', async () => {
     const state = await loadTree(sampleFamily, () => Promise.reject(new Error('boom')))
@@ -33,5 +33,7 @@ describe('TreeContent', () => {
       expect(html).toContain(text)
     }
     expect(html).toContain('tabindex="0"')
+    expect(strings.stageLabel).toContain('Enter')
+    expect(html).not.toContain('person-panel')
   })
 })

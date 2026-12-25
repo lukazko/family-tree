@@ -1,0 +1,137 @@
+import { useEffect, useId, useRef, type Ref } from 'react'
+import { formatDate, fullName, lifeYears } from '../model/format'
+import { relativesOf } from '../model/relatives'
+import type { FamilyData, LifeEvent, Person } from '../model/types'
+import { strings } from './strings'
+
+/** A new object for every opening, so that choosing a person again also moves the focus. */
+export interface Selection {
+  id: string
+}
+
+const date = (text: string) => formatDate(text, strings.about, strings.months)
+
+const eventText = (event: LifeEvent | undefined) =>
+  [event?.date && date(event.date), event?.place].filter(Boolean).join(', ')
+
+function Relative({ person, note, onSelect }: { person: Person; note?: string; onSelect: (id: string) => void }) {
+  const years = lifeYears(person, strings.about)
+  return (
+    <>
+      <button type="button" className="relative" onClick={() => onSelect(person.id)}>
+        {fullName(person, strings.unknownName)}
+        {years && <span className="relative-years"> {years}</span>}
+      </button>
+      {note && <span className="relative-note"> {note}</span>}
+    </>
+  )
+}
+
+interface Props {
+  data: FamilyData
+  selection: Selection
+  onSelect: (id: string) => void
+  onClose: () => void
+  ref?: Ref<HTMLElement>
+}
+
+export function PersonPanel({ data, selection, onSelect, onClose, ref }: Props) {
+  const headingId = useId()
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => heading.current!.focus(), [selection])
+
+  const person = data.persons.find(({ id }) => id === selection.id)!
+  const { parents, siblings, partnerships } = relativesOf(data, person.id)
+  const facts = [
+    [strings.sex, person.sex && strings.sexes[person.sex]],
+    [strings.birth, eventText(person.birth)],
+    [strings.death, eventText(person.death)],
+    [strings.occupation, person.occupation],
+    [strings.notes, person.notes],
+  ].filter((fact): fact is [string, string] => Boolean(fact[1]))
+
+  return (
+    <aside ref={ref} className="person-panel" aria-labelledby={headingId}>
+      <div className="person-panel-bar">
+        <button type="button" onClick={onClose}>
+          {strings.closeDetail}
+        </button>
+      </div>
+      {/* A new element for every person, so that the detail starts scrolled to the top. */}
+      <div key={person.id} className="person-panel-body">
+        <h2 ref={heading} id={headingId} tabIndex={-1}>
+          {fullName(person, strings.unknownName)}
+        </h2>
+        {facts.length > 0 && (
+          <dl>
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {parents.length > 0 && (
+          <section>
+            <h3>{strings.parents}</h3>
+            {parents.map((group) => (
+              <div key={group.unionId}>
+                <p>{group.adopted ? strings.adoptiveParents : strings.biologicalParents}</p>
+                <ul>
+                  {group.parents.map((parent) => (
+                    <li key={parent.id}>
+                      <Relative person={parent} onSelect={onSelect} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
+        )}
+        {siblings.length > 0 && (
+          <section>
+            <h3>{strings.siblings}</h3>
+            <ul>
+              {siblings.map((sibling) => (
+                <li key={sibling.person.id}>
+                  <Relative
+                    person={sibling.person}
+                    note={sibling.half ? strings.halfSibling : undefined}
+                    onSelect={onSelect}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {partnerships.length > 0 && (
+          <section>
+            <h3>{strings.partnerships}</h3>
+            {partnerships.map(({ unionId, partner, married, children }) => (
+              <div key={unionId} className="partnership">
+                <p>
+                  {partner ? <Relative person={partner} onSelect={onSelect} /> : strings.unknownParent}
+                  {married && <span className="relative-note">{` ${strings.married} ${date(married)}`}</span>}
+                </p>
+                {children.length > 0 && (
+                  <ul>
+                    {children.map((child) => (
+                      <li key={child.person.id}>
+                        <Relative
+                          person={child.person}
+                          note={child.adopted ? strings.adoption : undefined}
+                          onSelect={onSelect}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </section>
+        )}
+      </div>
+    </aside>
+  )
+}

@@ -21,7 +21,7 @@ function PersonCard({ person, x, y, clipId }: { person: Person; x: number; y: nu
   const names = nameLines(person, strings.unknownName)
   const firstLine = names.length > 1 ? 22 : 32
   return (
-    <g className={`card card-${person.sex ?? 'unknown'}`} transform={`translate(${x} ${y})`}>
+    <g className={`card card-${person.sex ?? 'unknown'}`} data-person={person.id} transform={`translate(${x} ${y})`}>
       <title>{fullName(person, strings.unknownName)}</title>
       <CardShape sex={person.sex} />
       <g clipPath={`url(#${clipId})`}>

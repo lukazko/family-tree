@@ -23,7 +23,7 @@ export function App() {
         <h1>{strings.appTitle}</h1>
         <p>{strings.sampleNotice}</p>
       </header>
-      <TreeContent state={state} persons={sampleFamily.persons} />
+      <TreeContent state={state} data={sampleFamily} />
     </main>
   )
 }
