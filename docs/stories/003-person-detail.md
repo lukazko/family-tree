@@ -1,6 +1,6 @@
 # Story 003 – Detail osoby s odkazy na příbuzné
 
-**Stav:** čeká na uživatele
+**Stav:** hotovo
 **Větev:** `story/003-person-detail`
 **Implementátor / recenzent:** developer-a / developer-b
 
@@ -256,4 +256,4 @@ Otevřete `http://localhost:4173/` (když neběží: `npm run build` a `npm run 
 Známá drobnost: otevřete-li panel při zobrazení celého stromu a pak změníte velikost okna, část stromu zůstane pod panelem. „Zobrazit celý strom“ to napraví.
 
 ## Rozhodnutí uživatele
-(schváleno / vráceno + připomínky, datum)
+Schváleno k zařazení do `main` (2026-12-25).
