@@ -100,11 +100,18 @@ describe('what is shown', () => {
 
     expect(initialShown.unsaved).toBe(false)
     expect(changed).toMatchObject({ unsaved: true, id: initialShown.id, added: { id: 'x' } })
-    expect(sourceText(changed)).toBe(strings.sampleNotice)
     expect(savedShown(changed).unsaved).toBe(false)
     const opened = openedShown(changed, sampleFamily, addition.tree, 'a.json')
     expect(opened).toMatchObject({ unsaved: false, id: changed.id + 1 })
     expect(opened.added).toBeUndefined()
+  })
+
+  it('stops calling the sample made up once a person is added, even after saving', () => {
+    const changed = addedShown(initialShown, addition, false)
+
+    expect(sourceText(initialShown)).toBe(strings.sampleNotice)
+    expect(sourceText(changed)).toBe(strings.extendedSampleNotice)
+    expect(sourceText(savedShown(changed))).toBe(strings.extendedSampleNotice)
   })
 
   it('keeps the file name when adding and forgets it in a new tree', () => {
@@ -130,12 +137,18 @@ describe('what is shown', () => {
 describe('warnBeforeUnload', () => {
   it('holds the page until it is stopped', () => {
     const page = new EventTarget()
-    const leave = () => !page.dispatchEvent(new Event('beforeunload', { cancelable: true }))
+    const leave = () => {
+      // Node's Event cannot be assigned to, unlike the browser's.
+      const event = new Event('beforeunload', { cancelable: true })
+      Object.defineProperty(event, 'returnValue', { writable: true, value: undefined })
+      page.dispatchEvent(event)
+      return { prevented: event.defaultPrevented, returnValue: event.returnValue as unknown }
+    }
     const stop = warnBeforeUnload(page)
 
-    expect(leave()).toBe(true)
+    expect(leave()).toEqual({ prevented: true, returnValue: true })
     stop()
-    expect(leave()).toBe(false)
+    expect(leave()).toEqual({ prevented: false, returnValue: undefined })
   })
 })
 

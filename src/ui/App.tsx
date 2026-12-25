@@ -68,6 +68,8 @@ export function App() {
       }
       setShown((previous) => addedShown(previous, added, fresh))
       setForm(null)
+      // An earlier failure to open a file no longer says anything about what is shown.
+      setError(null)
     })
     return failure
   }

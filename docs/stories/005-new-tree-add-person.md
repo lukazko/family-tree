@@ -185,6 +185,12 @@ V anonymním okně otevřete `http://localhost:4173/`. Zadávejte jen smyšlené
 - `npm run build`: prošel (známé varování o velikosti bundlu kvůli `elkjs`). Nová závislost žádná.
 - Průchod buildem v Edge bez okna (skript mimo repozitář): formulář, Esc, fokus, dvojklik na „Přidat“, dotazy na zahození, vadný soubor, HTML jako text, adresa i úložiště beze změny, v konzoli nic, žádný cizí požadavek. Přidání do ukázky (98 osob) trvalo asi 0,4 s. Varování prohlížeče při F5 ověřeno jen syntetickou událostí.
 
+**Opravy po recenzi (drobnosti 1, 3, 5)**
+- Po přidání osoby do ukázky je nad stromem `Ukázková data doplněná o přidané osoby`, i po uložení.
+- `unload.ts` nastavuje kromě `preventDefault()` i `returnValue` (starší prohlížeče).
+- Úspěšné přidání zavře dřívější hlášení o chybě otevření. Bez automatického testu (testy nemají DOM); ručně: otevřít `examples\004\chyba-neni-json.json`, přidat osobu, hlášení zmizí.
+- Kontroly po opravách: lint a typecheck bez chyb, 27 souborů a 394 testů prošlo, build prošel.
+
 **Jak ručně vyzkoušet:** scénáře „Pro uživatele“ výše (`npm run build`, `npm run preview`, `http://localhost:4173/`).
 
 ## Recenze

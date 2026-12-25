@@ -43,9 +43,11 @@ export function addedShown(
 
 export const savedShown = (previous: Shown): Shown => ({ ...previous, unsaved: false })
 
-export function sourceText({ origin, fileName }: Shown): string {
+export function sourceText({ origin, fileName, added }: Shown): string {
   if (origin === 'file') return strings.openedFile(fileName!)
-  return origin === 'new' ? strings.newTreeNotice : strings.sampleNotice
+  if (origin === 'new') return strings.newTreeNotice
+  // Saving keeps `added`: the sample stays mixed with what the user typed.
+  return added ? strings.extendedSampleNotice : strings.sampleNotice
 }
 
 /** Whether work may be thrown away: without any there is nothing to ask about. */

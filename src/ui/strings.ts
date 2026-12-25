@@ -1,6 +1,7 @@
 export const strings = {
   appTitle: 'Rodokmen',
   sampleNotice: 'Ukázková data: všechny osoby, místa a data jsou smyšlené.',
+  extendedSampleNotice: 'Ukázková data doplněná o přidané osoby',
   openedFile: (name: string) => `Otevřený soubor: ${name}`,
   newTreeNotice: 'Nový rodokmen',
   unsaved: 'Neuložené změny',
