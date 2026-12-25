@@ -63,7 +63,7 @@ Typ `step` se v datech nepoužívá (nevlastní vztahy vyplývají z partnerstv�
 - AC11: Kolečko myši přibližuje a oddaluje kolem místa pod ukazatelem; stránka se přitom neposouvá ani nemění měřítko prohlížeče.
 - AC12: Tlačítka „Přiblížit“, „Oddálit“ a „Zobrazit celý strom“ fungují a jsou ovladatelná klávesnicí (Tab, Enter, mezerník).
 - AC13: Když má plocha stromu fokus (viditelně zvýrazněný), šipky posouvají, `+` a `-` mění měřítko a `0` zobrazí celý strom.
-- AC14: Přiblížení má meze: největší měřítko je 2× (100 % = základní velikost karty), nejmenší je takové, aby byl vždy vidět celý strom. Po dosažení meze se pohled dál nemění ani neujíždí.
+- AC14: Přiblížení má meze: největší měřítko je 2× (100 % = základní velikost karty), nejmenší je takové, že se do plochy vejde celý strom. Po dosažení meze se pohled dál nemění. Poloha se neomezuje: po posunu nebo přiblížení mimo střed může být část stromu i na nejmenším měřítku mimo plochu; vrátí ho „Zobrazit celý strom“.
 - AC15: Při 100 % jsou jména čitelná (písmo alespoň 14 px).
 
 **Bezpečnost a kvalita**
@@ -158,6 +158,7 @@ Posun a přiblížení: vlastní (ukazatelové události a atribut `transform` n
 1. Schválena varianta B: nová běhová závislost `elkjs`.
 2. Zobrazuje se celý strom (všechny osoby najednou).
 4. (po 3. kole recenze) Kompromis mezi AC11 a AC14: při oddalování zůstává místo pod ukazatelem na místě; poloha se upraví jen tehdy, když by strom vyjížděl z plochy, takže na nejmenším měřítku je celý vidět. U okrajů tedy místo pod ukazatelem může ujet. Volný posun tažením a šipkami se neomezuje.
+5. (po porovnání obou verzí, nahrazuje bod 4) Vrací se původní oddalování: místo pod ukazatelem drží vždy, poloha se neomezuje. AC14 upraveno. Stav odpovídá commitu před `7875b82`.
 
 ## Implementační poznámky
 **Co vzniklo**
