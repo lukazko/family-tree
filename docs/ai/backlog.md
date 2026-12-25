@@ -1,0 +1,19 @@
+# Backlog
+
+Stavy: `plánováno` · `rozpracováno` · `čeká na uživatele` · `hotovo` (v `main`).
+Pořadí je orientační, analytik může navrhnout změnu. Každá položka se před vývojem rozepíše do `docs/stories/NNN-*.md`.
+
+| # | User story (stručně) | Stav |
+|---|---|---|
+| 001 | Kostra aplikace a nasazení lokálně: prázdná stránka s CSP, běží `npm run dev`, build prochází | plánováno |
+| 002 | Zobrazit ukázkový strom (~100 smyšlených osob) s posunem a přiblížením – ověření knihovny | plánováno |
+| 003 | Kliknutím na osobu se otevře detail s údaji a odkazy na příbuzné | plánováno |
+| 004 | Otevřít a uložit rodokmen jako (zatím nešifrovaný) JSON soubor, kontrola platnosti | plánováno |
+| 005 | Založit nový rodokmen a přidat osobu | plánováno |
+| 006 | Upravit a smazat osobu; přidat rodiče / partnera / dítě přímo ve stromu | plánováno |
+| 007 | Zašifrovat soubor heslem při uložení a rozšifrovat při otevření | plánováno |
+| 008 | Vyhledávání osoby a vycentrování stromu | plánováno |
+| 009 | Nasazení na GitHub Pages přes GitHub Actions | plánováno |
+| 010 | Tisk / export do PDF, mobilní zobrazení | plánováno |
+
+Poznámka: skutečná rodinná data se začnou zadávat až po story 007 (šifrování).
