@@ -43,7 +43,7 @@ Zásada: logika (model, io) je nezávislá na UI a pokrytá unit testy.
 `File` → `readFamilyFile` (`io/readFile.ts`: nejvýše 5 MB, UTF-8 s BOM i bez, `JSON.parse`) → `parseFamily` (`model/parse.ts`: struktura, neznámé položky, id a odkazy) → `checkRelations` (`model/rules.ts`) → `loadTree`. Spojuje to `openFamily` (`ui/treeState.ts`).
 
 - Zobrazený strom se nahradí jen po úspěchu celého řetězce. `App` pak dá `TreeContent` nový `key`, takže výběr osoby, pohled i odsazení panelu začnou znovu.
-- Najednou se připravuje jen jeden strom (`oneAtATime`): během startu, otevírání a přidávání jsou „Nový rodokmen“, „Otevřít soubor“ a „Přidat osobu“ vypnuté.
+- Najednou se připravuje jen jeden strom (`oneAtATime`): během startu, otevírání a přidávání jsou „Nový rodokmen“, „Otevřít soubor“ a „Přidat osobu“ vypnuté (`aria-disabled`, aby tlačítko neztratilo fokus; klik se ignoruje).
 - Chyby jsou kódy s údaji (bez textů); českou větu skládá `ui/errorMessage.ts`. Chyby dekodéru a `JSON.parse` se nezobrazují ani nelogují.
 - Hlášení leží nad stránkou (mimo tok), aby nezměnilo velikost plochy a nepohnulo stromem.
 - `checkRelations` vrací id dotčené osoby, takže ho mohou použít i úpravy (006). Řetězy partnerů (`partnerChains`) sdílí s rozvržením; test ověřuje, že kontrolu projde právě to, co jde rozvrhnout.
