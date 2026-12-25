@@ -41,3 +41,25 @@ export function zoomAt(view: View, factor: number, point: { x: number; y: number
   const ratio = scale / view.scale
   return { x: point.x - (point.x - view.x) * ratio, y: point.y - (point.y - view.y) * ratio, scale }
 }
+
+export interface Point {
+  x: number
+  y: number
+}
+
+/** The view itself if the box (in content coordinates) is wholly inside the area, otherwise one centred on it. */
+export function reveal(view: View, box: Point & Size, area: Size): View {
+  const left = box.x * view.scale + view.x
+  const top = box.y * view.scale + view.y
+  const [width, height] = [box.width * view.scale, box.height * view.scale]
+  if (left >= 0 && top >= 0 && left + width <= area.width && top + height <= area.height) return view
+  return pan(view, (area.width - width) / 2 - left, (area.height - height) / 2 - top)
+}
+
+/** The box of the given size whose centre is closest to the centre of the area. */
+export function nearestToCentre<T extends Point>(boxes: T[], size: Size, view: View, area: Size): T | undefined {
+  const x = (area.width / 2 - view.x) / view.scale - size.width / 2
+  const y = (area.height / 2 - view.y) / view.scale - size.height / 2
+  const distance = (box: T) => Math.hypot(box.x - x, box.y - y)
+  return boxes.reduce<T | undefined>((best, box) => (!best || distance(box) < distance(best) ? box : best), undefined)
+}

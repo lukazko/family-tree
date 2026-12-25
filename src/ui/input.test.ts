@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { keyAction, wheelFactor, zoomIn, zoomOut, type KeyPress } from './input'
+import {
+  clickTarget,
+  keyAction,
+  movePress,
+  startPress,
+  wheelFactor,
+  zoomIn,
+  zoomOut,
+  type KeyPress,
+} from './input'
 
 const press = (key: string, extra: Partial<KeyPress> = {}) =>
   keyAction({ key, code: '', ctrlKey: false, metaKey: false, altKey: false, ...extra })
@@ -24,6 +33,11 @@ describe('keyAction', () => {
     expect(press('é', { code: 'Digit0' })).toEqual({ type: 'fit' })
   })
 
+  it('opens a detail with Enter', () => {
+    expect(press('Enter')).toEqual({ type: 'open' })
+    expect(press('Enter', { ctrlKey: true })).toBeNull()
+  })
+
   it('ignores other keys', () => {
     expect(press('é', { code: 'Digit2' })).toBeNull()
     expect(press('Tab', { code: 'Tab' })).toBeNull()
@@ -45,5 +59,38 @@ describe('wheelFactor', () => {
   it('treats lines and pages as bigger steps than pixels', () => {
     expect(wheelFactor(-3, 1)).toBeCloseTo(wheelFactor(-48, 0))
     expect(wheelFactor(-1, 2)).toBeCloseTo(wheelFactor(-400, 0))
+  })
+})
+
+describe('press', () => {
+  const down = (card: string | null) => startPress(1, 100, 100, card)
+
+  it('is a click while the pointer stays within 5 px and does not move the tree', () => {
+    const moved = movePress(down('karel'), 103, 104)
+
+    expect(moved).toMatchObject({ dx: 0, dy: 0 })
+    expect(clickTarget(moved.press, 'karel')).toBe('karel')
+  })
+
+  it('becomes a drag beyond 5 px, moving by the whole distance', () => {
+    const first = movePress(down('karel'), 106, 100)
+    expect(first).toMatchObject({ dx: 6, dy: 0, press: { dragging: true } })
+    expect(movePress(first.press, 110, 97)).toMatchObject({ dx: 4, dy: -3 })
+  })
+
+  it('stays a drag after returning to the start', () => {
+    const away = movePress(down(null), 200, 100).press
+    const back = movePress(away, 100, 100)
+
+    expect(back).toMatchObject({ dx: -100, dy: 0 })
+    expect(clickTarget(back.press, null)).toBeUndefined()
+  })
+
+  it('tells a click on the background from a release elsewhere', () => {
+    expect(clickTarget(down(null), null)).toBeNull()
+    expect(clickTarget(down(null), 'karel')).toBeUndefined()
+    expect(clickTarget(down('karel'), null)).toBeUndefined()
+    expect(clickTarget(down('karel'), 'anna')).toBeUndefined()
+    expect(clickTarget(down(null), undefined)).toBeUndefined()
   })
 })
