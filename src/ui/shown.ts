@@ -17,6 +17,8 @@ export interface Shown {
   unsaved: boolean
   /** The person added last. */
   added?: Selection
+  /** Somebody was changed. */
+  edited?: boolean
 }
 
 export const initialShown: Shown = {
@@ -41,12 +43,21 @@ export function addedShown(
   return { ...base, data, state: { status: 'ready', tree }, unsaved: true, added: { id } }
 }
 
+/** The layout does not depend on what is written about a person, so the tree stays. */
+export const editedShown = (previous: Shown, data: FamilyData): Shown => ({
+  ...previous,
+  data,
+  unsaved: true,
+  edited: true,
+})
+
 export const savedShown = (previous: Shown): Shown => ({ ...previous, unsaved: false })
 
-export function sourceText({ origin, fileName, added }: Shown): string {
+export function sourceText({ origin, fileName, added, edited }: Shown): string {
   if (origin === 'file') return strings.openedFile(fileName!)
   if (origin === 'new') return strings.newTreeNotice
-  // Saving keeps `added`: the sample stays mixed with what the user typed.
+  // Saving keeps the marks: the sample stays mixed with what the user typed.
+  if (edited) return strings.editedSampleNotice
   return added ? strings.extendedSampleNotice : strings.sampleNotice
 }
 

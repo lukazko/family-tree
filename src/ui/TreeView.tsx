@@ -11,7 +11,7 @@ import { CARD_HEIGHT, CARD_WIDTH, type TreeLayout } from '../model/layout'
 import type { FamilyData } from '../model/types'
 import { fitView, nearestToCentre, pan, reveal, zoomAt, type Size, type View } from '../model/viewport'
 import { clickTarget, keyAction, movePress, startPress, wheelFactor, zoomIn, zoomOut, type Press } from './input'
-import { PersonPanel, type Selection } from './PersonPanel'
+import { PersonPanel, type PersonActions, type Selection } from './PersonPanel'
 import { strings } from './strings'
 import { TreeDrawing } from './TreeDrawing'
 
@@ -32,7 +32,15 @@ const FRAME_GAP = 6
 
 const cardAt = (element: Element) => element.closest('[data-person]')?.getAttribute('data-person') ?? null
 
-export function TreeView({ tree, data, added }: { tree: TreeLayout; data: FamilyData; added?: Selection }) {
+interface Props {
+  tree: TreeLayout
+  data: FamilyData
+  /** The person added last, to be shown. */
+  added?: Selection
+  actions: PersonActions
+}
+
+export function TreeView({ tree, data, added, actions }: Props) {
   const stage = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
   const press = useRef<Press | null>(null)
@@ -226,7 +234,14 @@ export function TreeView({ tree, data, added }: { tree: TreeLayout; data: Family
           </svg>
         </div>
         {selection && (
-          <PersonPanel ref={panel} data={data} selection={selection} onSelect={open} onClose={close} />
+          <PersonPanel
+            ref={panel}
+            data={data}
+            selection={selection}
+            onSelect={open}
+            onClose={close}
+            actions={actions}
+          />
         )}
       </div>
     </>

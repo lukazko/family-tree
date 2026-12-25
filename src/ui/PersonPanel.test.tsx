@@ -2,17 +2,20 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { sampleFamily } from '../model/sampleFamily'
 import { PersonPanel } from './PersonPanel'
+import { noActions } from './testActions'
 
 const nothing = () => {}
 const render = (id: string) =>
   renderToStaticMarkup(
-    <PersonPanel data={sampleFamily} selection={{ id }} onSelect={nothing} onClose={nothing} />,
+    <PersonPanel data={sampleFamily} selection={{ id }} onSelect={nothing} onClose={nothing} actions={noActions} />,
   )
 
 // The visible text, one line per element.
 const text = (id: string) =>
   render(id)
     .replace(/<!-- -->/g, '')
+    // The buttons of the actions are the same for everybody.
+    .replace(/<div class="person-actions">.*?<\/div>/, '')
     .replace(/<(\/?(h\d|p|div|dt|dd|li|ul|dl|section|aside|button))\b[^>]*>/g, '\n')
     .replace(/<[^>]+>/g, '')
     .split('\n')

@@ -1,5 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { emptyInput, isBlank, type PersonInput } from '../model/addPerson'
+import type { Person } from '../model/types'
+import { hasName, sameInput, toInput, type UpdateProblem } from '../model/updatePerson'
 import { mayDiscard } from './shown'
 import { strings } from './strings'
 import type { AddError } from './treeState'
@@ -10,31 +12,42 @@ const text = strings.form
 // Nothing typed here may be remembered by the browser or sent away by an extended spell check.
 const PRIVATE = { autoComplete: 'off', spellCheck: false } as const
 
+export type FormTask =
+  /** `fresh` means the first person of a new tree. */
+  | { kind: 'add'; fresh: boolean }
+  | { kind: 'edit'; person: Person }
+
+export type FormError = AddError | UpdateProblem
+
 interface Props {
-  /** The first person of a new tree. */
-  fresh: boolean
+  task: FormTask
   /** The tree with the new person is being prepared. */
   busy: boolean
   /** The button that opened the form gets the focus back. */
   opener?: HTMLElement
-  /** Resolves to the reason why nobody was added. */
-  onSubmit: (input: PersonInput) => Promise<AddError | undefined>
+  /** Resolves to the reason why nothing was done. `initial` are the values the form started with. */
+  onSubmit: (input: PersonInput, initial: PersonInput) => Promise<FormError | undefined>
   onCancel: () => void
 }
 
-export function PersonForm({ fresh, busy, opener, onSubmit, onCancel }: Props) {
+export function PersonForm({ task, busy, opener, onSubmit, onCancel }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const firstName = useRef<HTMLInputElement>(null)
-  const [input, setInput] = useState(emptyInput)
+  const [initial] = useState(() => (task.kind === 'edit' ? toInput(task.person) : emptyInput))
+  const [input, setInput] = useState(initial)
   // The number makes a repeated error a new element, so that screen readers announce it again.
-  const [failure, setFailure] = useState<{ error: AddError; attempt: number }>()
+  const [failure, setFailure] = useState<{ error: FormError; attempt: number }>()
   const attempts = useRef(0)
   const titleId = useId()
   const errorId = useId()
   const hintId = useId()
   const nameHintId = useId()
   const fieldId = useId()
-  const filled = !isBlank(input)
+  const editing = task.kind === 'edit'
+  const filled = editing ? !sameInput(input, initial) : !isBlank(input)
+  const needsName = !editing || hasName(task.person)
+  const title = editing ? text.editTitle : task.fresh ? text.newTreeTitle : strings.addPerson
+  const errors: Partial<Record<FormError, string>> = editing ? text.editErrors : text.errors
   const noName = failure?.error === 'noName'
 
   // A modal dialog keeps the page under it out of reach. Layout effect: closed while still in the page.
@@ -50,7 +63,7 @@ export function PersonForm({ fresh, busy, opener, onSubmit, onCancel }: Props) {
   useEffect(() => (filled ? warnBeforeUnload(window) : undefined), [filled])
 
   const cancel = () => {
-    if (!busy && mayDiscard(filled, () => window.confirm(text.discard))) onCancel()
+    if (!busy && mayDiscard(filled, () => window.confirm(editing ? text.discardEdit : text.discard))) onCancel()
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -64,7 +77,7 @@ export function PersonForm({ fresh, busy, opener, onSubmit, onCancel }: Props) {
     event.preventDefault()
     if (busy) return
     setFailure(undefined)
-    const error = await onSubmit(input)
+    const error = await onSubmit(input, initial)
     if (!error) return
     setFailure({ error, attempt: ++attempts.current })
     if (error === 'noName') firstName.current?.focus()
@@ -82,7 +95,7 @@ export function PersonForm({ fresh, busy, opener, onSubmit, onCancel }: Props) {
 
   const nameProps = {
     'aria-invalid': noName || undefined,
-    'aria-describedby': noName ? `${errorId} ${nameHintId}` : nameHintId,
+    'aria-describedby': noName ? `${errorId} ${nameHintId}` : needsName ? nameHintId : undefined,
   }
 
   const event = (legend: string, date: 'birthDate' | 'deathDate', place: 'birthPlace' | 'deathPlace') => (
@@ -117,7 +130,7 @@ export function PersonForm({ fresh, busy, opener, onSubmit, onCancel }: Props) {
       }}
     >
       <form onSubmit={(event) => void submit(event)} autoComplete="off">
-        <h2 id={titleId}>{fresh ? text.newTreeTitle : strings.addPerson}</h2>
+        <h2 id={titleId}>{title}</h2>
         <label>
           {text.firstName}
           <input ref={firstName} type="text" {...nameProps} {...PRIVATE} {...bind('firstName')} />
@@ -126,9 +139,11 @@ export function PersonForm({ fresh, busy, opener, onSubmit, onCancel }: Props) {
           {text.lastName}
           <input type="text" {...nameProps} {...PRIVATE} {...bind('lastName')} />
         </label>
-        <p id={nameHintId} className="hint">
-          {text.nameHint}
-        </p>
+        {needsName && (
+          <p id={nameHintId} className="hint">
+            {text.nameHint}
+          </p>
+        )}
         <label>
           {strings.sex}
           <select autoComplete="off" {...bind('sex')}>
@@ -153,14 +168,14 @@ export function PersonForm({ fresh, busy, opener, onSubmit, onCancel }: Props) {
         <p className="hint">{text.notEncrypted}</p>
         {failure && (
           <p key={failure.attempt} id={errorId} className="form-error" role="alert">
-            {text.errors[failure.error]}
+            {errors[failure.error]}
           </p>
         )}
         {busy && <p role="status">{strings.loading}</p>}
         {/* aria-disabled: a really disabled button would lose the focus, and Escape with it. */}
         <div className="form-buttons">
           <button type="submit" aria-disabled={busy}>
-            {text.submit}
+            {editing ? text.save : text.submit}
           </button>
           <button type="button" aria-disabled={busy} onClick={cancel}>
             {text.cancel}

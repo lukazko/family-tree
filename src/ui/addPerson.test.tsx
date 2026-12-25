@@ -12,6 +12,7 @@ import { PersonForm } from './PersonForm'
 import { PersonPanel } from './PersonPanel'
 import { addedShown, initialShown, mayDiscard, openedShown, savedShown, sourceText } from './shown'
 import { strings } from './strings'
+import { noActions } from './testActions'
 import { addToTree, oneAtATime } from './treeState'
 import { warnBeforeUnload } from './unload'
 
@@ -65,7 +66,7 @@ describe('addToTree', () => {
   it('shows typed HTML only as text', async () => {
     const { data, id } = await add(undefined, { ...emptyInput, firstName: hostile, notes: hostile })
     const panel = renderToStaticMarkup(
-      <PersonPanel data={data} selection={{ id }} onSelect={() => {}} onClose={() => {}} />,
+      <PersonPanel data={data} selection={{ id }} onSelect={() => {}} onClose={() => {}} actions={noActions} />,
     )
 
     expect(panel).not.toContain('<img')
@@ -194,7 +195,7 @@ describe('controls', () => {
 
   it('offers a labelled form that the browser neither remembers nor spell checks', () => {
     const html = renderToStaticMarkup(
-      <PersonForm fresh={false} busy={false} onSubmit={() => Promise.resolve(undefined)} onCancel={() => {}} />,
+      <PersonForm task={{ kind: 'add', fresh: false }} busy={false} onSubmit={() => Promise.resolve(undefined)} onCancel={() => {}} />,
     )
     const fields = html.match(/<(input|textarea|select)\b[^>]*>/g)!
 

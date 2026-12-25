@@ -240,6 +240,17 @@ button {
   outline: 3px solid #1a6fd4;
 }
 
+.person-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.person-actions button[aria-disabled='true'] {
+  opacity: 0.5;
+}
+
 .person-panel section {
   margin-top: 1rem;
 }

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { saveFamilyFile } from '../io/saveFile'
 import type { PersonInput } from '../model/addPerson'
+import { updatePerson } from '../model/updatePerson'
 import { FileBar } from './FileBar'
 import { LoadError } from './LoadError'
-import { PersonForm } from './PersonForm'
-import { addedShown, initialShown, mayDiscard, openedShown, savedShown, sourceText } from './shown'
+import { PersonForm, type FormError, type FormTask } from './PersonForm'
+import type { PersonActions } from './PersonPanel'
+import { addedShown, editedShown, initialShown, mayDiscard, openedShown, savedShown, sourceText } from './shown'
 import { strings } from './strings'
 import { TreeContent } from './TreeContent'
 import { addToTree, loadTree, oneAtATime, openFamily, type AddError, type OpenError } from './treeState'
@@ -13,7 +15,7 @@ import { warnBeforeUnload } from './unload'
 export function App() {
   const [shown, setShown] = useState(initialShown)
   const [error, setError] = useState<OpenError | null>(null)
-  const [form, setForm] = useState<{ fresh: boolean; opener: HTMLElement } | null>(null)
+  const [form, setForm] = useState<{ task: FormTask; opener: HTMLElement } | null>(null)
   const [working, setWorking] = useState(false)
   const [exclusive] = useState(oneAtATime)
   const busy = working || shown.state.status === 'loading'
@@ -74,6 +76,34 @@ export function App() {
     return failure
   }
 
+  const edit = async (id: string, input: PersonInput, initial: PersonInput) => {
+    let failure: FormError | undefined
+    await run(async () => {
+      const updated = updatePerson(latest.current.data, id, initial, input)
+      if (!updated.ok) {
+        failure = updated.error
+        return
+      }
+      if (updated.changed) {
+        setShown((previous) => editedShown(previous, updated.data))
+        setError(null)
+      }
+      setForm(null)
+    })
+    return failure
+  }
+
+  const submit = (task: FormTask, input: PersonInput, initial: PersonInput) =>
+    task.kind === 'add' ? add(input, task.fresh) : edit(task.person.id, input, initial)
+
+  const actions: PersonActions = {
+    busy,
+    onEdit: (id, opener) => {
+      const person = shown.data.persons.find((other) => other.id === id)!
+      setForm({ task: { kind: 'edit', person }, opener })
+    },
+  }
+
   const save = () => {
     saveFamilyFile(shown.data, shown.fileName)
     setShown(savedShown)
@@ -91,20 +121,20 @@ export function App() {
       <FileBar
         busy={busy}
         onNew={(opener) => {
-          if (mayReplace()) setForm({ fresh: true, opener })
+          if (mayReplace()) setForm({ task: { kind: 'add', fresh: true }, opener })
         }}
         onOpen={(file) => void open(file)}
         onSave={save}
-        onAdd={(opener) => setForm({ fresh: false, opener })}
+        onAdd={(opener) => setForm({ task: { kind: 'add', fresh: false }, opener })}
       />
-      <TreeContent key={shown.id} state={shown.state} data={shown.data} added={shown.added} />
+      <TreeContent key={shown.id} state={shown.state} data={shown.data} added={shown.added} actions={actions} />
       {error && <LoadError error={error} onClose={() => setError(null)} />}
       {form && (
         <PersonForm
-          fresh={form.fresh}
+          task={form.task}
           busy={working}
           opener={form.opener}
-          onSubmit={(input) => add(input, form.fresh)}
+          onSubmit={(input, initial) => submit(form.task, input, initial)}
           onCancel={() => setForm(null)}
         />
       )}

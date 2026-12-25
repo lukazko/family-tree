@@ -7,6 +7,7 @@ import { serializeFamily } from '../model/serialize'
 import type { FamilyData } from '../model/types'
 import { PersonPanel } from './PersonPanel'
 import { strings } from './strings'
+import { noActions } from './testActions'
 import { addToTree, openFamily } from './treeState'
 
 const add = async (family: FamilyData | undefined, values: Partial<PersonInput>) => {
@@ -16,7 +17,7 @@ const add = async (family: FamilyData | undefined, values: Partial<PersonInput>)
 }
 
 const detail = (data: FamilyData, id: string) =>
-  renderToStaticMarkup(<PersonPanel data={data} selection={{ id }} onSelect={() => {}} onClose={() => {}} />)
+  renderToStaticMarkup(<PersonPanel data={data} selection={{ id }} onSelect={() => {}} onClose={() => {}} actions={noActions} />)
 
 const labels = (html: string) => [...html.matchAll(/<dt>(.*?)<\/dt>/g)].map((match) => match[1])
 

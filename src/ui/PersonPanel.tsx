@@ -9,6 +9,14 @@ export interface Selection {
   id: string
 }
 
+/** What can be done with the person of the detail. */
+export interface PersonActions {
+  /** While a tree is being prepared nothing else can be started. */
+  busy: boolean
+  /** `opener` gets the focus back from the form. */
+  onEdit: (id: string, opener: HTMLElement) => void
+}
+
 const date = (text: string) => formatDate(text, strings.about, strings.months)
 
 const eventText = (event: LifeEvent | undefined) =>
@@ -32,10 +40,11 @@ interface Props {
   selection: Selection
   onSelect: (id: string) => void
   onClose: () => void
+  actions: PersonActions
   ref?: Ref<HTMLElement>
 }
 
-export function PersonPanel({ data, selection, onSelect, onClose, ref }: Props) {
+export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }: Props) {
   const headingId = useId()
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current!.focus(), [selection])
@@ -63,6 +72,18 @@ export function PersonPanel({ data, selection, onSelect, onClose, ref }: Props) 
         <h2 ref={heading} id={headingId} tabIndex={-1}>
           {fullName(person, strings.unknownName)}
         </h2>
+        {/* aria-disabled: a really disabled button would lose the focus. */}
+        <div className="person-actions">
+          <button
+            type="button"
+            aria-disabled={actions.busy}
+            onClick={(event) => {
+              if (!actions.busy) actions.onEdit(person.id, event.currentTarget)
+            }}
+          >
+            {strings.editPerson}
+          </button>
+        </div>
         {facts.length > 0 && (
           <dl>
             {facts.map(([label, value]) => (

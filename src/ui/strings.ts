@@ -2,6 +2,8 @@ export const strings = {
   appTitle: 'Rodokmen',
   sampleNotice: 'Ukázková data: všechny osoby, místa a data jsou smyšlené.',
   extendedSampleNotice: 'Ukázková data doplněná o přidané osoby',
+  editedSampleNotice: 'Upravená ukázková data',
+  editPerson: 'Upravit',
   openedFile: (name: string) => `Otevřený soubor: ${name}`,
   newTreeNotice: 'Nový rodokmen',
   unsaved: 'Neuložené změny',
@@ -56,6 +58,13 @@ export const strings = {
     submit: 'Přidat',
     cancel: 'Zrušit',
     discard: 'Zahodit rozepsanou osobu?',
+    editTitle: 'Upravit osobu',
+    save: 'Uložit změny',
+    discardEdit: 'Zahodit rozepsané úpravy?',
+    editErrors: {
+      noName: 'Změny nelze uložit: osoba musí mít jméno nebo příjmení.',
+      tooLarge: 'Změny nelze uložit: uložený soubor by byl větší než 5 MB a nešel by otevřít.',
+    },
     errors: {
       noName: 'Osobu nelze přidat: vyplňte jméno nebo příjmení.',
       tooManyPersons: 'Osobu nelze přidat: strom smí mít nejvýše 1000 osob.',

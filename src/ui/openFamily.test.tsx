@@ -9,6 +9,7 @@ import { takeFile } from './input'
 import { LoadError } from './LoadError'
 import { PersonPanel } from './PersonPanel'
 import { strings } from './strings'
+import { noActions } from './testActions'
 import { openFamily, type OpenError } from './treeState'
 
 const file = (value: unknown) => new Blob([JSON.stringify(value)])
@@ -23,7 +24,7 @@ describe('openFamily', () => {
     expect(opened.ok && opened.tree.cards.map((card) => card.personId)).toEqual(['a'])
     if (!opened.ok) return
     const panel = renderToStaticMarkup(
-      <PersonPanel data={opened.data} selection={{ id: 'a' }} onSelect={() => {}} onClose={() => {}} />,
+      <PersonPanel data={opened.data} selection={{ id: 'a' }} onSelect={() => {}} onClose={() => {}} actions={noActions} />,
     )
     expect(panel).not.toContain('<img')
     expect(panel).toContain('&lt;img')
