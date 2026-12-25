@@ -2,14 +2,9 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import type { TreeLayout } from '../model/layout'
 import type { Person } from '../model/types'
 import { fitView, pan, zoomAt, type Size, type View } from '../model/viewport'
+import { keyAction, wheelFactor, zoomIn, zoomOut } from './input'
 import { strings } from './strings'
 import { TreeDrawing } from './TreeDrawing'
-
-const ZOOM_STEP = 1.25
-const KEY_PAN = 60
-// Pixels per wheel unit for deltaMode 0 (pixels), 1 (lines) and 2 (pages).
-const WHEEL_UNIT = [1, 16, 400]
-const WHEEL_SENSITIVITY = 0.0015
 
 function LegendItem({ className, label }: { className: string; label: string }) {
   return (
@@ -61,8 +56,7 @@ export function TreeView({ tree, persons }: { tree: TreeLayout; persons: Person[
     onWheel.current = (event) => {
       event.preventDefault()
       const box = stage.current!.getBoundingClientRect()
-      const delta = event.deltaY * WHEEL_UNIT[event.deltaMode]
-      zoom(Math.exp(-delta * WHEEL_SENSITIVITY), {
+      zoom(wheelFactor(event.deltaY, event.deltaMode), {
         x: event.clientX - box.left - stage.current!.clientLeft,
         y: event.clientY - box.top - stage.current!.clientTop,
       })
@@ -93,31 +87,21 @@ export function TreeView({ tree, persons }: { tree: TreeLayout; persons: Person[
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    // Leave shortcuts such as Ctrl+minus to the browser.
-    if (event.ctrlKey || event.metaKey || event.altKey) return
-    const actions: Record<string, () => void> = {
-      // The arrows move the window over the tree, the same way they scroll a page.
-      ArrowLeft: () => move(KEY_PAN, 0),
-      ArrowRight: () => move(-KEY_PAN, 0),
-      ArrowUp: () => move(0, KEY_PAN),
-      ArrowDown: () => move(0, -KEY_PAN),
-      '+': () => zoom(ZOOM_STEP),
-      '-': () => zoom(1 / ZOOM_STEP),
-      '0': () => setView(null),
-    }
-    const action = actions[event.key]
+    const action = keyAction(event)
     if (!action) return
     event.preventDefault()
-    action()
+    if (action.type === 'pan') move(action.dx, action.dy)
+    else if (action.type === 'zoom') zoom(action.factor)
+    else setView(null)
   }
 
   return (
     <>
       <div className="toolbar">
-        <button type="button" onClick={() => zoom(ZOOM_STEP)}>
+        <button type="button" onClick={() => zoom(zoomIn.factor)}>
           {strings.zoomIn}
         </button>
-        <button type="button" onClick={() => zoom(1 / ZOOM_STEP)}>
+        <button type="button" onClick={() => zoom(zoomOut.factor)}>
           {strings.zoomOut}
         </button>
         <button type="button" onClick={() => setView(null)}>
