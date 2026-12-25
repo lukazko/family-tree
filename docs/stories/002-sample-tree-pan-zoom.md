@@ -157,6 +157,7 @@ Posun a přiblížení: vlastní (ukazatelové události a atribut `transform` n
 ## Rozhodnutí k otevřeným otázkám (uživatel, 2026-12-25)
 1. Schválena varianta B: nová běhová závislost `elkjs`.
 2. Zobrazuje se celý strom (všechny osoby najednou).
+4. (po 3. kole recenze) Kompromis mezi AC11 a AC14: při oddalování zůstává místo pod ukazatelem na místě; poloha se upraví jen tehdy, když by strom vyjížděl z plochy, takže na nejmenším měřítku je celý vidět. U okrajů tedy místo pod ukazatelem může ujet. Volný posun tažením a šipkami se neomezuje.
 
 ## Implementační poznámky
 **Co vzniklo**
