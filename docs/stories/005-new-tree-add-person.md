@@ -224,11 +224,57 @@ Zkontrolován jen commit `d4c4508` (drobnosti 1, 3 a 5): všechny tři jsou vyř
 **Blokující:** žádné. **Nové drobnosti:** žádné. Drobnosti 2, 4 a 6 z kola 1 zůstávají, schválení nebrání.
 
 ## Výsledek testování
+**Verdikt: PROŠLO** (tester, 2026-12-25). Žádná blokující závada, dvě drobnosti a jedna mez níže.
+
+**Jak se testovalo:** `npm run lint` a `typecheck` bez chyb, `npm test` 27 souborů / 394 testů (s doplněným `src/ui/addPersonAcceptance.test.tsx` 28 souborů / 403 testů), `npm run build` prošel (známé varování o velikosti bundlu). Průchod čerstvým buildem na `http://localhost:4173/` (soubory servírované `vite preview` porovnány bajt po bajtu s `dist`) v Edge bez okna s čistým profilem, ovládaném skripty mimo repozitář: skutečné kliky, klávesy a dialogy prohlížeče.
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | SPLNĚNO | Přiblížená ukázka s otevřeným detailem → „Nový rodokmen“ (9 prázdných polí) → „Zrušit“: `transform`, detail, 98 karet i hlavička beze změny, bez dotazu. |
+| AC2 | SPLNĚNO | Po „Přidat“ jediná karta „Jan Zkušební * 1915“, hlavička `Nový rodokmen` + `Neuložené změny`, detail: muž, 2. 4. 1915. |
+| AC3 | SPLNĚNO | Ukázka 98 → 99 → 103 karet, 98 čar beze změny, 0 překryvů. Otevřený soubor 8 → 9 karet; osoby i partnerství v uloženém souboru shodné s původními. Nový strom s 20 osobami: 0 překryvů. |
+| AC4 | SPLNĚNO | Ručně nastavené měřítko stejné před i po; karta celá vlevo od panelu (1280×800, 800×600, 500×700; i po odsunutí stromu) a v režimu „celý strom“. Mez viz níže. |
+| AC5 | SPLNĚNO | Všechna pole v detailu i v souboru; osoba jen s příjmením má v detailu jen jméno a v souboru jen `id` a `lastName`. |
+| AC6 | SPLNĚNO | Jen povolání i jen mezery: nic nepřibylo, „Osobu nelze přidat: vyplňte jméno nebo příjmení.“; osoby jen se jménem a jen s příjmením přidány. |
+| AC7 | SPLNĚNO | `2.4.1915` → `1915-04-02`, `5/1921` → `1921-05`, `1921`, `asi 1890` → `about 1890`, `1915-04-02`; karty ukazují rok. `jaro 1920`, `13/1921`, `32. 1. 1920` uloženy a v detailu doslova (karta rok nemá). |
+| AC8 | SPLNĚNO | Jen klávesnicí: otevření, pořadí Tab přes všechna pole a obě tlačítka, výběr pohlaví šipkami, Enter přidá, v poznámkách odřádkuje; fokus v prvním poli, po zavření na tlačítku, které formulář otevřelo. Strom přístupnosti: modální dialog, chyba jako `alert` (`assertive`), pole `invalid` s popisem; opakovaná chyba je nový prvek. Hlas čtečky neposlechnut. |
+| AC9 | SPLNĚNO | Esc (i třikrát) a „Zrušit“ → „Zahodit rozepsanou osobu?“, po odmítnutí všechny hodnoty zůstaly; klik mimo okno nic. Prázdný formulář se zavře bez dotazu. |
+| AC10 | SPLNĚNO | Dvojklik na „Přidat“ i dvojí Enter v ukázce a dvojklik ve stromu s 200 osobami: vždy právě jedna osoba. |
+| AC11 | SPLNĚNO | 999 + 1 projde, uložených 1000 osob se otevře; 1000 + 1 odmítnuto s hlášením. Vložená poznámka přes 5 MB i soubor 5 242 606 B + 600 znaků odmítnuty, hodnoty zůstaly, strom beze změny; malá osoba prošla (uloženo 5 242 719 B ≤ 5 242 880, soubor se otevřel). Vynucená chyba rozvržení: hlášení, data i formulář zůstaly, opakování prošlo. |
+| AC12 | SPLNĚNO | Uložit → otevřít → uložit: totožný obsah, `version` 1, stejné osoby i údaje. |
+| AC13 | SPLNĚNO | `Neuložené změny` po přidání, zmizí po „Uložit soubor“ i po otevření jiného souboru. |
+| AC14 | SPLNĚNO | „Nový rodokmen“ i „Otevřít soubor“ → „Zahodit neuložené změny?“; odmítnutí ponechá strom i příznak, souhlas pokračuje. Bez změn žádný dotaz. |
+| AC15 | SPLNĚNO | `chyba-neni-json.json` při neuložených změnách: jen hlášení, žádný dotaz, strom beze změny. |
+| AC16 | SPLNĚNO | Skutečný dialog prohlížeče `beforeunload` při obnovení i zavření stránky s neuloženými změnami i s vyplněným formulářem; po uložení, u nezměněného stromu a s prázdným formulářem žádný. Obnovení spuštěno příkazem prohlížeče, fyzickou klávesu F5 musí zkusit uživatel (scénář 4). |
+| AC17 | SPLNĚNO | `<img src=x onerror=alert(1)>` a `<b>…</b>` na kartě, v detailu i po uložení a otevření jen jako text; žádný vložený prvek ani dialog. |
+| AC18 | SPLNĚNO | Požadavky jen na `localhost:4173` (stránka, JS, CSS, ikona), žádné porušení CSP ani chyba v konzoli, adresa beze změny, `localStorage`, `sessionStorage`, cookie i IndexedDB prázdné; textová pole `autocomplete="off"`, `spellcheck="false"`. |
+| AC19 | SPLNĚNO | Příkazy výše; `package.json` a lockfile beze změny oproti `main`. |
+| AC20 | SPLNĚNO | `architecture.md`, `data-model.md`, `decisions.md` odpovídají kódu. V `backlog.md` je 005 „rozpracováno“; nový stav doplní projektový manažer. |
+
+**Ověřeno navíc**
+- Po přidání do ukázky je nad stromem `Ukázková data doplněná o přidané osoby`, i po uložení; po obnovení stránky opět původní ukázka.
+- Úspěšné přidání zavře hlášení o chybě otevření.
+- Během startu a otevírání jsou „Nový rodokmen“, „Otevřít soubor“ a „Přidat osobu“ vypnuté; klik během přípravy 200 osob formulář neotevřel.
+- Překreslení po přidání do ukázky 0,25–0,4 s; otevření i přidání u 200 příbuzných osob asi 6,4 s (story 012).
+
+**Drobnosti (nebrání předání)**
+1. Po „Otevřít soubor“ klávesnicí klávesnicový fokus zmizí (skončí na stránce, `BODY`): po úspěšném otevření, po vadném souboru i po odmítnutí dotazu. Kroky: Tab na „Otevřít soubor“, Enter, vybrat soubor. Příčina: tlačítko se během zpracování vypne (`src/ui/FileBar.tsx`); v `main` se nevypínalo, jde tedy o zhoršení (drobnost 4 z recenze). Další Tab pokračuje na „Uložit soubor“.
+2. Edge v panelu „Problémy“ vývojářských nástrojů upozorňuje, že pole formuláře nemají `id` ani `name`. Není to chyba v konzoli.
+
+**Mez:** v úzkém okně (500 px) při největším přiblížení (2×) je karta širší než místo vedle panelu a celá vidět být nemůže (měřítko se podle AC4 nemění). Mobilní zobrazení řeší story 010.
+
+**Neověřeno:** hlas čtečky obrazovky, fyzická klávesa F5, jiné prohlížeče než Edge.
 
 ## Návod pro uživatelský test
-Viz „Testovací scénáře – Pro uživatele“; upřesní se před předáním.
+Spusťte podle „Testovací scénáře – Pro uživatele“ a projděte body 1–8. Pokud `npm run preview` ohlásí obsazený port, už jeden server běží: po `npm run build` stačí otevřít `http://localhost:4173/` a obnovit stránku.
+
+Na co se při tom podívat:
+- bod 4: F5 stiskněte na klávesnici; musí se objevit dotaz prohlížeče na opuštění stránky. Totéž zkuste zavřením karty s rozepsaným formulářem.
+- bod 4: u „Otevřít soubor“ přijde dotaz až po výběru souboru.
+- bod 6: stažený soubor se může jmenovat `rodokmen (1).json`, pokud už ve složce stejný je.
+- bod 7: po přidání je nad stromem `Ukázková data doplněná o přidané osoby`.
+- volitelně se čtečkou (Windows: Ctrl+Win+Enter spustí Předčítání): odešlete prázdný formulář, chyba se má přečíst.
+- volitelně klávesnicí: po „Otevřít soubor“ se ztratí zvýraznění tlačítka (drobnost 1); rozhodněte, zda to opravit hned.
 
 ## Rozhodnutí uživatele
 (schváleno / vráceno + připomínky, datum)
