@@ -1,3 +1,7 @@
 {
-  "agent": "project-manager"
+  "agent": "project-manager",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  }
 }

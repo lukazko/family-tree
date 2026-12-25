@@ -16,6 +16,7 @@ Jazyk komunikace s uživatelem a dokumentace: **česky**. Kód, názvy souborů 
 4. Aplikace nesmí nikam odesílat uživatelská data (CSP `connect-src 'none'`), žádné cizí skripty ani CDN.
 5. Data ze souboru se zobrazují jen jako text, nikdy jako HTML.
 6. Po každém přískoku aktualizuj dokumentaci v `docs/ai/` (viz „Údržba dokumentace“ ve workflow).
+7. Jediným autorem a kontributorem je uživatel (podle nastavení gitu). Do commitů ani PR se nepřidává `Co-Authored-By`, „Generated with Claude Code“ ani jiná zmínka o AI jako autorovi.
 
 ## Agenti (`.claude/agents/`)
 `project-manager` (projekťák, hlavní agent session, kontakt uživatele) řídí:
