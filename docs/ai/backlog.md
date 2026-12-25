@@ -6,7 +6,7 @@ Pořadí je orientační, analytik může navrhnout změnu. Každá položka se 
 | # | User story (stručně) | Stav |
 |---|---|---|
 | 001 | Kostra aplikace a nasazení lokálně: prázdná stránka s CSP, běží `npm run dev`, build prochází | hotovo |
-| 002 | Zobrazit ukázkový strom (~100 smyšlených osob) s posunem a přiblížením – ověření knihovny | rozpracováno |
+| 002 | Zobrazit ukázkový strom (~100 smyšlených osob) s posunem a přiblížením – ověření knihovny | čeká na uživatele |
 | 003 | Kliknutím na osobu se otevře detail s údaji a odkazy na příbuzné | plánováno |
 | 004 | Otevřít a uložit rodokmen jako (zatím nešifrovaný) JSON soubor, kontrola platnosti | plánováno |
 | 005 | Založit nový rodokmen a přidat osobu | plánováno |

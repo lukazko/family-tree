@@ -1,6 +1,6 @@
 # Story 002 – Ukázkový strom s posunem a přiblížením
 
-**Stav:** rozpracováno
+**Stav:** čeká na uživatele
 **Větev:** `story/002-sample-tree-pan-zoom`
 **Implementátor / recenzent:** developer-b / developer-a
 
