@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fitView, MAX_SCALE, pan, zoomAt } from './viewport'
+import { fitView, MAX_SCALE, nearestToCentre, pan, reveal, zoomAt } from './viewport'
 
 const content = { width: 4000, height: 1000 }
 const container = { width: 1032, height: 600 }
@@ -62,5 +62,48 @@ describe('zoomAt', () => {
   it('does not zoom in when asked to zoom out below a raised minimum', () => {
     const small = { x: 0, y: 0, scale: 0.2 }
     expect(zoomAt(small, 0.8, point, 0.5)).toBe(small)
+  })
+})
+
+describe('reveal', () => {
+  const view = { x: 10, y: 20, scale: 0.5 }
+  const area = { width: 400, height: 300 }
+  const box = { x: 100, y: 100, width: 200, height: 80 }
+
+  it('keeps the view when the box is wholly visible, edges included', () => {
+    expect(reveal(view, box, area)).toBe(view)
+    const corner = { x: -50, y: -50, scale: 0.5 }
+    expect(reveal(corner, box, { width: 100, height: 40 })).toBe(corner)
+  })
+
+  it.each([
+    ['left', { ...view, x: -60 }],
+    ['right, under the panel', { ...view, x: 260 }],
+    ['top', { ...view, y: -60 }],
+    ['bottom', { ...view, y: 250 }],
+  ])('centres a box sticking out at the %s without scaling', (_, from) => {
+    // The box is 100 by 40 on screen, so its centre lands in (200, 150).
+    expect(reveal(from, box, area)).toEqual({ x: 100, y: 80, scale: 0.5 })
+  })
+})
+
+describe('nearestToCentre', () => {
+  const size = { width: 100, height: 50 }
+  const boxes = [
+    { id: 'a', x: 0, y: 0 },
+    { id: 'b', x: 300, y: 0 },
+    { id: 'c', x: 600, y: 0 },
+  ]
+  const area = { width: 200, height: 100 }
+
+  it('picks by the centre of the visible area', () => {
+    expect(nearestToCentre(boxes, size, { x: 0, y: 0, scale: 1 }, area)!.id).toBe('a')
+    expect(nearestToCentre(boxes, size, { x: -280, y: 0, scale: 1 }, area)!.id).toBe('b')
+    expect(nearestToCentre(boxes, size, { x: 0, y: 0, scale: 0.2 }, area)!.id).toBe('b')
+  })
+
+  it('works when nothing is on screen and with no boxes', () => {
+    expect(nearestToCentre(boxes, size, { x: -5000, y: 0, scale: 1 }, area)!.id).toBe('c')
+    expect(nearestToCentre([], size, { x: 0, y: 0, scale: 1 }, area)).toBeUndefined()
   })
 })

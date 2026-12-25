@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
+## 2026-12-25 – Detail osoby: panel nad plochou stromu a „celý strom“
+- **Kontext:** story 003. Panel nesmí při otevření a zavření pohnout stromem, ale „celý strom“ se má vejít vedle něj.
+- **Rozhodnutí (implementace):** panel leží nad plochou (plocha nemění velikost). `TreeView` si pamatuje, kolik šířky panel zakrýval při posledním „Zobrazit celý strom“, a tuto hodnotu obnoví jen nové vyžádání nebo změna velikosti okna. Panel se před posunem na kartu vykreslí přes `flushSync`, aby šla změřit jeho šířka.
+- **Důsledky:** po zavření panelu zůstane strom zmenšený vlevo, dokud uživatel nezmění velikost okna nebo nezvolí „Zobrazit celý strom“.
+
 ## 2026-12-25 – Oddalování: návrat k původnímu chování
 - **Kontext:** story 002. Uživatel porovnal kompromis (záznam níže) s původním oddalováním.
 - **Rozhodnutí (uživatel):** vrací se původní oddalování: místo pod ukazatelem drží vždy, poloha se neomezuje. AC14 upraveno.

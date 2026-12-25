@@ -16,6 +16,19 @@ export function truncate(text: string, maxLength: number): string {
   return characters.length <= maxLength ? text : `${characters.slice(0, maxLength - 1).join('').trimEnd()}…`
 }
 
+/** A full or partial date in Czech; any other text is returned as it is. */
+export function formatDate(date: string, about: string, months: readonly string[]): string {
+  const match = /^(about\s+)?(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(date)
+  if (!match) return date
+  const [, approximate, year, month, day] = match
+  if (month && !months[Number(month) - 1]) return date
+  if (day && (Number(day) < 1 || Number(day) > 31)) return date
+  let text = year
+  if (day) text = `${Number(day)}. ${Number(month)}. ${year}`
+  else if (month) text = `${months[Number(month) - 1]} ${year}`
+  return approximate ? `${about} ${text}` : text
+}
+
 function year(event: LifeEvent | undefined, about: string): string {
   const match = /^(about\s+)?(\d{4})/.exec(event?.date ?? '')
   if (!match) return ''

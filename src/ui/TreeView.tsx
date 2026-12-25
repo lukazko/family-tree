@@ -1,8 +1,16 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import type { TreeLayout } from '../model/layout'
-import type { Person } from '../model/types'
-import { fitView, pan, zoomAt, type Size, type View } from '../model/viewport'
-import { keyAction, wheelFactor, zoomIn, zoomOut } from './input'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react'
+import { flushSync } from 'react-dom'
+import { CARD_HEIGHT, CARD_WIDTH, type TreeLayout } from '../model/layout'
+import type { FamilyData } from '../model/types'
+import { fitView, nearestToCentre, pan, reveal, zoomAt, type Size, type View } from '../model/viewport'
+import { clickTarget, keyAction, movePress, startPress, wheelFactor, zoomIn, zoomOut, type Press } from './input'
+import { PersonPanel, type Selection } from './PersonPanel'
 import { strings } from './strings'
 import { TreeDrawing } from './TreeDrawing'
 
@@ -17,15 +25,30 @@ function LegendItem({ className, label }: { className: string; label: string }) 
   )
 }
 
-export function TreeView({ tree, persons }: { tree: TreeLayout; persons: Person[] }) {
+const CARD = { width: CARD_WIDTH, height: CARD_HEIGHT }
+// Distance of the frame of the selected card from the card, in tree coordinates.
+const FRAME_GAP = 6
+
+const cardAt = (element: Element) => element.closest('[data-person]')?.getAttribute('data-person') ?? null
+
+export function TreeView({ tree, data }: { tree: TreeLayout; data: FamilyData }) {
   const stage = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ pointer: number; x: number; y: number } | null>(null)
+  const panel = useRef<HTMLElement>(null)
+  const press = useRef<Press | null>(null)
+  const [selection, setSelection] = useState<Selection | null>(null)
   const [size, setSize] = useState<Size | null>(null)
   // null means "show the whole tree", which then follows the size of the window.
   const [view, setView] = useState<View | null>(null)
+  // Width the panel covered when the whole tree was last asked for. Opening or closing the panel does
+  // not change it, so that neither of them moves the tree.
+  const [fitInset, setFitInset] = useState(0)
 
-  const fitted = size && fitView(tree, size)
+  // The panel lies over the right part of the stage.
+  const covered = () => panel.current?.offsetWidth ?? 0
+  const beside = ({ width, height }: Size, inset: number): Size => ({ width: width - inset, height })
+  const fitted = size && fitView(tree, beside(size, fitInset))
   const shown = view ?? fitted
+  const selected = selection && tree.cards.find((card) => card.personId === selection.id)
 
   const change = (next: (current: View, fitted: View) => View) => {
     if (!fitted) return
@@ -38,13 +61,31 @@ export function TreeView({ tree, persons }: { tree: TreeLayout; persons: Person[
   const zoom = (factor: number, point?: { x: number; y: number }) => {
     if (!size) return
     const around = point ?? { x: size.width / 2, y: size.height / 2 }
-    change((current, { scale }) => zoomAt(current, factor, around, scale))
+    const { scale } = fitView(tree, beside(size, covered()))
+    change((current) => zoomAt(current, factor, around, scale))
   }
   const move = (dx: number, dy: number) => change((current) => pan(current, dx, dy))
+  const fit = () => {
+    setFitInset(covered())
+    setView(null)
+  }
+  const open = (id: string) => {
+    // The panel has to be in the page before its width is known.
+    flushSync(() => setSelection({ id }))
+    if (!size) return
+    const card = tree.cards.find(({ personId }) => personId === id)!
+    change((current) => reveal(current, { ...card, ...CARD }, beside(size, covered())))
+  }
+  const close = () => {
+    setSelection(null)
+    stage.current!.focus({ preventScroll: true })
+  }
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
       setSize({ width: entry.contentRect.width, height: entry.contentRect.height })
+      // After a resize "the whole tree" means the area that is free now.
+      setFitInset((previous) => previous && (panel.current?.offsetWidth ?? 0))
     })
     observer.observe(stage.current!)
     return () => observer.disconnect()
@@ -71,19 +112,29 @@ export function TreeView({ tree, persons }: { tree: TreeLayout; persons: Person[
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return
+    // The card must be found now: the capture redirects all later events to the stage.
+    const card = cardAt(event.target as Element)
     event.currentTarget.setPointerCapture(event.pointerId)
-    drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY }
+    press.current = startPress(event.pointerId, event.clientX, event.clientY, card)
   }
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const last = drag.current
-    if (last?.pointer !== event.pointerId) return
-    const [dx, dy] = [event.clientX - last.x, event.clientY - last.y]
-    if (dx === 0 && dy === 0) return
-    drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY }
-    move(dx, dy)
+    if (press.current?.pointer !== event.pointerId) return
+    const moved = movePress(press.current, event.clientX, event.clientY)
+    press.current = moved.press
+    if (moved.dx !== 0 || moved.dy !== 0) move(moved.dx, moved.dy)
   }
-  const endDrag = () => {
-    drag.current = null
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    const released = press.current
+    if (released?.pointer !== event.pointerId) return
+    press.current = null
+    const under = document.elementFromPoint(event.clientX, event.clientY)
+    const target = clickTarget(released, under && stage.current!.contains(under) ? cardAt(under) : undefined)
+    if (target === null) {
+      if (selection) close()
+    } else if (target !== undefined) open(target)
+  }
+  const cancelPress = () => {
+    press.current = null
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -92,7 +143,18 @@ export function TreeView({ tree, persons }: { tree: TreeLayout; persons: Person[
     event.preventDefault()
     if (action.type === 'pan') move(action.dx, action.dy)
     else if (action.type === 'zoom') zoom(action.factor)
-    else setView(null)
+    else if (action.type === 'fit') fit()
+    // A held Enter must not reopen the panel right after it closed it.
+    else if (!event.repeat && size && shown) {
+      const nearest = nearestToCentre(tree.cards, CARD, shown, beside(size, covered()))
+      if (nearest) open(nearest.personId)
+    }
+  }
+  // Escape works from the tree and from the panel, which are siblings.
+  const onEscape = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Escape' || !selection) return
+    event.preventDefault()
+    close()
   }
 
   return (
@@ -104,7 +166,7 @@ export function TreeView({ tree, persons }: { tree: TreeLayout; persons: Person[
         <button type="button" onClick={() => zoom(zoomOut.factor)}>
           {strings.zoomOut}
         </button>
-        <button type="button" onClick={() => setView(null)}>
+        <button type="button" onClick={fit}>
           {strings.fit}
         </button>
         <ul className="legend">
@@ -112,26 +174,40 @@ export function TreeView({ tree, persons }: { tree: TreeLayout; persons: Person[
           <LegendItem className="link link-adopted" label={strings.legendAdopted} />
         </ul>
       </div>
-      <div
-        ref={stage}
-        className="stage"
-        tabIndex={0}
-        role="group"
-        aria-label={strings.stageLabel}
-        onKeyDown={onKeyDown}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onLostPointerCapture={endDrag}
-      >
-        <svg width="100%" height="100%">
-          {shown && (
-            <g transform={`translate(${shown.x} ${shown.y}) scale(${shown.scale})`}>
-              <TreeDrawing tree={tree} persons={persons} />
-            </g>
-          )}
-        </svg>
+      <div className="workspace" onKeyDown={onEscape}>
+        <div
+          ref={stage}
+          className="stage"
+          tabIndex={0}
+          role="group"
+          aria-label={strings.stageLabel}
+          onKeyDown={onKeyDown}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={cancelPress}
+          onLostPointerCapture={cancelPress}
+        >
+          <svg width="100%" height="100%">
+            {shown && (
+              <g transform={`translate(${shown.x} ${shown.y}) scale(${shown.scale})`}>
+                <TreeDrawing tree={tree} persons={data.persons} />
+                {selected && (
+                  <rect
+                    className="selection"
+                    x={selected.x - FRAME_GAP}
+                    y={selected.y - FRAME_GAP}
+                    width={CARD_WIDTH + 2 * FRAME_GAP}
+                    height={CARD_HEIGHT + 2 * FRAME_GAP}
+                  />
+                )}
+              </g>
+            )}
+          </svg>
+        </div>
+        {selection && (
+          <PersonPanel ref={panel} data={data} selection={selection} onSelect={open} onClose={close} />
+        )}
       </div>
     </>
   )

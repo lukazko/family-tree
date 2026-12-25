@@ -1,11 +1,17 @@
-// Translation of keyboard and wheel events into changes of the view.
+// Interpretation of keyboard, wheel and pointer events.
 const ZOOM_STEP = 1.25
 const KEY_PAN = 60
 // Pixels per wheel unit for deltaMode 0 (pixels), 1 (lines) and 2 (pages).
 const WHEEL_UNIT = [1, 16, 400]
 const WHEEL_SENSITIVITY = 0.0015
+// A pointer that stays this close to where it was pressed is a click, not a drag.
+const CLICK_SLOP = 5
 
-export type KeyAction = { type: 'pan'; dx: number; dy: number } | { type: 'zoom'; factor: number } | { type: 'fit' }
+export type KeyAction =
+  | { type: 'pan'; dx: number; dy: number }
+  | { type: 'zoom'; factor: number }
+  | { type: 'fit' }
+  | { type: 'open' }
 
 export interface KeyPress {
   key: string
@@ -29,6 +35,7 @@ const actions: Record<string, KeyAction> = {
   '=': zoomIn,
   '-': zoomOut,
   '0': { type: 'fit' },
+  Enter: { type: 'open' },
 }
 
 export function keyAction({ key, code, ctrlKey, metaKey, altKey }: KeyPress): KeyAction | null {
@@ -40,4 +47,38 @@ export function keyAction({ key, code, ctrlKey, metaKey, altKey }: KeyPress): Ke
 
 export function wheelFactor(deltaY: number, deltaMode: number): number {
   return Math.exp(-deltaY * WHEEL_UNIT[deltaMode] * WHEEL_SENSITIVITY)
+}
+
+/** A held left button. */
+export interface Press {
+  pointer: number
+  /** The card under the pointer when pressed, null for the background. */
+  card: string | null
+  startX: number
+  startY: number
+  /** Where the tree was last moved to. */
+  x: number
+  y: number
+  dragging: boolean
+}
+
+export function startPress(pointer: number, x: number, y: number, card: string | null): Press {
+  return { pointer, card, startX: x, startY: y, x, y, dragging: false }
+}
+
+/** How far to move the tree. Nothing until the press becomes a drag, then the whole way at once. */
+export function movePress(press: Press, x: number, y: number): { press: Press; dx: number; dy: number } {
+  if (!press.dragging && Math.hypot(x - press.startX, y - press.startY) <= CLICK_SLOP) {
+    return { press, dx: 0, dy: 0 }
+  }
+  return { press: { ...press, x, y, dragging: true }, dx: x - press.x, dy: y - press.y }
+}
+
+/**
+ * What a release means: the id of the clicked card, null for a click on the background,
+ * undefined when it was no click at all (a drag, or released elsewhere than pressed).
+ * `releasedOn` is undefined outside the drawing.
+ */
+export function clickTarget(press: Press, releasedOn: string | null | undefined): string | null | undefined {
+  return !press.dragging && releasedOn === press.card ? press.card : undefined
 }

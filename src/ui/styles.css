@@ -56,6 +56,13 @@ button {
   gap: 0.4rem;
 }
 
+.workspace {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
 .stage {
   position: relative;
   flex: 1;
@@ -125,4 +132,108 @@ button {
 
 .card-years {
   font-size: 14px;
+}
+
+
+.card {
+  cursor: pointer;
+}
+
+/* A thick frame outside the card: recognisable without colour and also on the whole tree. */
+.selection {
+  fill: none;
+  stroke: #b0005a;
+  stroke-width: 4px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* Over the right part of the stage, inside its border. */
+.person-panel {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(22rem, 60%);
+  border-left: 2px solid #3d4a41;
+  background: #fafaf7;
+  overflow-wrap: anywhere;
+}
+
+.person-panel-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #8a938c;
+}
+
+.person-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.person-panel h2,
+.person-panel h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.person-panel h2 {
+  font-size: 1.3rem;
+}
+
+.person-panel h2:focus {
+  outline: 3px solid #1a6fd4;
+}
+
+.person-panel section {
+  margin-top: 1rem;
+}
+
+.person-panel dl,
+.person-panel p {
+  margin: 0 0 0.25rem;
+}
+
+.person-panel dl > div {
+  margin-bottom: 0.35rem;
+}
+
+.person-panel dt,
+.relative-note,
+.relative-years {
+  color: #4a554d;
+  font-size: 0.9rem;
+}
+
+.person-panel dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.person-panel ul {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.person-panel li {
+  margin-bottom: 0.25rem;
+}
+
+.relative {
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.partnership ul {
+  padding-left: 1rem;
 }

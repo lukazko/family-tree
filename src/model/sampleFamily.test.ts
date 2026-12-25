@@ -93,6 +93,21 @@ describe('sample family', () => {
     expect(byId.get('ota')).toMatchObject({ firstName: 'Ota', lastName: '<b>Zkouška</b>' })
   })
 
+  it('carries the details added for story 003', () => {
+    expect(byId.get('karel')).toMatchObject({
+      birth: { date: '1913-07-21', place: 'Vzorov' },
+      death: { date: '1988-01-15', place: 'Příkladov' },
+      occupation: 'kovář',
+    })
+    expect(byId.get('karel')!.notes!.split('\n')).toHaveLength(2)
+    expect(byId.get('anna')).toMatchObject({ birth: { date: '1921-05', place: 'Ukázkov' }, occupation: 'učitelka' })
+    expect(byId.get('ota')!.occupation).toBe('<i>tesař</i>')
+    const long = byId.get('alzbeta')!.notes!
+    expect(long.split('\n').length).toBeGreaterThanOrEqual(40)
+    expect(long).toMatch(/(^|\s)\S{100}(\s|$)/)
+    expect(long.endsWith('Konec poznámky.')).toBe(true)
+  })
+
   it('P9: a childless couple and partners who never married', () => {
     const couples = unions.filter((union) => union.partners.length === 2)
     expect(couples.some((union) => union.children.length === 0)).toBe(true)
