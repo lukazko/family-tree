@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "persons": [
+    {"id": "a", "firstName": "Adam", "lastName": "Zkušební"}
+  ],
+  "unions": [
+
+  ]
+}

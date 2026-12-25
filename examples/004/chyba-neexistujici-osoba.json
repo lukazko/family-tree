@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "persons": [
+    {"id": "a", "firstName": "Adam", "lastName": "Zkušební"},
+    {"id": "b", "firstName": "Běla", "lastName": "Zkušební"}
+  ],
+  "unions": [
+    {"id": "u1", "partners": ["a", "b"], "children": [{"id": "x9", "type": "biological"}]}
+  ]
+}

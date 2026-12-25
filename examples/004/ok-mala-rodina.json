@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "persons": [
+    {"id": "p1", "firstName": "Bedřich", "lastName": "Zkušební", "sex": "M", "birth": {"date": "1950-03-05", "place": "Vzorov"}, "occupation": "truhlář"},
+    {"id": "p2", "firstName": "Květa", "lastName": "Zkušební", "sex": "F", "birth": {"date": "1952"}, "notes": "Smyšlená osoba.\nDruhý řádek poznámky."},
+    {"id": "p3", "firstName": "Radka", "lastName": "Zkušební", "sex": "F", "birth": {"date": "1975-11"}},
+    {"id": "p4", "firstName": "<b>Zkouška</b>", "lastName": "Zkušební", "sex": "M", "birth": {"date": "about 1978"}},
+    {"id": "p5", "firstName": "Nela", "lastName": "Zkušební", "sex": "F", "birth": {"date": "1982"}},
+    {"id": "p6", "firstName": "Matyáš", "lastName": "Zkušební", "sex": "M"},
+    {"id": "p7"},
+    {"id": "p8", "firstName": "Samota", "lastName": "Bezvazeb", "death": {"date": "1999", "place": "Příkladov"}}
+  ],
+  "unions": [
+    {"id": "u1", "partners": ["p1", "p2"], "married": "1974", "children": [{"id": "p3", "type": "biological"}, {"id": "p4", "type": "biological"}, {"id": "p5", "type": "adopted"}]},
+    {"id": "u2", "partners": ["p3"], "children": [{"id": "p6", "type": "biological"}]},
+    {"id": "u3", "partners": ["p4", "p7"], "children": []}
+  ]
+}
