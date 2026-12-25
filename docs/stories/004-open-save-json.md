@@ -152,7 +152,24 @@ Testy a čtením souborů ověří tester: všechna pravidla tabulky „Platný 
 - Rozhodnutí uživatele (2026-12-25): **a** – soubor s neznámým údajem se odmítne.
 
 ## Implementační poznámky
-(vyplní vývojář)
+
+**Co a kde**
+- `src/model/parse.ts` – kontrola struktury, neznámých položek, id a odkazů; vrací data, nebo kód chyby s místem.
+- `src/model/rules.ts` – pravidla vztahů (vrací id dotčené osoby) a `partnerChains`, které teď používá i `layout.ts`.
+- `src/model/fields.ts`, `serialize.ts` – pevné pořadí polí; chybějící pole typu se nepřeloží.
+- `src/io/readFile.ts`, `saveFile.ts` – čtení (velikost, UTF-8, JSON) a stažení.
+- `src/ui/` – `FileBar`, `LoadError`, `errorMessage.ts`, `openFamily` a `latestOnly` v `treeState.ts`; `App` drží zobrazená data.
+- `examples/004/` – smyšlené soubory; `src/io/examples.test.ts` hlídá, že každý dá očekávaný výsledek.
+
+**Proč**
+- Kontrola je ručně psaná (bez Zodu): žádná nová závislost a hlášení mohou jmenovat osobu.
+- Hlášení je nad stránkou mimo tok, jinak by zmenšilo plochu a strom by se pohnul (AC12).
+- Obrázek i soubor v jiném kódování hlásí „Soubor není v kódování UTF-8, nebo to není textový soubor.“
+- Pravidlo „nesrovnatelné generace“ zahrnuje i dva páry, které jsou navzájem nad sebou, aniž je někdo potomkem svého partnera.
+
+**Známé omezení (k posouzení):** rozvržení velkých stromů je pomalé a během výpočtu stránka nereaguje. Změřeno v Node na umělém stromu (rodič a tři děti): 100 osob 0,6 s, 200 osob 11 s, 400 osob 50 s; 1000 osob nedoběhlo v časovém limitu několika minut. Limit 1000 osob z tabulky tedy soubor přijme, ale zobrazení není prakticky použitelné. Ukázka (98 osob) a cíl aplikace (do cca 100 osob) v pořádku. Rozvržení se v tomto přískoku neměnilo.
+
+**Jak ručně vyzkoušet:** podle „Testovacích scénářů“ výše (`npm run build`, `npm run preview`, `http://localhost:4173/`, soubory z `examples/004/`).
 
 ## Recenze
 (verdikt a výhrady, po kolech)

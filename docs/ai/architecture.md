@@ -1,6 +1,6 @@
 # Architektura a bezpečnost
 
-> Stav: aplikace zobrazuje zabudovaný ukázkový strom s posunem a přiblížením (story 002) a detail osoby ke čtení (story 003). Práce se soubory, úpravy a šifrování jsou zatím jen plán. Aktualizuj po každém přískoku.
+> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003) a umí soubor otevřít a uložit jako nešifrovaný JSON (004). Úpravy a šifrování jsou zatím jen plán. Aktualizuj po každém přískoku.
 
 ## Cíl
 Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v souboru; aplikace ho otevře, zobrazí strom, umožní detail osoby a úpravy a uloží zpět.
@@ -9,14 +9,15 @@ Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v soub
 - **Čistě klientská aplikace** na GitHub Pages. Žádný backend, databáze ani přihlašování. Data se po síti nepřenáší: „nahrání“ = čtení lokálního souboru přes File API, „stažení“ = uložení Blob na disk.
 - **Technologie:** TypeScript, React, Vite, testy Vitest, lint ESLint.
 - **Strom:** `elkjs` počítá jen souřadnice; vykreslení (SVG v JSX), posun a přiblížení jsou vlastní.
-- **Technologie (plán):** validace dat Zod; nasazení GitHub Actions → Pages.
+- **Kontrola dat:** ručně psaná, bez knihovny (`model/parse.ts`, `model/rules.ts`).
+- **Technologie (plán):** nasazení GitHub Actions → Pages.
 - **Datový formát:** vlastní JSON (osoby + partnerství), viz `data-model.md`. Verzovaný (`version`).
 
 ## Bezpečnostní zásady
-1. Soubor na disku je **šifrovaný**: AES-256-GCM, klíč z hesla přes PBKDF2-SHA256 (≥ 600 000 iterací), náhodná sůl, nový IV při každém uložení, hlavička souboru jako AAD. Web Crypto API, žádná vlastní kryptografie.
+1. Soubor na disku má být **šifrovaný** (plán, story 007; do té doby se ukládá nešifrovaný a aplikace to říká): AES-256-GCM, klíč z hesla přes PBKDF2-SHA256 (≥ 600 000 iterací), náhodná sůl, nový IV při každém uložení, hlavička souboru jako AAD. Web Crypto API, žádná vlastní kryptografie.
 2. Zapomenuté heslo nejde obnovit (zdokumentovat uživateli v aplikaci).
 3. CSP (meta tag, GitHub Pages neumí hlavičky): `default-src 'self'; connect-src 'none'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`. Žádné cizí zdroje (CDN, fonty, analytika). Vkládá ji `config/csp.ts`; vývojový server má uvolněnou variantu (viz `decisions.md`), proto se bezpečnost ověřuje na buildu. Styly patří do CSS souborů, inline `style` v HTML politika zablokuje.
-4. Obsah souboru se vykresluje jen jako text (žádné `innerHTML`, `dangerouslySetInnerHTML`). Vstup se validuje schématem; neplatný soubor se odmítne srozumitelnou chybou.
+4. Obsah souboru se vykresluje jen jako text (žádné `innerHTML`, `dangerouslySetInnerHTML`). Vstup se celý zkontroluje; neplatný soubor se odmítne srozumitelnou chybou.
 5. Heslo ani rozšifrovaná data se nelogují, neukládají do `localStorage`/URL.
 6. V repozitáři jsou jen smyšlená ukázková data.
 7. Závislosti držet minimální a pevně zamčené (lockfile); každou novou závislost zdůvodnit v `decisions.md`.
@@ -29,20 +30,33 @@ config/          Vite pluginy: CSP, kontrola obsazeného portu (+ testy)
 src/
   main.tsx       připojení Reactu do stránky
   ui/            React komponenty, vyhodnocení kláves, kolečka a ukazatele (input.ts), texty (strings.ts), styly
-  model/         typy, ukázková data, formát textů, příbuzní, rozvržení, výpočet pohledu (bez UI); (plán) schéma a operace
-  io/            (plán) čtení a zápis souboru, šifrování
+  model/         typy, ukázková data, formát textů, příbuzní, rozvržení, výpočet pohledu, kontrola a zápis
+                 formátu souboru, pravidla vztahů (bez UI); (plán) operace úprav
+  io/            čtení a stažení souboru; (plán) šifrování
+examples/        smyšlené zkušební soubory pro ruční scénáře
 docs/ai/         dokumentace pro AI
 docs/stories/    user stories s AC a výsledky testů
 ```
 Zásada: logika (model, io) je nezávislá na UI a pokrytá unit testy.
 
+## Otevření a uložení souboru
+`File` → `readFamilyFile` (`io/readFile.ts`: nejvýše 5 MB, UTF-8 s BOM i bez, `JSON.parse`) → `parseFamily` (`model/parse.ts`: struktura, neznámé položky, id a odkazy) → `checkRelations` (`model/rules.ts`) → `loadTree`. Spojuje to `openFamily` (`ui/treeState.ts`).
+
+- Zobrazený strom se nahradí jen po úspěchu celého řetězce. `App` pak dá `TreeContent` nový `key`, takže výběr osoby, pohled i odsazení panelu začnou znovu.
+- Při rychlém dvojím otevření platí jen poslední pokus (`latestOnly`).
+- Chyby jsou kódy s údaji (bez textů); českou větu skládá `ui/errorMessage.ts`. Chyby dekodéru a `JSON.parse` se nezobrazují ani nelogují.
+- Hlášení leží nad stránkou (mimo tok), aby nezměnilo velikost plochy a nepohnulo stromem.
+- `checkRelations` vrací id dotčené osoby, takže ho mohou použít i úpravy (006). Řetězy partnerů (`partnerChains`) sdílí s rozvržením; test ověřuje, že kontrolu projde právě to, co jde rozvrhnout.
+- Uložení (`io/saveFile.ts`): `serializeFamily` → `Blob` → odkaz s `download`. Pořadí polí určuje `model/fields.ts`; prázdná pole se při čtení vypouštějí.
+
 ## Tok dat při zobrazení
-`sampleFamily` → `loadTree` → `layoutTree` (bloky partnerů, generace, graf pro ELK) → `TreeLayout` (polohy karet a lomené čáry) → `TreeDrawing`. Pohled (`View`: posun a měřítko) drží `TreeView` a mění ho čisté funkce z `viewport.ts`; `null` znamená „celý strom“. Přibližování i oddalování drží bod pod ukazatelem. Omezuje se jen měřítko (od „celý strom“ po 2×), poloha ne.
+Ukázka (`sampleFamily`) nebo data ze souboru → `loadTree` → `layoutTree` (bloky partnerů, generace, graf pro ELK) → `TreeLayout` (polohy karet a lomené čáry) → `TreeDrawing`. Pohled (`View`: posun a měřítko) drží `TreeView` a mění ho čisté funkce z `viewport.ts`; `null` znamená „celý strom“. Přibližování i oddalování drží bod pod ukazatelem. Omezuje se jen měřítko (od „celý strom“ po 2×), poloha ne.
 
 - ELK dostává jen pořadová id a rozměry, žádná data ze souboru.
 - Partneři (řetěz) jsou pro ELK jeden uzel s pevnými porty: nahoře pro rodiče každé osoby, dole pro děti každého partnerství.
 - Partnerství s biologickými i adoptovanými dětmi má dva začátky čar, aby plný kmen nepřekryl přerušovanou čáru.
 - Rozvržení odmítne (chyba) tři a více partnerů, kruh partnerů, zdvojenou dvojici, cyklus předků a řetěz partnerů, v němž je jeden potomkem druhého (např. vztah s matkou i s její dcerou). Chyba se neloguje, mohla by obsahovat data.
+- Výpočet běží v hlavním vlákně a s počtem osob rychle roste (řádově 100 osob pod 1 s, 200 osob přes 10 s).
 - Rozvržení se počítá jen při načtení; posun a zoom mění jen `transform` (kresba je `memo`).
 
 ## Detail osoby
