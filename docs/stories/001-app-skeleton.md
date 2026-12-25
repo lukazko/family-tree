@@ -121,7 +121,23 @@ Jakákoli další závislost mimo tabulku vyžaduje nové potvrzení. Zod, `fami
 4. Node.js je nainstalovaný (v26.15.1, npm 11.21.3).
 
 ## Implementační poznámky
-(vyplní vývojář: co a proč, jak ručně vyzkoušet)
+**Co vzniklo**
+- `index.html`, `src/main.tsx`, `src/ui/` (`App.tsx`, `strings.ts`, `styles.css`), `public/favicon.svg` – prázdná stránka.
+- `config/csp.ts` – vkládá CSP jako první prvek `<head>`. Vkládá ji textově, protože značky generované Vite zapisují apostrofy jako `&#39;` a politika by v `dist/index.html` nebyla čitelná podle AC12.
+- `config/portGuard.ts` – doplněk k `strictPort`. `localhost` jsou dvě adresy (`127.0.0.1` a `::1`); když port drží jiný program jen na `127.0.0.1`, Vite potichu naběhne na `::1` (ověřeno na tomto počítači). Po spuštění se proto zkontroluje druhá adresa, a je-li obsazená, server skončí s chybou. Řádek s adresou se může vypsat ještě před chybou.
+- `vite.config.ts` – `assetsInlineLimit: 0`, vypnutý `modulePreload.polyfill` (obsahuje `fetch()`, který CSP zakazuje), testy běží v `vmThreads` (s výchozím nastavením selžou všechny sady, když má terminál ve cestě malé písmeno disku `c:\`).
+- TypeScript je ve verzi 6.0, ne 7: `typescript-eslint` verzi 7 zatím nepodporuje.
+- Nad rámec tabulky závislostí nebylo přidáno nic.
+
+**Jak ručně vyzkoušet:** podle testovacích scénářů výše.
+
+**Pozor na port 5173:** při implementaci ho na tomto počítači držel Vite server jiného projektu (`127.0.0.1:5173`). Dokud běží, `npm run dev` správně skončí chybou o obsazeném portu; pro scénáře 2–4 je potřeba ho nejdřív ukončit. `preview` (port 4173) tím dotčen není.
+
+**Ověřeno vývojářem** (Windows 11, Node 26.15.1, npm 11.21.3)
+- `npm ci` na čistém klonu, `lint`, `typecheck`, `test` (4 soubory, 8 testů), `build`: bez chyb. Build s úmyslnou typovou chybou skončil chybou.
+- `preview` a `dev` (dev na portu 5174 přes `npm run dev -- --port 5174`, protože 5173 byl obsazený) v headless Edge: obsah, `lang`, titulek a vycentrování v pořádku, žádná chyba v konzoli, požadavky jen na `localhost`, živá změna textu bez obnovení.
+- `preview` v headless Edge: `fetch` na cizí i vlastní adresu a cizí skript zablokovány kvůli CSP.
+- Neověřeno: běžné (ne headless) okno prohlížeče, `dev` přímo na portu 5173, Node 22 a 24.
 
 ## Recenze
 (verdikt a výhrady, po kolech)
