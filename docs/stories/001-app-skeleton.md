@@ -184,11 +184,54 @@ Posouzen `git diff 4ccf1db..85ef134`. Všech 6 výhrad z kola 1 je vyřešeno, b
 - Neověřováno: chování v prohlížeči (AC7, AC9, AC13), Node 22 a 24.
 
 ## Výsledek testování
+**Verdikt: PROŠLO** (tester, 2026-12-25, commit `349db37` + testy testera). Závady k vrácení vývojáři nejsou; dvě poznámky jsou pod tabulkou.
+
+Prostředí: Windows 11, Node 26.15.1, npm 11.21.3, headless Microsoft Edge (InPrivate, čistý profil) ovládaný přes DevTools Protocol. Port 5173 držel po celou dobu cizí Vite server jiného projektu (`127.0.0.1:5173`), ten zůstal běžet; vlastní vývojový server byl proto ověřen na portu 5174 (`npm run dev -- --port 5174`).
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | SPLNĚNO | Čistý klon větve: `npm ci` kód 0 (175 balíčků, 0 zranitelností). `package-lock.json` je v gitu, všechny přímé závislosti mají přesné verze, `engines.node` = `^22.18.0 \|\| ^24.0.0 \|\| >=26.0.0`. Hlídá i `config/acceptance.test.ts`. |
+| AC2 | SPLNĚNO | `npm run lint` (`--max-warnings 0`): kód 0, v klonu i v pracovní kopii. |
+| AC3 | SPLNĚNO | `npm run typecheck`: kód 0. `strict: true` v `tsconfig.base.json`, obě konfigurace ho dědí. Úmyslná typová chyba v `src/ui/strings.ts`, `src/ui/App.test.tsx`, `config/csp.ts` i `vite.config.ts` byla pokaždé nahlášena. |
+| AC4 | SPLNĚNO | `npm test` doběhl a skončil: 6 souborů, 25 testů, vše prošlo (před doplněním testů testera 5 a 19). Totéž z PowerShellu s cestou `c:\…`. |
+| AC5 | SPLNĚNO | `npm run build`: kód 0, vznikl `dist/index.html`. S řádkem `const x: number = 'a';` (v klonu, 4 různé soubory) kód 2, `error TS2322`, `dist` nevznikl. |
+| AC6 | SPLNĚNO (obsah ověřen na portu 5174) | `npm run dev` vypsal `Local: http://localhost:5173/` (a hned skončil, port byl obsazený cizím serverem). Na `http://localhost:5174/`: nadpis „Rodokmen“, věta ze sekce Rozsah, titulek „Rodokmen“, `lang="cs"`. Výchozí port 5173 potvrzuje i test konfigurace. Stránka přímo na 5173 zobrazena nebyla. |
+| AC7 | SPLNĚNO (port 5174) | Úprava věty v `src/ui/strings.ts` se v otevřené stránce projevila do 2,5 s bez obnovení (značka `window.__marker` zůstala, v konzoli `[vite] hot updated`). Po vrácení souboru se vrátil i text. |
+| AC8 | SPLNĚNO | `npm run preview` vypsal `http://localhost:4173/`; stejný obsah, titulek a `lang`, `main` má `text-align: center` (ověřeno i na snímku obrazovky). |
+| AC9 | SPLNĚNO | Po obnovení stránky žádná chyba, výjimka ani porušení CSP. `preview`: konzole prázdná. `dev` (port 5174): jen ladicí a informační zprávy Vite a React DevTools. |
+| AC10 | SPLNĚNO | `npm run dev` s cizím serverem na `127.0.0.1:5173`: `Error: Port 5173 is already in use`, kód 1. `preview` s cizím programem na portu 4173 na `127.0.0.1`, `::1`, `0.0.0.0` i `::`: pokaždé chyba a kód 1. Na jiný port nepřešel. Druhé spuštění vlastního serveru: kód 1, viz poznámka 1. |
+| AC11 | SPLNĚNO | `netstat`: `dev` i `preview` naslouchají jen na `[::1]`. Výpis neobsahuje síťovou adresu, spojení na IP adresu v místní síti neprošlo (timeout). |
+| AC12 | SPLNĚNO | `dist/index.html`: právě jeden CSP meta tag s přesnou politikou z AC12, první prvek `<head>`, žádné `unsafe-*`, inline skript ani styl (`Select-String`, výpis souboru, test nad výstupem buildu). |
+| AC13 | SPLNĚNO | Na `localhost:4173`: `fetch` na `https://example.com` i `/` odmítnut, cizí skript zablokován; v konzoli hlášení o porušení `connect-src 'none'` a `script-src 'self'`. Navíc zablokovány inline skript, cizí obrázek, `sendBeacon`, WebSocket a odeslání formuláře. |
+| AC14 | SPLNĚNO | Načtení stránky z `preview`: požadavky jen na `localhost:4173` (`/`, JS, CSS, `favicon.svg`). V `index.html` a `src/` žádná adresa `http(s)://`, `@import` ani `url()`. |
+| AC15 | SPLNĚNO | Dev server (port 5174) posílá politiku z Technického návrhu, povoluje jen `'self'`, `'none'`, `'unsafe-inline'`. Build obsahuje jen přísnou politiku. |
+| AC16 | SPLNĚNO | `decisions.md` zdůvodňuje závislosti a rozdíl CSP; `architecture.md`, `conventions.md` a `backlog.md` (001 rozpracováno) odpovídají stavu v době testu. |
+
+**Testovací scénáře:** 1–3 a 5–8 prošly (2 a 3 na portu 5174, 1 a 8 na čistém klonu). Scénář 4 skončí chybou a první server běží dál, ale s jiným textem hlášky (poznámka 1).
+
+**Doplněné testy:** `config/acceptance.test.ts` (přesné verze a `engines`, `strict`, nastavení serverů, skutečný výstup buildu). Ověřeno, že při vložení dev politiky do buildu test selže.
+
+**Poznámky (neblokují, není potřeba měnit produkční kód)**
+1. Scénář 4 očekává hlášku o obsazeném portu 5173. Vite 8.4 ale druhý server **stejného projektu** zastaví dřív vlastním zámkem: `Found another Vite dev process for this project at http://localhost:…/ (PID …). Pass --bypass-lock to bypass this check.` (ověřeno pro `dev` na 5174 a `preview` na 4173). Hláška `Port … is already in use` se objeví, když port drží jiný program; s `--bypass-lock` i u vlastního serveru. Tvrzení v recenzi (kolo 1, bod 2), že druhý `npm run dev` zastaví `strictPort`, tedy neplatí.
+2. Neověřeno (mimo AC): běžné okno prohlížeče (ne headless), Chrome (není nainstalovaný), Node 22 a 24, ukončení přes Ctrl+C.
 
 ## Návod pro uživatelský test
-Jak aplikaci spustit a co vyzkoušet.
+V PowerShellu (pokud odmítne `npm`, pište `npm.cmd`):
+
+```powershell
+cd c:\Users\lukas\github-local\family-tree
+npm ci
+npm run build
+npm run preview
+```
+
+V anonymním okně otevřete `http://localhost:4173/` a stiskněte F12.
+1. Vidíte vycentrovaný nadpis „Rodokmen“ a větu o prázdné aplikaci, karta se jmenuje „Rodokmen“.
+2. Po obnovení (F5) je konzole bez chyb a v záložce Síť jsou jen požadavky na `localhost:4173`.
+3. Do konzole zadejte `fetch('https://example.com')` (případně nejdřív `allow pasting`). Objeví se hlášení o porušení Content Security Policy.
+4. V druhém okně spusťte znovu `npm run preview`. Skončí chybou `Found another Vite preview process…`, první server běží dál. Ukončení: Ctrl+C.
+
+Vývojový server (`npm run dev`, `http://localhost:5173/`): na portu 5173 teď běží Vite server jiného vašeho projektu, takže příkaz správně skončí chybou o obsazeném portu. Buď ten server nejdřív ukončete, nebo spusťte `npm run dev -- --port 5174`.
 
 ## Rozhodnutí uživatele
 (schváleno / vráceno + připomínky, datum)
