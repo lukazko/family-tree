@@ -182,7 +182,26 @@ První tři případy je potřeba vyřešit dřív, než půjde data zadávat ne
 **Jak ručně vyzkoušet:** `npm ci`, `npm run build`, `npm run preview`, otevřít `http://localhost:4173/` a projít testovací scénáře výše. Celý strom je v úvodním pohledu drobný (měřítko asi 0,2 na šířce 1400 px); ke čtení je potřeba přiblížit. Build hlásí varování o velikosti balíku (kvůli `elkjs`), není to chyba.
 
 ## Recenze
-(verdikt a výhrady, po kolech)
+
+### Kolo 1 (developer-a, 2026-12-25): PŘEPRACOVAT
+
+Jádro je v pořádku: lint, typecheck, testy (70/70) i build prošly; CSP v `dist/index.html` je beze změny; v `src/` není žádné vkládání HTML ani logování; ELK dostává jen pořadová id a rozměry; posluchač kolečka je `passive: false` a spolu s `ResizeObserver` se uvolňuje. Zbývají dvě malé povinné opravy.
+
+**Povinné**
+1. `src/ui/TreeView.tsx:106` (AC13) – `'0'` se pozná jen podle `event.key`. Na české klávesnici dá klávesa s nulou bez Shiftu `é`, takže se nestane nic (funguje jen Shift nebo numerická klávesnice). Návrh: přijmout také `event.code === 'Digit0'`; vhodné je i `=` jako `+` (anglické rozložení).
+2. `src/ui/TreeView.tsx:61-69, 95-112` (konvence: každá logika má unit test, logiku z komponent do čistých funkcí) – mapování kláves, výjimka pro Ctrl/Meta/Alt a převod kolečka na měřítko nemají žádný test: po odstranění výjimky pro zkratky i kláves `ArrowLeft` a `0` všechny testy v `src/` prošly (46/46). Návrh: čisté funkce (např. `keyAction(event)` a `wheelFactor(deltaY, deltaMode)`) s testy, včetně bodu 1.
+
+**Doporučené**
+3. `src/model/layout.ts:99-102` – pravidlo „kořen těsně nad svými dětmi“ netestuje nic (po jeho vypnutí testy prošly, ukázková data ho nejspíš nepotřebují). Doplnit malý test, nebo pravidlo odstranit. Stejně tak nehlídá žádný test řazení čar v `src/ui/TreeDrawing.tsx:42` (plná přes přerušovanou).
+4. AC7, Eva (`u-jan`) – čára má 84 jednotek, ale jen posledních 24 není překryto plným kmenem od Martina. Od zhruba 100 % je přerušování vidět (AC splněno), v úvodním pohledu (měřítko 0,2) je to asi 5 px a vypadá to jako plná nebo nedotažená čára. Návrh: vést větvení výš, nebo adoptovanému dát vlastní začátek či značku.
+5. `src/model/layout.ts:48, 120-121` – pět a více partnerství s jediným rodičem u téže osoby vyvede začátek čáry mimo kartu (změřeno -5 až 155 při šířce 150), tedy se kreslí špatně místo odmítnutí. Návrh: rozestup `min(40, šířka / počet)`.
+6. `docs/ai/backlog.md` (poznámka o dluhu) a `src/model/layout.ts:96-98` – chybí případ, který v datech nastat může: partneři v jednom bloku, kde jeden je potomkem druhého (např. muž měl vztah s matkou i s její dcerou). Nikdo není svým předkem, přesto se strom nezobrazí s chybou „own ancestor“. Zapsat do dluhu; seznam mají story i `architecture.md` jen jako „vlastní předek“.
+7. `src/ui/TreeView.tsx:43-47` (AC14) – na nejmenším měřítku nemusí být strom celý v ploše (po přiblížení jinde nebo po posunu) a po oddálení na mez se přestane přizpůsobovat oknu. Návrh: při dosažení meze oddálením `setView(null)`; pozor na „neodskočí“ ve scénáři 4, proto jen doporučení.
+
+**Posouzení otevřených bodů**
+- Nepodporované kombinace (3+ partneři, kruh, dvojice dvakrát, cyklus): pro tuto story přijatelné, data jsou zabudovaná, AC5 žádá jen dva partnery a chyba je lepší než špatná kresba. Dluh je zapsán (story, `architecture.md`, `decisions.md`, `backlog.md`), viz bod 6. Tři partneři jsou v reálné rodině běžní, proto vyřešit před 004.
+- Balík 1,68 MB (525 kB gzip) a hlavní vlákno: přijatelné; rozvržení ukázkových dat trvalo v Node asi 250 ms a počítá se jen jednou. Znovu posoudit při úpravách dat (005, 006).
+- Licence EPL-2.0: odloženo do 009, zapsáno v `decisions.md`.
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
