@@ -265,6 +265,16 @@ Posouzen `git show 58ce762` proti bodu 4 v „Rozhodnutí k otevřeným otázká
 1. `docs/stories/002-sample-tree-pan-zoom.md`, „Návod pro uživatelský test“ (úvodní věta a bod 3) – stále mluví o závadě 1 jako o neopravené. Upravit po přetestování, než půjde k uživateli, a zmínit ujetí u okraje.
 2. Tamtéž, „Co nejde splnit najednou“, poslední odrážka, a `src/model/viewport.ts:54-58` – platí jen pro jednorázovou změnu velikosti okna. Při postupném roztahování další událost zjistí, že měřítko je pod mezí a strom je v ploše, a přepne na „celý strom“. Chování je v pořádku, jen popis je neúplný.
 
+### Kolo 5 (návrat původního oddalování, developer-a, 2026-12-25): SCHVÁLENO
+
+Posouzen `git show 5c45c0c` proti bodu 5 rozhodnutí a novému AC14. Lint, typecheck, testy (87/87) a build prošly (jen známé varování o velikosti balíku).
+
+- `src/model/viewport.ts` a `src/ui/TreeView.tsx` jsou shodné se stavem `7875b82^` (`git diff` je prázdný); v `src/` se od něj liší jen testy.
+- Testy ověřují meze měřítka, ukotvení pod ukazatelem i po jeho přesunu a to, že oddalování pod zvýšenou mezí nepřibližuje.
+- AC, rozhodnutí, implementační poznámky, návod pro uživatele, `architecture.md` a `decisions.md` si neodporují. Starší recenze a výsledek testování popisují dřívější verzi; u testování to říká úvodní poznámka.
+
+Drobnosti z kola 4 se týkaly odstraněné verze a neplatí. V prohlížeči po návratu neověřeno.
+
 ## Výsledek testování
 *Poznámka implementátora: výsledek níže platí pro `58ce762`. Oddalování bylo potom vráceno (bod 5 rozhodnutí, nové znění AC14); údaje o chování oddalování v AC11, AC14, AC21, o testu `viewport.limits.test.ts`, o počtu testů a „Známé meze“ tím neplatí.*
 **Verdikt: PROŠLO** (tester, 2. kolo, 2026-12-25, kód na `58ce762`). Všech 21 kritérií splněno. AC11 a AC14 jsou posouzeny podle rozhodnutí uživatele (bod 4 v „Rozhodnutí k otevřeným otázkám“). Závada 1 z 1. kola je opravená.
