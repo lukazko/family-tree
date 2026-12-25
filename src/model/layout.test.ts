@@ -110,6 +110,32 @@ describe('layout of the sample family', () => {
     }
   })
 
+  it('never covers a dashed line with a solid one', () => {
+    const covered = tree.links
+      .filter((link) => link.adopted)
+      .flatMap((dashed) =>
+        segments(dashed).flatMap((a) =>
+          tree.links
+            .filter((link) => !link.adopted)
+            .filter((link) =>
+              segments(link).some(
+                (b) =>
+                  (a.top === a.bottom &&
+                    Math.abs(a.top - b.top) < 4 &&
+                    Math.abs(b.top - b.bottom) < 0.01 &&
+                    Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5) ||
+                  (a.left === a.right &&
+                    Math.abs(a.left - b.left) < 4 &&
+                    Math.abs(b.left - b.right) < 0.01 &&
+                    Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5),
+              ),
+            )
+            .map((link) => `${dashed.childId}: ${link.key}`),
+        ),
+      )
+    expect(covered).toEqual([])
+  })
+
   it('marks exactly the adoptive links', () => {
     const adopted = tree.links.filter((link) => link.adopted).map((link) => link.childId)
     expect(adopted.sort()).toEqual(['david', 'eva'])
@@ -132,9 +158,46 @@ describe('layoutTree', () => {
     ['a third partner', family([['a', 'b'], ['a', 'c'], ['a', 'd']])],
     ['a ring of partners', family([['a', 'b'], ['b', 'c'], ['c', 'a']])],
     ['the same couple twice', family([['a', 'b'], ['b', 'a']])],
+    // Nobody is their own ancestor here, but the block of partners would be its own child.
+    ['partners of whom one descends from another', family([['a', 'b'], ['b', 'c']], { 0: 'c' })],
     ['somebody being their own ancestor', family([['a', 'b'], ['c', 'd']], { 0: 'c', 1: 'a' })],
   ])('rejects %s instead of drawing it wrongly', async (_, data) => {
     await expect(layoutTree(data)).rejects.toThrow()
+  })
+
+  it('puts somebody without parents just above their children', async () => {
+    const data: FamilyData = {
+      version: 1,
+      persons: ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id })),
+      unions: [
+        { id: 'u0', partners: ['a'], children: [{ id: 'b', type: 'biological' }] },
+        { id: 'u1', partners: ['b'], children: [{ id: 'c', type: 'biological' }] },
+        { id: 'u2', partners: ['d'], children: [{ id: 'e', type: 'biological' }] },
+        { id: 'u3', partners: ['c', 'e'], children: [] },
+      ],
+    }
+    const { cards } = await layoutTree(data)
+    const row = (id: string) => cards.find((card) => card.personId === id)!.y
+    expect(row('d')).toBe(row('b'))
+  })
+
+  it('starts the lines of many single-parent unions within the card', async () => {
+    const children = ['b', 'c', 'd', 'e', 'f', 'g']
+    const data: FamilyData = {
+      version: 1,
+      persons: ['a', ...children].map((id) => ({ id })),
+      unions: children.map((child, i) => ({
+        id: `u${i}`,
+        partners: ['a'],
+        children: [{ id: child, type: 'biological' }],
+      })),
+    }
+    const { cards, links } = await layoutTree(data)
+    const parent = cards.find((card) => card.personId === 'a')!
+    for (const link of links) {
+      expect(link.points[0].x).toBeGreaterThan(parent.x)
+      expect(link.points[0].x).toBeLessThan(parent.x + CARD_WIDTH)
+    }
   })
 
   it('passes a failure of the library on', async () => {

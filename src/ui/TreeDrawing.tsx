@@ -43,14 +43,12 @@ const path = ({ points }: Link) => `M${points.map(({ x, y }) => `${x} ${y}`).joi
 export const TreeDrawing = memo(function TreeDrawing({ tree, persons }: { tree: TreeLayout; persons: Person[] }) {
   const clipId = useId()
   const byId = new Map(persons.map((person) => [person.id, person]))
-  // Solid lines last: where a trunk is shared with an adopted child it stays solid.
-  const links = [...tree.links].sort((a, b) => Number(b.adopted) - Number(a.adopted))
   return (
     <>
       <clipPath id={clipId}>
         <rect x={4} width={CARD_WIDTH - 8} height={CARD_HEIGHT} />
       </clipPath>
-      {links.map((link) => (
+      {tree.links.map((link) => (
         <path key={link.key} className={link.adopted ? 'link link-adopted' : 'link'} d={path(link)} />
       ))}
       {tree.cards.map(({ personId, x, y }) => (

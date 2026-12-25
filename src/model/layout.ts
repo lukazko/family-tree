@@ -1,10 +1,11 @@
 import ELK from 'elkjs/lib/elk.bundled.js'
 import type { ElkExtendedEdge, ElkNode, ElkPort } from 'elkjs/lib/elk-api'
-import type { FamilyData, Union } from './types'
+import type { Child, FamilyData, Union } from './types'
 
 export const CARD_WIDTH = 150
 export const CARD_HEIGHT = 72
 export const PARTNER_GAP = 30
+const ADOPTED_OFFSET = 8
 
 export interface Point {
   x: number
@@ -43,8 +44,8 @@ interface Block {
 
 const slotX = (slot: number) => slot * (CARD_WIDTH + PARTNER_GAP)
 
-// Offset of the index-th of several lines attached to one card.
-const spread = (index: number, count: number) => (index - (count - 1) / 2) * 40
+// Offset of the index-th of several lines attached to one card, never outside of it.
+const spread = (index: number, count: number) => (index - (count - 1) / 2) * Math.min(40, CARD_WIDTH / count)
 
 function buildBlocks({ persons, unions }: FamilyData): Block[] {
   const partners = new Map<string, string[]>(persons.map((person) => [person.id, []]))
@@ -120,6 +121,13 @@ function unionX(union: Union, block: Block, unions: Union[]): number {
   return slotX(slots[0]) + CARD_WIDTH / 2 + spread(alone.indexOf(union), alone.length)
 }
 
+// A union with both kinds of children has two starting points, so that a shared solid line
+// never covers the dashed one.
+function sourceOffset(union: Union, type: Child['type']): number {
+  if (new Set(union.children.map((child) => child.type)).size < 2) return 0
+  return type === 'adopted' ? ADOPTED_OFFSET : -ADOPTED_OFFSET
+}
+
 export async function layoutTree(data: FamilyData, engine: LayoutEngine = new ELK()): Promise<TreeLayout> {
   const { unions } = data
   const blocks = buildBlocks(data)
@@ -137,13 +145,17 @@ export async function layoutTree(data: FamilyData, engine: LayoutEngine = new EL
   unions.forEach((union, u) => {
     if (union.children.length === 0) return
     const from = blockOf.get(union.partners[0])!
-    ports.get(from)!.push(port(`s${u}`, 'SOUTH', unionX(union, from, unions)))
+    const x = unionX(union, from, unions)
+    const sources = new Map(union.children.map(({ type }) => [type, `s${u}.${type}`]))
+    for (const [type, id] of sources) {
+      ports.get(from)!.push(port(id, 'SOUTH', x + sourceOffset(union, type)))
+    }
     union.children.forEach((child, c) => {
       const to = blockOf.get(child.id)!
       const parents = parentUnions.get(child.id)!
       const centre = slotX(to.members.indexOf(child.id)) + CARD_WIDTH / 2
       ports.get(to)!.push(port(`n${u}.${c}`, 'NORTH', centre + spread(parents.indexOf(union), parents.length)))
-      edges.push({ id: `e${u}.${c}`, sources: [`s${u}`], targets: [`n${u}.${c}`], from, to })
+      edges.push({ id: `e${u}.${c}`, sources: [sources.get(child.type)!], targets: [`n${u}.${c}`], from, to })
     })
   })
   assignGenerations(blocks, edges)
@@ -209,7 +221,7 @@ export async function layoutTree(data: FamilyData, engine: LayoutEngine = new EL
         unionId: union.id,
         childId: child.id,
         adopted: child.type === 'adopted',
-        points: couple ? [{ x: fromX, y: middle }, ...route] : route,
+        points: couple ? [{ x: section.startPoint.x, y: middle }, ...route] : route,
       })
     })
   })
