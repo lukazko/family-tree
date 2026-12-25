@@ -1,6 +1,6 @@
 # Story 005 – Založení nového rodokmenu a přidání osoby
 
-**Stav:** rozpracováno
+**Stav:** čeká na uživatele
 **Větev:** `story/005-new-tree-add-person`
 **Implementátor / recenzent:** developer-a / developer-b
 
