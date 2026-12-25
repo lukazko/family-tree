@@ -1,0 +1,185 @@
+# Story 005 – Založení nového rodokmenu a přidání osoby
+
+**Stav:** rozpracováno
+**Větev:** `story/005-new-tree-add-person`
+**Implementátor / recenzent:** developer-a / developer-b
+
+## Příběh
+Jako uživatel chci založit vlastní rodokmen a přidávat do něj osoby, abych ho mohl začít plnit, uložit a později se k němu vrátit.
+
+## Rozsah
+V přískoku:
+- tlačítko „Nový rodokmen“ (začíná formulářem první osoby),
+- tlačítko „Přidat osobu“ s formulářem; funguje u nového, otevřeného i ukázkového stromu,
+- nová osoba se hned objeví ve stromu jako samostatná karta bez vztahů,
+- ochrana neuložené práce (nový strom, otevření souboru, zavření nebo obnovení stránky, zahození rozepsaného formuláře).
+
+**Není v přískoku:**
+- **patří do 006:** úprava a smazání osoby (i té právě přidané), přidání rodiče, partnera nebo dítěte, jakékoli vytváření, změna nebo rušení vztahů, datum sňatku,
+- šifrování (007), vyhledávání (008), zrychlení rozvržení (012),
+- vrácení poslední akce, automatické ukládání a obnova rozpracovaných dat, kontrola duplicitních osob, ověřování správnosti data (např. 31. 2. nebo úmrtí před narozením), ruční umisťování karet.
+
+Hranice vůči 006: po 005 lze rodinu jen **naplnit osobami**; vztahy mezi nově přidanými osobami vytvořit nejde.
+
+## Pravidla chování
+Body „(K1)“ až „(K5)“ odpovídají rozhodnutí uživatele (viz „Body k rozhodnutí“).
+
+**Nový rodokmen**
+- „Nový rodokmen“ otevře formulář první osoby. Zobrazený strom se nahradí teprve potvrzením formuláře; „Zrušit“ nechá vše, jak bylo. Prázdný strom bez osoby proto nevznikne (formát souboru vyžaduje aspoň jednu osobu).
+- Po potvrzení je ve stromu jen nová osoba, nad stromem text `Nový rodokmen` a uložení nabídne název `rodokmen.json`.
+- Po spuštění a obnovení stránky se dál zobrazí ukázkový strom.
+
+**Formulář**
+- Je to okno nad stránkou; dokud je otevřené, strom ani tlačítka pod ním nejdou ovládat. Klik mimo okno ho nezavře.
+- Pole (K1): jméno, příjmení, pohlaví (neuvedeno / muž / žena, výchozí neuvedeno), narození (datum, místo), úmrtí (datum, místo), povolání, poznámky (víceřádkové).
+- Povinné (K2): jméno nebo příjmení. Mezery na začátku a konci se oříznou; pole jen z mezer je prázdné.
+- Datum (K3): u polí je nápověda `např. 2. 4. 1915, 5/1921, 1921, asi 1890`. Rozpoznaný tvar se uloží ve formátu aplikace (`1915-04-02`, `1921-05`, `1921`, `about 1890`; `asi` lze spojit s kterýmkoli z nich). Jiný text se uloží beze změny, jen oříznutý.
+- Tlačítka „Přidat“ a „Zrušit“. Enter v jednořádkovém poli přidá, v poznámkách odřádkuje. Esc znamená „Zrušit“.
+- „Zrušit“ u vyplněného formuláře se nejdřív zeptá, zda rozepsanou osobu zahodit; u prázdného zavře hned.
+- Ve formuláři je upozornění, že soubor není šifrovaný a patří do něj zatím jen smyšlené údaje.
+
+**Po přidání**
+- Osoba se přidá na konec seznamu s novým jedinečným id, vztahy ani ostatní osoby se nemění.
+- Strom se překreslí, otevře se detail nové osoby a její karta je celá vidět vedle panelu. Přiblížení, které si uživatel nastavil, se nemění.
+- Dokud se strom připravuje (při startu, otevírání souboru, přidávání), nelze spustit další „Nový rodokmen“, „Otevřít soubor“ ani „Přidat osobu“ a nelze přidat tutéž osobu dvakrát.
+- Osoba, se kterou by strom přesáhl 1000 osob nebo uložený soubor 5 MB, se nepřidá; formulář zůstane vyplněný a řekne proč. Aplikace tak přidáním nevytvoří soubor, který sama neotevře.
+
+**Neuložené změny (K4)**
+- Změnou je přidání osoby (i založení nového rodokmenu). Dokud není uložena, je nad stromem vidět `Neuložené změny`.
+- „Uložit soubor“ tento stav zruší. Aplikace nepozná, zda uživatel stažení v prohlížeči nezrušil.
+- „Nový rodokmen“ se při neuložených změnách nejdřív zeptá, zda je zahodit.
+- „Otevřít soubor“ se zeptá až po výběru a úspěšné kontrole souboru, těsně před nahrazením stromu. Vadný soubor jen ohlásí chybu.
+- Zavření nebo obnovení stránky s neuloženými změnami či vyplněným formulářem vyvolá varování prohlížeče (jeho text určuje prohlížeč).
+- Bez neuložených změn se aplikace na nic neptá.
+
+## Akceptační kritéria
+
+**Nový rodokmen**
+- AC1: „Nový rodokmen“ otevře prázdný formulář; po „Zrušit“ je strom, poloha, měřítko, detail i text o zdroji beze změny.
+- AC2: Po potvrzení první osoby je ve stromu jediná karta, nad ním `Nový rodokmen` a `Neuložené změny`, detail ukazuje zadané údaje a žádná předchozí osoba nezůstala.
+
+**Přidání osoby**
+- AC3: „Přidat osobu“ u ukázkového, otevřeného i nového stromu přidá právě jednu kartu; dosavadní osoby, jejich údaje a vztahy se nezmění a karty se nepřekrývají.
+- AC4: Po přidání je otevřený detail nové osoby a její karta je celá vidět mimo panel; po předchozím ručním nastavení přiblížení zůstane měřítko stejné.
+- AC5: Všechna vyplněná pole (K1) jsou v detailu; prázdná se nezobrazí a v uloženém souboru nejsou.
+- AC6: Bez jména i příjmení (i jen s mezerami) se nic nepřidá, formulář zůstane otevřený s českým vysvětlením; samotné jméno nebo samotné příjmení stačí.
+- AC7: Data se převedou takto: `2. 4. 1915` (i `2.4.1915`) → `1915-04-02`, `5/1921` → `1921-05`, `1921` → `1921`, `asi 1890` → `about 1890`, `1915-04-02` beze změny; karta ukazuje rok. `jaro 1920`, `13/1921` a `32. 1. 1920` se uloží a zobrazí doslova.
+- AC8: Formulář lze celý ovládat klávesnicí, pole mají popisky, po otevření je fokus v prvním poli a po zavření bez přidání na tlačítku, které ho otevřelo. Chybu formuláře oznámí i čtečka obrazovky.
+- AC9: „Zrušit“ i Esc u vyplněného formuláře se zeptají; odmítnutí zahození ponechá všechny vyplněné hodnoty. Klik mimo okno nic neudělá.
+- AC10: Dvojí rychlé potvrzení přidá jen jednu osobu.
+- AC11: Do stromu s 1000 osobami nebo přes velikost 5 MB uložený soubor nelze osobu přidat; hlášení je srozumitelné, vyplněné údaje zůstanou a strom se nezmění.
+
+**Uložení a neuložené změny**
+- AC12: Uložený soubor s přidanými osobami jde otevřít a ukáže stejné osoby a údaje; opakované uložení dá totožný soubor. `version` zůstává 1.
+- AC13: `Neuložené změny` se objeví po přidání a zmizí po „Uložit soubor“ nebo po otevření jiného souboru.
+- AC14: S neuloženými změnami se „Nový rodokmen“ i „Otevřít soubor“ zeptají; při odmítnutí zůstane strom i neuložené změny, při souhlasu se pokračuje. Bez změn se neptají.
+- AC15: Otevření vadného souboru při neuložených změnách jen ohlásí chybu, na nic se neptá a nic nezmění.
+- AC16: Zavření i obnovení stránky s neuloženými změnami nebo vyplněným formulářem vyvolá varování prohlížeče; po uložení a u nezměněného stromu ne.
+
+**Bezpečnost a kvalita**
+- AC17: Zadané texty (např. `<img src=x onerror=alert(1)>`) se na kartě, v detailu i po uložení a otevření zobrazují jen doslova.
+- AC18: Na adrese z `preview` není při zakládání a přidávání chyba ani porušení CSP, neodejde požadavek mimo `localhost:4173`, adresa se nemění, `localStorage` a `sessionStorage` zůstanou prázdné a pole formuláře mají vypnuté doplňování i kontrolu pravopisu.
+- AC19: `npm run lint`, `typecheck`, `test` a `build` projdou; nepřibyla závislost.
+- AC20: `architecture.md`, `data-model.md`, `decisions.md` a `backlog.md` odpovídají stavu.
+
+## Testovací scénáře
+
+### Pro testera
+1. **Testy modelu** (AC3, AC5, AC7, AC12): přidání osoby nemění vstupní data, id je jedinečné i vůči otevřenému souboru, ořezání a vypouštění prázdných polí, tabulka převodu dat včetně neplatných tvarů, uložení a zpětné načtení přes `parseFamily`.
+2. **Limity** (AC11): soubor s 1000 osobami bez vazeb → přidání odmítnuto; s 999 → projde a uložený soubor se otevře. Soubor těsně pod 5 MB nebo dlouhá vložená poznámka → odmítnuto.
+3. **Prohlížeč:** všechny scénáře pro uživatele, navíc dvojklik na „Přidat“ (AC10), klávesnice a fokus (AC8), konzole, síť a úložiště (AC18).
+4. **Souběh:** během přípravy stromu (soubor s 200 osobami) nelze spustit další akci; po chybě rozvržení (test) zůstanou data i formulář.
+5. **Rozvržení:** nový rodokmen s 20 osobami bez vazeb a ukázka s 5 přidanými osobami → všechny karty, žádný překryv; změřit dobu překreslení po přidání do ukázky.
+6. **Regrese** (stories 002–004): posun, přiblížení, detail, otevření a uložení. AC19, AC20 příkazy a čtením souborů.
+
+### Pro uživatele
+V PowerShellu (pokud odmítne `npm`, pište `npm.cmd`):
+
+```powershell
+cd c:\Users\lukas\github-local\family-tree
+npm ci
+npm run build
+npm run preview
+```
+
+V anonymním okně otevřete `http://localhost:4173/`. Zadávejte jen smyšlené údaje.
+
+1. **Nový strom** (AC1, AC2): „Nový rodokmen“ → „Zrušit“ → ukázka beze změny. Znovu, vyplňte `Jan Zkušební`, muž, narození `2. 4. 1915`, „Přidat“ → jedna karta s rokem 1915, detail s datem, `Neuložené změny`.
+2. **Další osoby** (AC3–AC7): přidejte `Marie` (jen jméno) s narozením `asi 1890` a osobu s narozením `jaro 1920` → tři samostatné karty, údaje odpovídají.
+3. **Chyba ve formuláři** (AC6, AC9): „Přidat osobu“ → vyplňte jen povolání → „Přidat“ → vysvětlení. Esc → dotaz; zvolte ponechat → hodnoty zůstaly. Poté zahoďte.
+4. **Ochrana práce** (AC14, AC16): bez uložení zkuste „Nový rodokmen“, „Otevřít soubor“ (`examples\004\ok-mala-rodina.json`) a F5 → pokaždé dotaz; odmítnutím o nic nepřijdete.
+5. **Vadný soubor** (AC15): při neuložených změnách otevřete `examples\004\chyba-neni-json.json` → jen chybové hlášení.
+6. **Uložení** (AC12, AC13): „Uložit soubor“ → `Neuložené změny` zmizí, F5 se neptá. Otevřete stažený soubor → stejné tři osoby.
+7. **Ukázka** (AC3, AC4): po F5 přibližte na někoho a přidejte osobu → objeví se vedle panelu, ostatní vztahy beze změny.
+8. **HTML jako text** (AC17): do jména i poznámky napište `<b>Zkouška</b>` → vidět doslova.
+
+## Technický návrh (stručně)
+- `src/model/` (nové čisté funkce s testy): sestavení osoby z hodnot formuláře (ořezání, povinné jméno, prázdná pole vypustit), převod data, přidání do `FamilyData` s kontrolou limitů (`MAX_PERSONS`, velikost výstupu `serializeFamily` proti stejné konstantě jako při čtení).
+- Id přes `crypto.randomUUID()` (bez závislosti), ověřit proti existujícím id.
+- `src/ui/`: formulář osoby (nový, později ho využije 006), tlačítka v liště, `App` drží příznak neuložených změn a `beforeunload`, texty v `strings.ts`, styly v CSS.
+- Datový model ani formát se nemění; do `data-model.md` doplnit tvary data přijímané formulářem.
+
+**Rizika**
+- `TreeView` dostane při přidání nový strom bez nového `key`: pohled se má zachovat, otevřený detail a rámeček musí ukazovat na platnou osobu. Nový rodokmen a otevření souboru naopak `key` mění.
+- Přidání přepočítává celý strom. Kolem 100 osob je to do 1 s, u 200 asi 7 s se zamrzlou stránkou; ukazatel „Strom se připravuje…“ se nemusí stihnout vykreslit.
+- Formulář nesmí skutečně odesílat (CSP `form-action 'none'`): `preventDefault`.
+- Více samostatných osob může strom výrazně rozšířit nebo přeskládat; zatím je rozvrženo jen málo takových případů.
+
+**Velikost a pořadí**
+- Story není nutné dělit. Ochranu neuložených změn neoddělovat: od tohoto přískoku lze o práci přijít.
+- Story 012 nemusí 005 předcházet (cíl do cca 100 osob je v pořádku). Vyplatí se ji zvážit před 006, kde se strom bude přepočítávat po každé úpravě.
+
+## Bezpečnostní poznámky
+- Zadané údaje zůstávají jen v paměti; žádné `localStorage`, URL, log ani odesílání. Na disk se dostanou jen tlačítkem „Uložit soubor“.
+- Pole formuláře: `autocomplete="off"` a `spellcheck={false}`, aby si prohlížeč údaje nepamatoval a rozšířená kontrola pravopisu je neposílala mimo počítač.
+- Texty jen přes JSX jako text.
+- Uložený soubor je nešifrovaný; skutečná data až po story 007.
+
+## Body k rozhodnutí
+
+**Rozhodnuto uživatelem 2026-12-25: u K1–K5 platí doporučená varianta a.**
+
+**K1 – Které údaje má jít zadat při přidání osoby?**
+- a) Všechny, které aplikace zobrazuje (jméno, příjmení, pohlaví, narození, úmrtí, povolání, poznámky): osoba jde zadat celá najednou; delší formulář.
+- b) Jen jméno, příjmení, pohlaví, narození a úmrtí: kratší; povolání a poznámky až v 006.
+- c) Jen jméno a příjmení: nejmenší, ale do 006 nejde doplnit nic.
+- Doporučení: **a**; stejný formulář pak poslouží i pro úpravy.
+
+**K2 – Co musí být vyplněné?**
+- a) Jméno nebo příjmení: zabrání omylem vytvořené prázdné osobě, kterou zatím nejde smazat.
+- b) Nic: lze zavést i zcela neznámou osobu (`Neznámé jméno`); snadno vznikne omylem.
+- Doporučení: **a**; neznámé osoby lze povolit v 006, kde půjdou smazat.
+
+**K3 – Jak zapisovat data narození a úmrtí?**
+- a) Přijmout české zápisy (`2. 4. 1915`, `5/1921`, `asi 1890`) a převést je; ostatní text ponechat: pohodlné, u nerozpoznaného textu se na kartě nemusí ukázat rok.
+- b) Uložit přesně, co uživatel napíše, s nápovědou `1915-04-02`: méně práce, ale po českém zápisu chybí na kartě rok a `about` je anglicky.
+- c) Jiné tvary než rozpoznané odmítnout: data budou jednotná, ale nepůjde zapsat např. `jaro 1920`.
+- Doporučení: **a**.
+
+**K4 – Jak chránit neuloženou práci?**
+- a) Dotaz „Zahodit neuložené změny?“ (standardní okno prohlížeče, ano/ne) a varování při zavření stránky: jednoduché; kdo chce uložit, odpoví ne a stiskne „Uložit soubor“.
+- b) Vlastní okno s volbami „Uložit“, „Zahodit“, „Zpět“: pohodlnější, víc práce.
+- c) Bez varování: nejméně práce, data lze snadno ztratit.
+- Doporučení: **a**.
+
+**K5 – Překlep nebo omylem přidanou osobu půjde opravit až ve story 006. Stačí to?**
+- a) Ano: přískok zůstane malý; do té doby pomůže jen nové založení nebo ruční úprava uloženého souboru. Skutečná data se stejně zadávají až po 007.
+- b) Přidat možnost odebrat právě přidanou osobu: menší rozšíření, které 006 nahradí mazáním.
+- c) Zahrnout úpravu a smazání už do 005: story by se zhruba zdvojnásobila a splynula s 006.
+- Doporučení: **a**.
+
+## Implementační poznámky
+(vyplní vývojář)
+
+## Recenze
+(verdikt a výhrady, po kolech)
+
+## Výsledek testování
+| AC | Verdikt | Důkaz |
+|---|---|---|
+
+## Návod pro uživatelský test
+Viz „Testovací scénáře – Pro uživatele“; upřesní se před předáním.
+
+## Rozhodnutí uživatele
+(schváleno / vráceno + připomínky, datum)
