@@ -1,0 +1,137 @@
+# Story 001 – Kostra aplikace a lokální spuštění
+
+**Stav:** plánováno
+**Větev:** `story/001-app-skeleton`
+**Implementátor / recenzent:** developer-a / developer-b
+
+## Příběh
+Jako uživatel chci spustit na svém počítači prázdnou, zabezpečenou stránku aplikace Rodokmen, abych ověřil, že základ funguje a nikam nic neodesílá, než do něj začnou přibývat funkce.
+
+## Rozsah
+V přískoku:
+- projekt Vite + React + TypeScript (strict) v kořeni repozitáře, lockfile,
+- jedna stránka: nadpis „Rodokmen“ a věta „Aplikace je zatím prázdná. Funkce budou přibývat postupně.“, vlastní soubor se styly a vlastní ikona stránky,
+- texty rozhraní na jednom místě,
+- CSP v meta tagu (přísná v produkčním buildu, uvolněná jen pro vývojový server),
+- příkazy `dev`, `build`, `preview`, `lint`, `typecheck`, `test`,
+- alespoň jeden smysluplný automatický test.
+
+**Není v přískoku:** strom, ukázková data, datový model a jeho validace, knihovna pro strom (002), detail osoby (003), otevírání a ukládání souborů (004), úpravy osob (005, 006), šifrování (007), vyhledávání (008), GitHub Actions, nasazení na Pages a nastavení `base` cesty (009), tisk a mobilní zobrazení (010). Také žádný router, UI knihovna, lokalizační knihovna, formátovač (Prettier) ani prázdné adresáře do zásoby (`src/model`, `src/io`).
+
+## Akceptační kritéria
+
+**Instalace a kontroly (příkazy v kořeni repozitáře)**
+- AC1: Na čistém klonu větve (bez `node_modules`) skončí `npm ci` úspěšně. `package-lock.json` je commitnutý a verze přímých závislostí v `package.json` jsou přesné (bez `^` a `~`). `package.json` uvádí v `engines` minimální verzi Node.js.
+- AC2: `npm run lint` skončí s kódem 0, bez chyb a varování.
+- AC3: `npm run typecheck` skončí s kódem 0. Kontroluje aplikaci, testy i konfiguraci Vite a TypeScript má zapnutý `strict`.
+- AC4: `npm test` proběhne jednorázově (nezůstane čekat na změny), spustí alespoň 1 test a všechny projdou.
+- AC5: `npm run build` skončí s kódem 0 a vytvoří `dist/index.html`. Při typové chybě build selže.
+
+**Spuštění a zobrazení**
+- AC6: `npm run dev` vypíše adresu `http://localhost:5173/`. Na ní je nadpis „Rodokmen“ a věta ze sekce Rozsah, titulek karty je „Rodokmen“ a stránka má `lang="cs"`.
+- AC7: Při běžícím `npm run dev` se uložená změna textu rozhraní projeví v otevřeném prohlížeči bez ručního obnovení.
+- AC8: `npm run preview` po buildu vypíše adresu `http://localhost:4173/`. Na ní je stejný obsah jako v AC6 a vlastní styly jsou použité (text je vycentrovaný).
+- AC9: V konzoli prohlížeče není po načtení žádná chyba ani porušení CSP, a to na adrese z `dev` i z `preview`.
+- AC10: Je-li port obsazený, `dev` i `preview` skončí s chybovou hláškou a nepřejdou potichu na jiný port.
+- AC11: `dev` i `preview` poslouchají jen na `localhost`, ne v místní síti (výpis neobsahuje žádnou síťovou IP adresu).
+
+**Bezpečnost**
+- AC12: `dist/index.html` obsahuje právě jeden CSP meta tag s touto politikou, umístěný v `<head>` před všemi skripty a styly:
+  `default-src 'self'; connect-src 'none'; script-src 'self'; object-src 'none'; base-uri 'none'`
+  Neobsahuje `unsafe-inline` ani `unsafe-eval` a nemá žádný inline skript ani inline styl.
+- AC13: Na adrese z `preview` prohlížeč zablokuje pokus o `fetch` na cizí i vlastní adresu a pokus o načtení cizího skriptu; v konzoli je hlášení o porušení CSP.
+- AC14: Při načtení stránky z `preview` míří všechny požadavky v záložce Síť jen na `localhost:4173`. Zdrojový `index.html`, `src/` a CSS neodkazují na CDN, cizí skripty, fonty, obrázky ani analytiku.
+- AC15: Vývojový server má vlastní, uvolněnou CSP, která se do buildu nedostane a nepovoluje žádný cizí původ (viz Technický návrh).
+
+**Dokumentace**
+- AC16: `decisions.md` zdůvodňuje nové závislosti a rozdíl mezi CSP pro vývoj a pro build; `architecture.md`, `conventions.md` a `backlog.md` odpovídají skutečnému stavu.
+
+## Testovací scénáře
+
+Scénáře se spouštějí v PowerShellu ve složce `c:\Users\lukas\github-local\family-tree`, na větvi `story/001-app-skeleton`. Potřebujete Node.js (aktuální LTS); verzi ukáže `node --version`. Pokud PowerShell odmítne spustit `npm` kvůli zásadám spouštění skriptů, pište `npm.cmd` místo `npm`. V prohlížeči (Edge nebo Chrome) použijte anonymní okno, aby do konzole a sítě nezasahovala rozšíření.
+
+1. **Instalace a kontroly** (AC1–AC5): postupně `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+   → Každý příkaz doběhne bez chyby a vrátí příkazový řádek. `npm test` ukáže alespoň 1 úspěšný test. Vznikne složka `dist`.
+2. **Vývojový server** (AC6, AC9, AC11): `npm run dev`, otevřít `http://localhost:5173/`, stisknout F12 (Konzole), obnovit stránku.
+   → Vidíte nadpis „Rodokmen“ a větu o prázdné aplikaci, titulek karty „Rodokmen“, v konzoli žádné červené chyby. Terminál neukazuje žádnou síťovou IP adresu.
+3. **Živá změna** (AC7): server nechat běžet, v `src/ui/strings.ts` upravit větu (např. přidat „test“) a uložit.
+   → Stránka se sama změní. Potom změnu vraťte (Ctrl+Z) a uložte.
+4. **Obsazený port** (AC10): server z kroku 2 nechat běžet, v druhém okně PowerShellu spustit `npm run dev`.
+   → Druhé spuštění skončí hláškou, že port 5173 je obsazený. První server běží dál. Pak ho ukončete (Ctrl+C).
+5. **Produkční podoba** (AC8, AC9, AC14): `npm run build`, `npm run preview`, otevřít `http://localhost:4173/`, F12 → záložka Síť, obnovit stránku.
+   → Stejný obsah, text vycentrovaný, konzole bez chyb, všechny požadavky jen na `localhost:4173`.
+6. **CSP v souboru** (AC12): `Select-String -Path dist\index.html -Pattern "Content-Security-Policy"`
+   → Najde jeden řádek s politikou z AC12, bez `unsafe-inline` a `unsafe-eval`.
+7. **Blokování odesílání** (AC13): na `http://localhost:4173/` do konzole zadat (Chrome/Edge může nejdřív chtít napsat `allow pasting`):
+   - `fetch('https://example.com')`
+   - `fetch('/')`
+   - `const s = document.createElement('script'); s.src = 'https://example.com/x.js'; document.head.appendChild(s)`
+
+   → U všech tří se objeví hlášení, že požadavek porušuje Content Security Policy. V záložce Síť není žádný úspěšný požadavek na `example.com`.
+8. **Chybový případ, build s chybou** (AC5, ověřuje tester): dočasně přidat do zdrojového souboru řádek `const x: number = 'a';` a spustit `npm run build`.
+   → Build skončí chybou. Změnu vrátit.
+
+Ověřuje tester čtením souborů a výpisů: přesné verze a `engines` (AC1), `strict` a rozsah typecheck (AC3), obsah `dist/index.html` (AC12), zdrojové soubory (AC14), dev CSP (AC15), poslech `preview` jen na `localhost` (AC11), obsazený port 4173 (AC10), dokumentace (AC16).
+
+## Technický návrh (stručně)
+
+**Soubory:** `package.json`, `package-lock.json`, `tsconfig*.json`, `vite.config.ts`, konfigurace ESLint, `index.html`, `public/` (ikona), `src/main.tsx`, `src/ui/App.tsx`, `src/ui/strings.ts`, styly, test. Datový model se nemění.
+
+**CSP a vývojový server.** Přísná politika se s `npm run dev` nesnese: React plugin vkládá inline skript (Fast Refresh), Vite vkládá styly jako `<style>` a živé obnovování používá WebSocket. Návrh:
+- CSP vkládá do `index.html` malý vlastní plugin ve `vite.config.ts` podle režimu (bez další závislosti).
+- Build (a tedy `preview`): přesně politika z AC12.
+- Dev: `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'`.
+- **Bezpečnostní zásady se ověřují vždy na buildu.** Uživatelský akceptační test v tomto i dalších přískocích má proběhnout přes `npm run build` a `npm run preview`.
+
+**Testy:** stačí Vitest v prostředí Node, např. test, že politika pro build odpovídá AC12 a dev politika neobsahuje cizí původ, a test vykreslení `App` přes `react-dom/server`. Není potřeba jsdom ani Testing Library.
+
+**Rizika:**
+- Vite může malé soubory vkládat jako `data:` URL, které CSP zablokuje (nastavit `build.assetsInlineLimit: 0`).
+- Bez vlastní ikony hlásí prohlížeč chybu 404 na `favicon.ico`.
+- Inline atributy `style` v HTML CSP zablokuje; styly patří do CSS souborů. Týká se i výběru knihovny ve story 002.
+- Porty: `strictPort` pro `dev` i `preview`.
+
+### Závislosti
+
+| Závislost | Typ | K čemu | Schválení |
+|---|---|---|---|
+| `react`, `react-dom` | běhová | rozhraní | schváleno (architecture.md, React) |
+| `typescript` | vývojová | jazyk, typecheck | schváleno (architecture.md) |
+| `vite` | vývojová | dev server, build, preview | schváleno (architecture.md) |
+| `vitest` | vývojová | testy | schváleno (architecture.md) |
+| `@vitejs/plugin-react` | vývojová | podpora Reactu ve Vite | **potvrdit** (nejmenovaná, plyne z React + Vite) |
+| `@types/react`, `@types/react-dom` | vývojová | typy pro React | **potvrdit** (nejmenované) |
+| `@types/node` | vývojová | typy pro konfiguraci a testy, jen bude-li potřeba | **potvrdit** |
+| `eslint`, `@eslint/js` | vývojová | lint | **potvrdit** (lint vyžaduje Definice hotového, nástroj není určen) |
+| `typescript-eslint` | vývojová | lint TypeScriptu, zákaz `any` | **potvrdit** |
+| `eslint-plugin-react-hooks` | vývojová | kontrola pravidel hooků | **potvrdit** |
+
+`decisions.md` zatím žádnou konkrétní závislost neschvaluje. Jakákoli další závislost mimo tabulku vyžaduje nové potvrzení. Zod, `family-chart`, D3 a ELK.js se v tomto přískoku neinstalují.
+
+## Bezpečnostní poznámky
+- Story nepracuje s daty, soubory ani šifrováním. Zakládá ale CSP, o kterou se opírají další přískoky.
+- Uvolněná dev politika platí jen na vývojovém serveru. Do vývojového serveru se nikdy nezadávají skutečná rodinná data.
+- `connect-src 'none'` neblokuje navigaci ani odeslání formuláře. Aplikace žádné nemá; viz otevřená otázka 3.
+- V repozitáři nesmí být `node_modules`, `dist` ani soubory `.env` (už je v `.gitignore`).
+
+## Otevřené otázky
+1. Schvaluje uživatel závislosti označené „potvrdit“?
+2. Souhlasí uživatel, aby vývojový server měl uvolněnou CSP a přísná platila v buildu? Navrhováno ano. Alternativou je vypnout živé obnovování a upravit nástroje, což zhorší vývoj a nic nepřidá k ochraně nasazené aplikace.
+3. Má se do politiky přidat `form-action 'none'` (`default-src` se na formuláře nevztahuje)? Šlo by o zpřísnění proti znění v architecture.md, takže by se upravil i ten a AC12. Doporučení: přidat. Bez rozhodnutí platí znění z AC12.
+4. Je na počítači uživatele nainstalovaný Node.js v aktuální LTS verzi? Pokud ne, je potřeba ho před testem nainstalovat.
+
+## Implementační poznámky
+(vyplní vývojář: co a proč, jak ručně vyzkoušet)
+
+## Recenze
+(verdikt a výhrady, po kolech)
+
+## Výsledek testování
+| AC | Verdikt | Důkaz |
+|---|---|---|
+
+## Návod pro uživatelský test
+Jak aplikaci spustit a co vyzkoušet.
+
+## Rozhodnutí uživatele
+(schváleno / vráceno + připomínky, datum)
