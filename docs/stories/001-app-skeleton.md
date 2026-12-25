@@ -1,6 +1,6 @@
 # Story 001 – Kostra aplikace a lokální spuštění
 
-**Stav:** čeká na uživatele
+**Stav:** hotovo
 **Větev:** `story/001-app-skeleton`
 **Implementátor / recenzent:** developer-a / developer-b
 
@@ -234,4 +234,4 @@ V anonymním okně otevřete `http://localhost:4173/` a stiskněte F12.
 Vývojový server (`npm run dev`, `http://localhost:5173/`): na portu 5173 teď běží Vite server jiného vašeho projektu, takže příkaz správně skončí chybou o obsazeném portu. Buď ten server nejdřív ukončete, nebo spusťte `npm run dev -- --port 5174`.
 
 ## Rozhodnutí uživatele
-(schváleno / vráceno + připomínky, datum)
+Schváleno uživatelem a zařazeno do `main`, 2026-12-25.
