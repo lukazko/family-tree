@@ -229,6 +229,12 @@ Zkontrolován jen commit `d4c4508` (drobnosti 1, 3 a 5): všechny tři jsou vyř
 
 **Blokující:** žádné. **Nové drobnosti:** žádné. Drobnosti 2, 4 a 6 z kola 1 zůstávají, schválení nebrání.
 
+### Kolo 3 (developer-b, 2026-12-25): SCHVÁLENO
+
+Zkontrolován jen `git diff c0c9bd7~1..HEAD` (oprava fokusu). `npm run lint`, `typecheck`, `test` (28 souborů, 404 testů) a `build` (do dočasné složky) prošly. Během přípravy stromu nejde z lišty spustit „Nový rodokmen“, „Otevřít soubor“ ani „Přidat osobu“ (myší ani klávesou); skryté pole souboru má `display: none`, takže ho nelze zaměřit ani na ně nic přetáhnout, a případnou druhou úlohu zahodí `oneAtATime`. „Uložit soubor“ zůstává dostupné jako dřív. Stav tlačítek čtečka dál dostane přes `aria-disabled`, fokus se neztrácí, AC8 neutrpělo. Bezpečnost beze změny. Fokus v prohlížeči jsem znovu nezkoušel.
+
+**Blokující:** žádné. **Nové drobnosti:** žádné. Drobnost 4 z kola 1 je vyřešená.
+
 ## Výsledek testování
 **Verdikt: PROŠLO** (tester, 2026-12-25). Žádná blokující závada, dvě drobnosti a jedna mez níže.
 
