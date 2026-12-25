@@ -276,9 +276,17 @@ Posouzen `git show 5c45c0c` proti bodu 5 rozhodnutí a novému AC14. Lint, typec
 Drobnosti z kola 4 se týkaly odstraněné verze a neplatí. V prohlížeči po návratu neověřeno.
 
 ## Výsledek testování
-*Poznámka implementátora: výsledek níže platí pro `58ce762`. Oddalování bylo potom vráceno (bod 5 rozhodnutí, nové znění AC14); údaje o chování oddalování v AC11, AC14, AC21, o testu `viewport.limits.test.ts`, o počtu testů a „Známé meze“ tím neplatí.*
-**Verdikt: PROŠLO** (tester, 2. kolo, 2026-12-25, kód na `58ce762`). Všech 21 kritérií splněno. AC11 a AC14 jsou posouzeny podle rozhodnutí uživatele (bod 4 v „Rozhodnutí k otevřeným otázkám“). Závada 1 z 1. kola je opravená.
+**Verdikt: PROŠLO** (tester, 3. kolo, 2026-12-25, kód na `5c45c0c`, tj. po návratu původního oddalování). Všech 21 kritérií splněno: AC10–AC14, AC16 a AC20 ověřeny znovu, ostatní podle 2. kola (v `src/` se od té doby změnily jen `viewport.ts`, `TreeView.tsx` a testy `viewport`).
 
+### 3. kolo (krátké přetestování)
+- `npm run lint`, `typecheck`, `test` (87/87) a `build` prošly (jen známé varování o velikosti balíku 1,68 MB / 525 kB gzip).
+- Prohlížeč: headless Edge, 1400×900, vlastní `preview` na `localhost:4190` (s `--bypass-lock`; po testu zastaven), vstupy simulované.
+- Nové testy doplněny nebyly, AC14 pokrývají `viewport.test.ts` a `viewport.limits.test.ts`.
+- Oddalování na nejmenším měřítku po přiblížení mimo střed nechá větší část stromu mimo plochu (ověřeno: levý okraj −1157 px); podle AC14 je to záměr, „Zobrazit celý strom“ ji vrátí.
+
+Údaje o prostředí, příkazech a doplněném testu níže patří ke 2. kolu; řádky tabulky AC10–AC14, AC16, AC20 a AC21 jsou aktualizované.
+
+### 2. kolo (`58ce762`)
 Prostředí: Windows 11, headless Edge přes DevTools protokol (1400×900, není-li uvedeno jinak), build z `npm run preview`, vstupy simulované. Pomocné skripty a snímky jsou mimo repozitář.
 
 **Příkazy:** `npm run lint` a `npm run typecheck` bez chyb; `npm test` 105/105, po doplnění testů 107/107; `npm run build` prošel (jen známé varování o velikosti balíku 1,68 MB / 525 kB gzip). `npm ci` v čisté kopii se neopakoval, `package.json` a lockfile se od 1. kola nezměnily.
@@ -298,32 +306,26 @@ V 2. kole znovu ověřeno v prohlížeči AC1, AC10–AC14, AC16 a AC17. U ostat
 | AC7 | SPLNĚNO | Snímky z 1. kola a testy; beze změny. |
 | AC8 | SPLNĚNO | Testy `format`, ověření z 1. kola; beze změny. |
 | AC9 | SPLNĚNO | Testy `TreeDrawing`, ověření z 1. kola; beze změny. |
-| AC10 | SPLNĚNO | Tažení za pozadí +200/+100 px, za kartu i s vyjetím z okna −900/−700 px; výběr textu prázdný; pravé tlačítko a pohyb po puštění neposouvají; kliknutí na kartu nezměnilo DOM ani adresu. |
-| AC11 | SPLNĚNO | 6 kroků dovnitř a 6 ven nad Karlem: místo pod ukazatelem ujelo o 0 px, karta 31 → 90 px, na konci přesně „celý strom“. Po přesunu ukazatele tři kroky ven s ujetím 0 px. U okraje ustupuje podle rozhodnutí (test „gives way at the edge“). Stránka se neposunula, měřítko prohlížeče 1, kolečko i Ctrl+kolečko mají `defaultPrevented`. |
-| AC12 | SPLNĚNO | Tab na každé ze tří tlačítek, Enter i mezerník: „Přiblížit“ 0,319 → 0,399, „Oddálit“ → 0,256, „Zobrazit celý strom“ → 0,204. |
-| AC13 | SPLNĚNO | Plocha po Tabu má modrý rámeček 3 px; šipky ±60 px; `+`, numerické `+`, `=`, `-`; `0`, `é` s `code=Digit0` a numerická nula zobrazí celý strom; Ctrl+`-` a Ctrl+`0` pohled nemění. |
-| AC14 | SPLNĚNO | Obě reprodukce z 1. kola končí s celým stromem (okraje 18,5/18,5 px), i po přiblížení o 1, 2, 4, 8 kroků a na maximum se čtyřmi taženími. Meze 2× a 0,2045, na mezi se pohled nemění. Kolečko, tlačítka, klávesy a změna velikosti (800×600, 360×300, 1900×1000): po oddálení na mez celý strom. 34 náhodných sledů akcí v prohlížeči bez závady. |
+| AC10 | SPLNĚNO | 3. kolo: tažení za pozadí +200/+100 px, za kartu i s vyjetím z okna −900/−700 px; výběr textu prázdný; pravé tlačítko a pohyb po puštění neposouvají; kliknutí na kartu nezměnilo DOM ani adresu. |
+| AC11 | SPLNĚNO | 3. kolo: 6 kroků dovnitř a 6 ven nad Karlem, ujetí 0 px, karta 31 → 90 px, na konci přesně „celý strom“. Po přesunu ukazatele oddalování drží místo pod ním (0 px), i u pravého okraje plochy. Stránka se neposunula, měřítko prohlížeče 1, kolečko i Ctrl+kolečko mají `defaultPrevented`. |
+| AC12 | SPLNĚNO | 3. kolo: Tab na každé ze tří tlačítek, Enter i mezerník: „Přiblížit“ 0,204 → 0,256 → 0,319, „Oddálit“ 0,319 → 0,256 → 0,204, „Zobrazit celý strom“ vrátil posunutý strom. |
+| AC13 | SPLNĚNO | 3. kolo: plocha po Tabu má modrý rámeček 3 px; šipky ±60 px; `+`, numerické `+`, `=`, `-`; `0`, `é` s `code=Digit0` a numerická nula zobrazí celý strom; Ctrl+`-` a Ctrl+`0` pohled nemění. |
+| AC14 | SPLNĚNO | 3. kolo, nové znění: meze 2× a 0,2045 (celý strom); na obou mezích kolečko, tlačítko ani klávesa pohled nezmění. Po přiblížení u pravého dolního rohu a oddálení jinde zůstane část stromu mimo plochu (poloha se neomezuje); „Zobrazit celý strom“ obnoví přesně výchozí pohled. Testy `viewport`. |
 | AC15 | SPLNĚNO | Velikosti písma beze změny od 1. kola (15 a 14 px). |
-| AC16 | SPLNĚNO | 0 hlášení v konzoli ve všech průchodech; CSP v `dist/index.html` beze změny. |
+| AC16 | SPLNĚNO | 3. kolo: 0 hlášení v konzoli; CSP v `dist/index.html` i `index.html` beze změny od story 001. Požadavky jen na vlastní `localhost:4190`. |
 | AC17 | SPLNĚNO | Jen požadavky na `localhost:4173` (stránka, JS, CSS, ikona). |
 | AC18 | SPLNĚNO | Test `config/htmlSinks.test.ts`. |
 | AC19 | SPLNĚNO | Test `TreeContent`; ověření na buildu z 1. kola, kód beze změny. |
-| AC20 | SPLNĚNO | Příkazy výše; závislosti beze změny (`elkjs` `0.12.2`). |
-| AC21 | SPLNĚNO | `architecture.md` a `decisions.md` popisují nové chování oddalování a rozhodnutí; ostatní dokumentace z 1. kola platí. |
+| AC20 | SPLNĚNO | 3. kolo: lint, typecheck, test 87/87, build prošly; závislosti beze změny (`elkjs` `0.12.2`). |
+| AC21 | SPLNĚNO | `5c45c0c` upravil `architecture.md` a `decisions.md` zpět na původní oddalování; soulad potvrdila recenze kola 5. Ostatní dokumentace z 1. kola platí. |
 
-**Scénáře 1–11:** 2–6, 10 a 11 znovu prošly; u 1 a 7–9 se kód nezměnil a platí výsledek 1. kola.
-
-### Známé meze (odpovídají popisu v implementačních poznámkách, nejsou závadou)
-- U okraje stromu místo pod ukazatelem při oddalování ujede.
-- Daleko odtažený strom se těsně nad mezí vrátí velkým skokem, případně v jednom kroku.
-- Strom odtažený na nejmenším měřítku oddalováním vrátit nejde (ověřeno: levý okraj −701 px, „Oddálit“ nic); vrátí ho „Zobrazit celý strom“ nebo `0`.
-- Po přiblížení v malém okně a jeho velkém zvětšení může být měřítko pod novou mezí; „Oddálit“ pak nedělá nic, i když část stromu zůstala mimo plochu (ověřeno: 800×600 → 1900×1000, levý okraj −145 px). Vrátí ho totéž tlačítko nebo `0`.
+**Scénáře:** ve 3. kole znovu prošly 2–6 a kontrola konzole z 11; u 1 a 7–10 platí výsledek dřívějších kol.
 
 ### Neověřeno
 - Skutečná myš, touchpad a fyzická česká klávesnice.
 - Jiné prohlížeče než Edge.
 - Vzhled nativní bubliny s dlouhým jménem.
-- Subjektivní přehlednost stromu a to, jak působí ujetí u okraje, posoudí uživatel.
+- Subjektivní přehlednost stromu posoudí uživatel.
 
 ## Návod pro uživatelský test
 V PowerShellu (pokud odmítne `npm`, pište `npm.cmd`):
