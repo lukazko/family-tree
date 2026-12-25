@@ -1,3 +1,5 @@
+const tooManyPartners = 'Aplikace neumí zobrazit tři a více partnerů jedné osoby.'
+
 export const strings = {
   appTitle: 'Rodokmen',
   sampleNotice: 'Ukázková data: všechny osoby, místa a data jsou smyšlené.',
@@ -10,6 +12,15 @@ export const strings = {
   lastPerson:
     'Jedinou osobu nelze smazat, soubor musí obsahovat aspoň jednu. Chcete-li začít znovu, použijte „Nový rodokmen“.',
   deleteFailed: 'Osobu nelze smazat: strom se nepodařilo zobrazit.',
+  addParent: 'Přidat rodiče',
+  addPartner: 'Přidat partnera',
+  addChild: 'Přidat dítě',
+  tooManyPartners,
+  twoParents: {
+    biological: 'Osoba už má dva biologické rodiče.',
+    adopted: 'Osoba už má dva adoptivní rodiče.',
+  },
+  parentHasTwoPartners: (name: string) => `Rodič ${name} už má dva partnery. ${tooManyPartners}`,
   openedFile: (name: string) => `Otevřený soubor: ${name}`,
   newTreeNotice: 'Nový rodokmen',
   unsaved: 'Neuložené změny',
@@ -65,6 +76,21 @@ export const strings = {
     cancel: 'Zrušit',
     discard: 'Zahodit rozepsanou osobu?',
     editTitle: 'Upravit osobu',
+    relativeTitles: {
+      parent: (name: string) => `Přidat rodiče k osobě ${name}`,
+      partner: (name: string) => `Přidat partnera k osobě ${name}`,
+      child: (name: string) => `Přidat dítě k osobě ${name}`,
+    },
+    parentType: 'Typ rodiče',
+    parentTypes: { biological: 'biologický', adopted: 'adoptivní' },
+    childType: 'Typ dítěte',
+    childTypes: { biological: 'biologické', adopted: 'adoptované' },
+    withWhom: 'S kým',
+    marriedDate: 'datum sňatku (nepovinné)',
+    secondParent: (name: string) => `Nová osoba bude druhým rodičem vedle osoby ${name} a jejím partnerem.`,
+    allChildren: 'Stane se rodičem všech těchto dětí:',
+    singleChildren: (names: string) =>
+      `Děti bez druhého rodiče (${names}) se novému partnerovi nepřiřadí. Druhého rodiče jim přidáte tlačítkem „Přidat rodiče“ v detailu dítěte.`,
     save: 'Uložit změny',
     discardEdit: 'Zahodit rozepsané úpravy?',
     editErrors: {
@@ -76,6 +102,8 @@ export const strings = {
       tooManyPersons: 'Osobu nelze přidat: strom smí mít nejvýše 1000 osob.',
       tooLarge: 'Osobu nelze přidat: uložený soubor by byl větší než 5 MB a nešel by otevřít.',
       layout: 'Osobu nelze přidat: strom se nepodařilo zobrazit.',
+      noPartnerChosen: 'Osobu nelze přidat: vyberte, s kým dítě je.',
+      unsupported: 'Osobu nelze přidat: takový vztah aplikace neumí zobrazit.',
     },
   },
   loading: 'Strom se připravuje…',

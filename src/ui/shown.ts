@@ -21,6 +21,8 @@ export interface Shown {
   edited?: boolean
   /** A new object after every deletion. */
   removed?: object
+  /** Who got a relative last: their card stays in view. */
+  kept?: Selection
 }
 
 export const initialShown: Shown = {
@@ -59,14 +61,23 @@ export const deletedShown = (previous: Shown, data: FamilyData, tree: TreeLayout
   removed: {},
 })
 
+/** The detail of the person who got the relative stays open. */
+export const relativeShown = (previous: Shown, data: FamilyData, tree: TreeLayout, id: string): Shown => ({
+  ...previous,
+  data,
+  state: { status: 'ready', tree },
+  unsaved: true,
+  kept: { id },
+})
+
 export const savedShown = (previous: Shown): Shown => ({ ...previous, unsaved: false })
 
-export function sourceText({ origin, fileName, added, edited }: Shown): string {
+export function sourceText({ origin, fileName, added, edited, kept }: Shown): string {
   if (origin === 'file') return strings.openedFile(fileName!)
   if (origin === 'new') return strings.newTreeNotice
   // Saving keeps the marks: the sample stays mixed with what the user typed.
   if (edited) return strings.editedSampleNotice
-  return added ? strings.extendedSampleNotice : strings.sampleNotice
+  return added || kept ? strings.extendedSampleNotice : strings.sampleNotice
 }
 
 /** Whether work may be thrown away: without any there is nothing to ask about. */

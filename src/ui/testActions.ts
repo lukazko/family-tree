@@ -5,4 +5,5 @@ export const noActions: PersonActions = {
   busy: false,
   onEdit: () => {},
   onDelete: () => {},
+  onAddRelative: () => {},
 }

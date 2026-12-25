@@ -39,10 +39,12 @@ interface Props {
   added?: Selection
   /** A new object after every deletion. */
   removed?: object
+  /** Who got a relative: the card stays in view, the open detail stays as it is. */
+  kept?: Selection
   actions: PersonActions
 }
 
-export function TreeView({ tree, data, added, removed, actions }: Props) {
+export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
   const stage = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
   const press = useRef<Press | null>(null)
@@ -100,9 +102,9 @@ export function TreeView({ tree, data, added, removed, actions }: Props) {
     const card = tree.cards.find(({ personId }) => personId === id)!
     change((current) => reveal(current, { ...card, ...CARD }, beside(size, covered())))
   }
-  // Shows the card of the added person beside the panel, which by now is in the page.
+  // Shows a card beside the panel, which by now is in the page.
   // A zoom set by the user stays; the whole tree is fitted into the free part instead.
-  const showAdded = useRef<(id: string) => void>(() => {})
+  const showCard = useRef<(id: string) => void>(() => {})
   // After a deletion the cards have moved: a zoom set by the user stays, but not on an empty area.
   const showRest = useRef<() => void>(() => {})
   useLayoutEffect(() => {
@@ -111,15 +113,18 @@ export function TreeView({ tree, data, added, removed, actions }: Props) {
       // The button that had the focus is gone together with the panel.
       stage.current!.focus({ preventScroll: true })
     }
-    showAdded.current = (id) => {
+    showCard.current = (id) => {
       if (!view) return setFitInset(covered())
       const card = tree.cards.find(({ personId }) => personId === id)!
       if (size) setView(reveal(view, { ...card, ...CARD }, beside(size, covered())))
     }
   })
   useLayoutEffect(() => {
-    if (added) showAdded.current(added.id)
+    if (added) showCard.current(added.id)
   }, [added])
+  useLayoutEffect(() => {
+    if (kept) showCard.current(kept.id)
+  }, [kept])
   useLayoutEffect(() => {
     if (removed) showRest.current()
   }, [removed])

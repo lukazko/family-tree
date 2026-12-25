@@ -1,16 +1,36 @@
 import { useEffect, useRef, useState } from 'react'
 import { saveFamilyFile } from '../io/saveFile'
 import type { PersonInput } from '../model/addPerson'
+import type { Relation } from '../model/addRelative'
 import { fullName, truncate } from '../model/format'
 import { updatePerson } from '../model/updatePerson'
 import { FileBar } from './FileBar'
 import { LoadError } from './LoadError'
 import { PersonForm, type FormError, type FormTask } from './PersonForm'
 import type { PersonActions } from './PersonPanel'
-import { addedShown, deletedShown, editedShown, initialShown, mayDiscard, openedShown, savedShown, sourceText } from './shown'
+import {
+  addedShown,
+  deletedShown,
+  editedShown,
+  initialShown,
+  mayDiscard,
+  openedShown,
+  relativeShown,
+  savedShown,
+  sourceText,
+} from './shown'
 import { strings } from './strings'
 import { TreeContent } from './TreeContent'
-import { addToTree, deleteFromTree, loadTree, oneAtATime, openFamily, type AddError, type OpenError } from './treeState'
+import {
+  addRelativeToTree,
+  addToTree,
+  deleteFromTree,
+  loadTree,
+  oneAtATime,
+  openFamily,
+  type AddError,
+  type OpenError,
+} from './treeState'
 import { warnBeforeUnload } from './unload'
 
 export function App() {
@@ -94,6 +114,21 @@ export function App() {
     return failure
   }
 
+  const addRelated = async (id: string, input: PersonInput, relation: Relation) => {
+    let failure: FormError | undefined
+    await run(async () => {
+      const added = await addRelativeToTree(latest.current.data, id, input, relation)
+      if (!added.ok) {
+        failure = added.error
+        return
+      }
+      setShown((previous) => relativeShown(previous, added.data, added.tree, id))
+      setForm(null)
+      setError(null)
+    })
+    return failure
+  }
+
   const remove = (id: string) => {
     if (busy) return
     const { data } = latest.current
@@ -109,15 +144,18 @@ export function App() {
     })
   }
 
-  const submit = (task: FormTask, input: PersonInput, initial: PersonInput) =>
-    task.kind === 'add' ? add(input, task.fresh) : edit(task.person.id, input, initial)
+  const submit = (task: FormTask, input: PersonInput, initial: PersonInput, relation?: Relation) => {
+    if (task.kind === 'add') return add(input, task.fresh)
+    if (task.kind === 'edit') return edit(task.person.id, input, initial)
+    return addRelated(task.person.id, input, relation!)
+  }
 
+  const personOf = (id: string) => shown.data.persons.find((person) => person.id === id)!
   const actions: PersonActions = {
     busy,
-    onEdit: (id, opener) => {
-      const person = shown.data.persons.find((other) => other.id === id)!
-      setForm({ task: { kind: 'edit', person }, opener })
-    },
+    onEdit: (id, opener) => setForm({ task: { kind: 'edit', person: personOf(id) }, opener }),
+    onAddRelative: (id, relation, opener) =>
+      setForm({ task: { kind: 'relative', relation, person: personOf(id), data: shown.data }, opener }),
     onDelete: remove,
   }
 
@@ -144,14 +182,22 @@ export function App() {
         onSave={save}
         onAdd={(opener) => setForm({ task: { kind: 'add', fresh: false }, opener })}
       />
-      <TreeContent key={shown.id} state={shown.state} data={shown.data} added={shown.added} removed={shown.removed} actions={actions} />
+      <TreeContent
+        key={shown.id}
+        state={shown.state}
+        data={shown.data}
+        added={shown.added}
+        removed={shown.removed}
+        kept={shown.kept}
+        actions={actions}
+      />
       {error && <LoadError error={error} onClose={() => setError(null)} />}
       {form && (
         <PersonForm
           task={form.task}
           busy={working}
           opener={form.opener}
-          onSubmit={(input, initial) => submit(form.task, input, initial)}
+          onSubmit={(input, initial, relation) => submit(form.task, input, initial, relation)}
           onCancel={() => setForm(null)}
         />
       )}
