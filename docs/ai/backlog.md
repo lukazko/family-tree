@@ -7,7 +7,7 @@ Pořadí je orientační, analytik může navrhnout změnu. Každá položka se 
 |---|---|---|
 | 001 | Kostra aplikace a nasazení lokálně: prázdná stránka s CSP, běží `npm run dev`, build prochází | hotovo |
 | 002 | Zobrazit ukázkový strom (~100 smyšlených osob) s posunem a přiblížením – ověření knihovny | hotovo |
-| 003 | Kliknutím na osobu se otevře detail s údaji a odkazy na příbuzné | rozpracováno |
+| 003 | Kliknutím na osobu se otevře detail s údaji a odkazy na příbuzné | čeká na uživatele |
 | 011 | Rozvržení zvládne i tři a více partnerů, kruh a řetěz partnerů a opakovanou dvojici (dluh ze 002); dělá se hned po 003, před 004 | plánováno |
 | 004 | Otevřít a uložit rodokmen jako (zatím nešifrovaný) JSON soubor, kontrola platnosti | plánováno |
 | 005 | Založit nový rodokmen a přidat osobu | plánováno |

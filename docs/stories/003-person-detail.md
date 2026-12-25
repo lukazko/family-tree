@@ -1,6 +1,6 @@
 # Story 003 – Detail osoby s odkazy na příbuzné
 
-**Stav:** rozpracováno
+**Stav:** čeká na uživatele
 **Větev:** `story/003-person-detail`
 **Implementátor / recenzent:** developer-a / developer-b
 
@@ -245,7 +245,15 @@ S10 (okno 800 a 600 px): panel i „Zavřít detail“ dostupné, vedle panelu z
 **Neověřeno:** jiné prohlížeče než Edge; ruční ovládání skutečnou myší a klávesnicí; `npm ci` (běžel cizí `preview` z téže složky). Server na portu 4173 tester nespouštěl (běžel už od 12:09) a nechal ho běžet.
 
 ## Návod pro uživatelský test
-(doplní se před předáním uživateli; vychází z testovacích scénářů)
+Otevřete `http://localhost:4173/` (když neběží: `npm run build` a `npm run preview`) v okně širokém aspoň 1000 px.
+
+1. Přibližte na 2. řadu a klikněte na Karla: vpravo se otevře panel, karta má rámeček.
+2. V panelu klikněte na Annu, pak na Petra: u Petra jsou Tomáš a Hana jako polorodí sourozenci.
+3. Táhněte za kartu i za pozadí: strom se posouvá, panel se nemění. Zavřete ho tlačítkem, Esc a klikem do prázdna.
+4. Zobrazte celý strom a klikněte na Alžbětu (4. řada vpravo): strom se posune, aby nebyla pod panelem. Dlouhá poznámka se v panelu posouvá.
+5. Bez myši: Tab na plochu stromu, Enter, Tab na příbuzného, Enter, Esc.
+
+Známá drobnost: otevřete-li panel při zobrazení celého stromu a pak změníte velikost okna, část stromu zůstane pod panelem. „Zobrazit celý strom“ to napraví.
 
 ## Rozhodnutí uživatele
 (schváleno / vráceno + připomínky, datum)
