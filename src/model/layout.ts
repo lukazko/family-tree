@@ -1,5 +1,6 @@
 import ELK from 'elkjs/lib/elk.bundled.js'
 import type { ElkExtendedEdge, ElkNode, ElkPort } from 'elkjs/lib/elk-api'
+import { partnerChains } from './rules'
 import type { Child, FamilyData, Union } from './types'
 
 export const CARD_WIDTH = 150
@@ -47,35 +48,12 @@ const slotX = (slot: number) => slot * (CARD_WIDTH + PARTNER_GAP)
 // Offset of the index-th of several lines attached to one card, never outside of it.
 const spread = (index: number, count: number) => (index - (count - 1) / 2) * Math.min(40, CARD_WIDTH / count)
 
-function buildBlocks({ persons, unions }: FamilyData): Block[] {
-  const partners = new Map<string, string[]>(persons.map((person) => [person.id, []]))
-  for (const union of unions) {
-    const [first, second] = union.partners
-    if (second === undefined) continue
-    partners.get(first)!.push(second)
-    partners.get(second)!.push(first)
-  }
-
-  const placed = new Set<string>()
-  const chain = (start: string) => {
-    const members: string[] = []
-    for (let id: string | undefined = start; id !== undefined; id = partners.get(id)!.find((next) => !placed.has(next))) {
-      members.push(id)
-      placed.add(id)
-    }
-    return members
-  }
-
-  const blocks: Block[] = []
-  // Chains start at an end: somebody with at most one partner.
-  for (const person of persons) {
-    if (!placed.has(person.id) && partners.get(person.id)!.length < 2) {
-      blocks.push({ members: chain(person.id), generation: 0 })
-    }
-  }
+function buildBlocks(data: FamilyData): Block[] {
+  const blocks = partnerChains(data).map((members) => ({ members, generation: 0 }))
   // A third partner, a ring of partners or a repeated couple cannot stand side by side.
-  const couples = blocks.reduce((sum, block) => sum + block.members.length - 1, 0)
-  if (placed.size !== persons.length || couples !== unions.filter((union) => union.partners.length === 2).length) {
+  const placed = blocks.reduce((sum, block) => sum + block.members.length, 0)
+  const couples = placed - blocks.length
+  if (placed !== data.persons.length || couples !== data.unions.filter((union) => union.partners.length === 2).length) {
     throw new Error('Unsupported combination of partnerships')
   }
   return blocks
