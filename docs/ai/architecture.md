@@ -37,7 +37,7 @@ docs/stories/    user stories s AC a výsledky testů
 Zásada: logika (model, io) je nezávislá na UI a pokrytá unit testy.
 
 ## Tok dat při zobrazení
-`sampleFamily` → `loadTree` → `layoutTree` (bloky partnerů, generace, graf pro ELK) → `TreeLayout` (polohy karet a lomené čáry) → `TreeDrawing`. Pohled (`View`: posun a měřítko) drží `TreeView` a mění ho čisté funkce z `viewport.ts`; `null` znamená „celý strom“. Přibližování i oddalování drží bod pod ukazatelem. Jen oddalování polohu po osách omezí (`zoomAt`): strom zůstává v ploše, nebo ji pokrývá, je-li větší, takže na nejmenším měřítku je celý vidět; už odtažený strom se vrací postupně. `storedView` a `viewAfterResize` rozhodují, kdy se pohled zase přizpůsobuje oknu. Volný posun se neomezuje.
+`sampleFamily` → `loadTree` → `layoutTree` (bloky partnerů, generace, graf pro ELK) → `TreeLayout` (polohy karet a lomené čáry) → `TreeDrawing`. Pohled (`View`: posun a měřítko) drží `TreeView` a mění ho čisté funkce z `viewport.ts`; `null` znamená „celý strom“. Přibližování i oddalování drží bod pod ukazatelem. Omezuje se jen měřítko (od „celý strom“ po 2×), poloha ne.
 
 - ELK dostává jen pořadová id a rozměry, žádná data ze souboru.
 - Partneři (řetěz) jsou pro ELK jeden uzel s pevnými porty: nahoře pro rodiče každé osoby, dole pro děti každého partnerství.

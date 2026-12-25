@@ -2,7 +2,12 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
-## 2026-12-25 – Oddalování: kompromis mezi ukotvením a celým stromem
+## 2026-12-25 – Oddalování: návrat k původnímu chování
+- **Kontext:** story 002. Uživatel porovnal kompromis (záznam níže) s původním oddalováním.
+- **Rozhodnutí (uživatel):** vrací se původní oddalování: místo pod ukazatelem drží vždy, poloha se neomezuje. AC14 upraveno.
+- **Důsledky:** na nejmenším měřítku může být část stromu mimo plochu; vrátí ho „Zobrazit celý strom“ nebo `0`. Záznam níže je tím nahrazen.
+
+## 2026-12-25 – Oddalování: kompromis mezi ukotvením a celým stromem (nahrazeno)
 - **Kontext:** story 002. Držet místo pod ukazatelem (AC11) a mít na nejmenším měřítku vždy celý strom (AC14) nejde u okrajů zároveň.
 - **Rozhodnutí (uživatel):** při oddalování místo pod ukazatelem drží; poloha se upraví jen tehdy, když by strom vyjížděl z plochy. Volný posun se neomezuje.
 - **Důsledky:** u okrajů stromu místo pod ukazatelem ujede; na nejmenším měřítku nemusí být strom svisle uprostřed (vycentruje ho „Zobrazit celý strom“ nebo změna velikosti okna).

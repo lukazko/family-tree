@@ -184,25 +184,15 @@ Případy z první a poslední odrážky je potřeba vyřešit dřív, než půj
 
 **Jak ručně vyzkoušet:** `npm ci`, `npm run build`, `npm run preview`, otevřít `http://localhost:4173/` a projít testovací scénáře výše. Celý strom je v úvodním pohledu drobný (měřítko asi 0,2 na šířce 1400 px); ke čtení je potřeba přiblížit. Build hlásí varování o velikosti balíku (kvůli `elkjs`), není to chyba.
 
-### Oprava po testování (závada 1, AC14) a po recenzi kola 3
-**Jak se pohled chová** (`zoomAt` ve `viewport.ts`, rozhodnutí uživatele v bodě 4 výše)
-- Přibližování drží místo pod ukazatelem, jako dřív.
-- Oddalování ho drží také. Po osách se poloha upraví jen tehdy, když by strom vyjížděl z plochy (menší strom zůstává uvnitř s okrajem 16 px, větší ji pokrývá bez mezery).
-- Na nejmenším měřítku je vidět celý strom a další oddalování nic nemění. Vodorovně je uprostřed, svisle může zůstat výš nebo níž, podle toho, kde byl ukazatel.
-- Strom předem odtažený za okraj se vrací postupně během oddalování, úměrně tomu, jak se blíží nejmenší měřítko.
-- Oddálení na stejném místě, kde se přiblížilo, vede přesně stejnou cestou zpět.
-- Po oddálení na mez (s celým stromem v ploše) se pohled při změně velikosti okna znovu přizpůsobí. Tolerance zaokrouhlení zajistí, že krok tam a zpět skončí přesně na „celý strom“.
+### Oddalování (konečný stav, rozhodnutí uživatele v bodě 5 výše)
+Po 1. kole testování se zkoušelo omezovat polohu při oddalování (commity `7875b82` a `58ce762`). Uživatel obě verze porovnal a vrátil původní chování; `viewport.ts` a `TreeView.tsx` jsou shodné se stavem před `7875b82`.
 
-**Co nejde splnit najednou**
-- U okraje stromu místo pod ukazatelem ujede. Platí to i pro reprodukci recenzenta (přiblížit u samého kraje stromu, oddálit u opačného kraje plochy), protože jinak by u kraje vznikla mezera.
-- Strom odtažený daleko se při malém zbývajícím rozsahu měřítka (těsně nad mezí) vrátí velkým skokem, v krajním případě celý v jednom kroku; na mezi musí být vidět.
-- Byl-li strom odtažen až na nejmenším měřítku, oddalování už nic nedělá (měřítko se nemění). Vrátí ho „Zobrazit celý strom“ nebo `0`.
-- Přibližování se neomezuje: přiblížením nad prázdným místem lze strom dostat mimo plochu.
-- Zvětší-li se okno, když je pohled přiblížený nebo odtažený, měřítko může být pod novou mezí: oddalování nedělá nic (nikdy nepřibližuje).
+- Přibližování i oddalování drží místo pod ukazatelem (tlačítka a klávesy kolem středu plochy).
+- Omezuje se jen měřítko: od „celý strom“ po 2×. Na mezi se pohled nemění.
+- Poloha se neomezuje, takže na nejmenším měřítku může být část stromu mimo plochu; vrátí ho „Zobrazit celý strom“ nebo `0`. Ty také obnoví přizpůsobování velikosti okna, které posun nebo změna měřítka vypne.
+- Po zvětšení okna může být měřítko pod novou mezí; oddalování pak nedělá nic (nikdy nepřibližuje).
 
-**Ověřeno:** lint, typecheck, testy (105/105) a build prošly (jen známé varování o velikosti balíku). Na buildu (headless Edge, 1400×900, simulovaná myš): obě reprodukce testera končí s celým stromem v ploše (okraje vlevo/vpravo 19/19 px); po přesunu ukazatele uprostřed stromu jeden krok oddálení ujel o 0,2 px; krok tam a zpět vrátil „celý strom“; po zmenšení okna se strom přizpůsobil; konzole bez hlášení.
-
-**Jak ručně vyzkoušet:** přibližte kolečkem doprostřed stromu, přejeďte jinam nad strom a oddalujte: místo pod ukazatelem má držet, dokud nenarazí na okraj. Na mezi má být vidět celý strom, i po přiblížení v rohu nebo po odtažení tažením.
+**Ověřeno po návratu:** lint, typecheck, testy a build prošly (jen známé varování o velikosti balíku). V prohlížeči znovu neověřeno.
 
 ## Recenze
 
@@ -276,6 +266,7 @@ Posouzen `git show 58ce762` proti bodu 4 v „Rozhodnutí k otevřeným otázká
 2. Tamtéž, „Co nejde splnit najednou“, poslední odrážka, a `src/model/viewport.ts:54-58` – platí jen pro jednorázovou změnu velikosti okna. Při postupném roztahování další událost zjistí, že měřítko je pod mezí a strom je v ploše, a přepne na „celý strom“. Chování je v pořádku, jen popis je neúplný.
 
 ## Výsledek testování
+*Poznámka implementátora: výsledek níže platí pro `58ce762`. Oddalování bylo potom vráceno (bod 5 rozhodnutí, nové znění AC14); údaje o chování oddalování v AC11, AC14, AC21, o testu `viewport.limits.test.ts`, o počtu testů a „Známé meze“ tím neplatí.*
 **Verdikt: PROŠLO** (tester, 2. kolo, 2026-12-25, kód na `58ce762`). Všech 21 kritérií splněno. AC11 a AC14 jsou posouzeny podle rozhodnutí uživatele (bod 4 v „Rozhodnutí k otevřeným otázkám“). Závada 1 z 1. kola je opravená.
 
 Prostředí: Windows 11, headless Edge přes DevTools protokol (1400×900, není-li uvedeno jinak), build z `npm run preview`, vstupy simulované. Pomocné skripty a snímky jsou mimo repozitář.
@@ -338,7 +329,7 @@ V anonymním okně otevřete `http://localhost:4173/`, stiskněte F12 a obnovte 
 
 1. Po načtení vidíte celý strom v 5 řadách a upozornění na smyšlená data.
 2. Najeďte na kartu a točte kolečkem oběma směry; karta zůstane pod ukazatelem. Táhněte za pozadí i za kartu.
-3. Přibližte na maximum v jednom rohu, přejeďte jinam a oddalte na maximum: celý strom je vidět (nemusí být svisle uprostřed; „Zobrazit celý strom“ nebo `0` ho vycentruje).
+3. Točte kolečkem dlouho oběma směry: přiblížení i oddálení se zastaví a strom neodskočí. „Zobrazit celý strom“ nebo `0` vrátí celý strom doprostřed.
 4. Klikněte do plochy (nebo na ni přejděte Tabem) a zkuste šipky, `+`, `-` a `0` na své klávesnici, i bez Shiftu.
 5. Karel Vzorný (2. řada uprostřed): jiné čáry k dětem s Marií a s Annou, Petr jen od Anny a Jindřicha.
 6. Eva (dítě Jana a Jarmily) má přerušovanou čáru; David má přerušovanou od Vojtěcha a Zdenky a plnou od Hany.
@@ -348,11 +339,10 @@ V anonymním okně otevřete `http://localhost:4173/`, stiskněte F12 a obnovte 
 10. Konzole je bez chyb a v záložce Síť jsou jen požadavky na `localhost:4173`.
 
 **Co je záměr, ne chyba:**
-- U okraje stromu místo pod myší při oddalování ujede (jinak by strom nebyl na nejmenším měřítku celý vidět).
-- Daleko odtažený strom se těsně nad mezí oddálení vrátí velkým skokem.
-- Strom odtažený na nejmenším měřítku vrátí jen „Zobrazit celý strom“ nebo klávesa `0`; „Oddálit“ už nic nedělá. Totéž platí, když po přiblížení okno výrazně zvětšíte.
+- Po posunu nebo přiblížení mimo střed může být i při největším oddálení část stromu mimo plochu; vrátí ho „Zobrazit celý strom“ nebo `0`.
+- Když po posunu nebo přiblížení okno výrazně zvětšíte, „Oddálit“ nemusí dělat nic; pomůže totéž.
 
-Posuďte hlavně, zda je strom po přiblížení přehledný, vztahy srozumitelné a chování při oddalování přijatelné.
+Posuďte hlavně, zda je strom po přiblížení přehledný a vztahy srozumitelné.
 
 ## Rozhodnutí uživatele
 (schváleno / vráceno + připomínky, datum)
