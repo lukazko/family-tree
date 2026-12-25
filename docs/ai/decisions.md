@@ -5,7 +5,7 @@ Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – 
 ## 2026-12-25 – Složité partnerské vztahy jsou mimo MVP
 - **Kontext:** story 011 (rozepsaná, nezačatá) měla doplnit zobrazení složitých partnerských vztahů.
 - **Rozhodnutí (uživatel):** pro MVP nejsou důležité a aplikace je nebude umět. Story 011 je odložena.
-- **Důsledky:** omezení v `architecture.md` trvají; rodinu s takovým vztahem (i jen s třemi partnery jedné osoby) nelze zobrazit. Story 004 a 006 ji musí srozumitelně odmítnout.
+- **Důsledky:** omezení v `architecture.md` trvají; rodinu s takovým vztahem (i jen s třemi partnery jedné osoby) nelze zobrazit. Aplikace ji nedovolí vytvořit: úpravy (story 006 a další) nepodporovaný vztah zakážou se srozumitelným vysvětlením a story 004 takový soubor odmítne.
 
 ## 2026-12-25 – Detail osoby: panel nad plochou stromu a „celý strom“
 - **Kontext:** story 003. Panel nesmí při otevření a zavření pohnout stromem, ale „celý strom“ se má vejít vedle něj.
