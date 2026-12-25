@@ -140,7 +140,26 @@ Jakákoli další závislost mimo tabulku vyžaduje nové potvrzení. Zod, `fami
 - Neověřeno: běžné (ne headless) okno prohlížeče, `dev` přímo na portu 5173, Node 22 a 24.
 
 ## Recenze
-(verdikt a výhrady, po kolech)
+### Kolo 1 (developer-b, 2026-12-25): PŘEPRACOVAT
+
+**Povinné**
+1. `package.json:7` – `engines` neodpovídá zamčeným závislostem. `hashery@3.0.6` vyžaduje Node `>=22.18` a `hookified@3.3.1` `>=22.18.0` (obě přes `eslint` → `file-entry-cache` → `flat-cache`), deklarováno je `^22.13.0`. Na Node 22.13–22.17 `npm ci` hlásí `EBADENGINE` (s `engine-strict` selže). Návrh: `^22.18.0 || ^24.0.0 || >=26.0.0`, upravit `package-lock.json` a zdůvodnění v `decisions.md` („průnik požadavků Vite, Vitest a ESLint“ nezahrnuje tranzitivní závislosti).
+2. `config/portGuard.ts:22-35` – vlastní logika pojistky (volba druhé adresy, ukončení procesu) nemá žádný test; `portGuard.test.ts` ověřuje jen `isPortTaken`. Nepokrývá ji ani ruční scénář 4: druhý `npm run dev` narazí na obsazené `::1`, takže ho zastaví už `strictPort`. Pojistku lze smazat a testy i scénáře dál projdou. Návrh: test, kde server naslouchá na `::1`, jiný drží stejný port na `127.0.0.1` a `process.exit` je nahrazen špionem, plus opačný případ (volná adresa, žádné ukončení).
+3. `config/csp.ts:22-29` – volba politiky podle režimu (`context.server ? devCsp : buildCsp`) není testovaná. Prohozené větve by dostaly uvolněnou CSP do buildu a všechny testy by prošly (AC12, AC15; konvence „každá funkce s logikou má unit test“). Návrh: test `cspPlugin`, který zavolá handler s `context.server` i bez něj.
+
+**Doporučené (neblokují)**
+4. `config/csp.ts:18-23` – chybějící `<head>` správně shodí build. Kdyby se ale text `<head>` objevil dřív v komentáři, politika se potichu vloží do komentáře. V dnešním `index.html` to nehrozí; stálo by za to to zmínit v komentáři nebo hlídat testem nad skutečným `index.html`.
+5. `config/portGuard.ts:22` – doplnit do komentáře, proč se kontroluje až po `listening`: kontrola v `configureServer` by při restartu serveru (změna `vite.config.ts`) narazila na vlastní starý server a nabízí se jako zdánlivé zjednodušení.
+6. `config/indexHtml.test.ts:14` – kontrola cizích zdrojů hlídá jen `index.html` a dvojité uvozovky, ne `src/` a CSS (AC14 zatím ověří tester).
+
+**Ověřeno recenzentem** (Windows 11, Node 26.15.1)
+- `lint`, `typecheck`, `test` (8/8), `build` v pracovní kopii a `npm ci`, `build`, `test` na čistém klonu: bez chyb. `dist/index.html` odpovídá AC12, dev stránka má uvolněnou CSP jako první prvek `<head>`.
+- AC10 pro `dev` (port 5199) i `preview` (4173) s cizím programem na `127.0.0.1`, `::1`, `0.0.0.0` a `::`: vždy kód 1. Restart dev serveru po změně konfigurace proběhl bez falešného poplachu.
+- `portGuard.ts` je pro AC10 potřebný (Vite 8 u obsazené druhé adresy nanejvýš varuje) a funkčně správný. Výpis adresy před chybou je přijatelný.
+- `pool: 'vmThreads'` je oprávněný: s cestou `c:\…` selžou `forks` i `threads` (4/4 sady), `vmThreads` projde.
+- TypeScript 6 je správně: `typescript-eslint` vyžaduje `<6.1.0`.
+- CSP a cizí zdroje: bez výhrad. Nic nad rámec story kromě zdůvodněné pojistky portu.
+- Neověřováno: chování v prohlížeči (AC7, AC9, AC13), Node 22 a 24.
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
