@@ -57,11 +57,14 @@ export function relativesOf({ persons, unions }: FamilyData, id: string): Relati
   const fullIds = new Set(parentUnions.flatMap((union) => union.children.map((child) => child.id)))
 
   return {
-    parents: parentUnions.map((union) => ({
-      unionId: union.id,
-      adopted: union.children.find((child) => child.id === id)!.type === 'adopted',
-      parents: union.partners.map(get),
-    })),
+    // Biological parents first.
+    parents: parentUnions
+      .map((union) => ({
+        unionId: union.id,
+        adopted: union.children.find((child) => child.id === id)!.type === 'adopted',
+        parents: union.partners.map(get),
+      }))
+      .sort((a, b) => Number(a.adopted) - Number(b.adopted)),
     siblings: byDate(
       [...siblingIds].map((sibling) => ({ person: get(sibling), half: !fullIds.has(sibling) })),
       ({ person }) => person.birth?.date,

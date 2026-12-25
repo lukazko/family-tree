@@ -32,8 +32,8 @@ describe('relativesOf', () => {
   it('keeps biological and adoptive parents apart (AC7)', () => {
     expect(of('david')).toEqual({
       parents: [
-        { adopted: true, ids: ['vojtech', 'zdenka'] },
         { adopted: false, ids: ['hana'] },
+        { adopted: true, ids: ['vojtech', 'zdenka'] },
       ],
       siblings: ['michal'],
       partnerships: [{ partner: 'monika', married: '2001', children: ['samuel', 'ema', 'kamil'] }],
@@ -43,7 +43,7 @@ describe('relativesOf', () => {
 
   it('marks half-siblings and leaves out step-siblings (AC8)', () => {
     expect(of('petr').siblings).toEqual(['tomas half', 'hana half'])
-    expect(of('tomas').siblings).toEqual(['petr half', 'jan half', 'eliska half', 'vojtech half', 'hana'])
+    expect(of('tomas').siblings).toEqual(['jan half', 'eliska half', 'petr half', 'vojtech half', 'hana'])
   })
 
   it('marks an adopted child in its partnership', () => {
