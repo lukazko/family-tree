@@ -1,0 +1,175 @@
+# Story 002 – Ukázkový strom s posunem a přiblížením
+
+**Stav:** rozpracováno (před vývojem je potřeba schválit závislost, viz „Otevřené otázky“)
+**Větev:** `story/002-sample-tree-pan-zoom`
+**Implementátor / recenzent:** developer-b / developer-a
+
+## Příběh
+Jako uživatel chci po otevření aplikace vidět celý ukázkový rodokmen se zhruba 100 smyšlenými osobami a pohybovat se v něm posunem a přiblížením, abych posoudil, jestli je takové zobrazení přehledné a vyhovuje i pro složitější rodinné vztahy.
+
+## Rozsah
+V přískoku:
+- typy datového modelu podle `data-model.md` a ukázková data zabudovaná v aplikaci,
+- rozvržení a vykreslení celého stromu najednou (karty osob, spojnice partnerů a dětí),
+- posun a přiblížení myší, tlačítky a klávesnicí, tlačítko „Zobrazit celý strom“,
+- ověření knihovny pro rozvržení (jen té, kterou uživatel schválí).
+
+**Není v přískoku:** detail osoby a jakákoli reakce na kliknutí na osobu (003), otevírání a ukládání souborů a validace schématem (004), úpravy a přidávání osob (005, 006), šifrování (007), vyhledávání, zvýraznění a centrování na osobu (008), nasazení na Pages (009), tisk, export, dotykové ovládání a mobilní zobrazení (010). Také žádné sbalování větví, volba „hlavní osoby“, fotky, animace a minimapa.
+
+## Ukázková data
+Formát podle `data-model.md`, `version: 1`. Všechna jména, místa a data jsou smyšlená.
+- 95 až 110 osob, 5 generací, jeden souvislý strom.
+- Upřesnění formátu (implementátor je doplní do `data-model.md`): povinné je jen `id`; ostatní pole smějí chybět nebo být prázdná; `sex` je `M`, `F` nebo chybí; `unions[].partners` má 1 nebo 2 id (1 = druhý rodič není znám); tatáž osoba smí být dítětem ve dvou partnerstvích (biologickém a adoptivním).
+
+Povinné případy (jména se musí shodovat, odkazují na ně scénáře; ostatní osoby doplní implementátor):
+
+| Kód | Případ | Osoby |
+|---|---|---|
+| P1 | Dva sňatky jedné osoby, polorodí sourozenci | Karel Vzorný: partnerky Marie a Anna, s každou alespoň 2 děti |
+| P2 | Nevlastní sourozenci bez společného rodiče | Anna má z předchozího partnerství syna Petra |
+| P3 | Adopce, biologičtí rodiče neuvedeni | Eva Vzorná, adoptovaná párem |
+| P4 | Adopce se známou biologickou matkou | David: biologické partnerství s jediným rodičem a adoptivní partnerství s jiným párem |
+| P5 | Neznámý druhý rodič | Božena Vzorná s dítětem Aloisem |
+| P6 | Neúplná data | osoba bez jména (jen příjmení), osoba bez jakéhokoli data, datum `about 1890` (Josef Vzorný, nejstarší generace), datum `1921-05`, úmrtí bez narození |
+| P7 | Dlouhé jméno | jméno a příjmení dohromady alespoň 40 znaků |
+| P8 | Text vypadající jako HTML | Ota s příjmením `<b>Zkouška</b>` |
+| P9 | Pár bez dětí, partnerství bez sňatku | libovolné osoby |
+
+Typ `step` se v datech nepoužívá (nevlastní vztahy vyplývají z partnerství); jeho význam se upřesní ve story 006.
+
+## Pravidla zobrazení
+- Karta osoby: jméno, příjmení, roky života. Rok je z data narození a úmrtí; `about 1890` se zobrazí jako `asi 1890`.
+  - obě data: `1921 – 1990`, jen narození: `* 1921`, jen úmrtí: `† 1990`, žádné: řádek zůstane prázdný.
+- Chybí-li jméno i příjmení: `Neznámé jméno`; chybí-li jedno z nich, zobrazí se to druhé.
+- Příliš dlouhé jméno se zkrátí třemi tečkami; celé je v bublině po najetí myší.
+- Muž, žena a neuvedené pohlaví se liší vzhledem karty (rozlišení nesmí stát jen na barvě, nebo musí být barvy odlišitelné i ve stupních šedi).
+- Adopce: přerušovaná spojnice. Legenda na stránce vysvětluje plnou a přerušovanou čáru.
+
+## Akceptační kritéria
+
+**Zobrazení**
+- AC1: Po otevření adresy z `preview` se do 3 sekund zobrazí pod nadpisem „Rodokmen“ strom, celý se vejde do plochy pro strom a je vycentrovaný. Věta o prázdné aplikaci zmizela a je vidět text, že jde o smyšlená ukázková data.
+- AC2: Každá osoba z ukázkových dat je ve stromu právě jednou; dat je 95 až 110 osob v 5 generacích.
+- AC3: Ukázková data obsahují všechny případy P1–P9 a neobsahují odkaz na neexistující id ani duplicitní id.
+- AC4: Žádné dvě karty se nepřekrývají a žádná spojnice nevede přes kartu.
+- AC5: Partneři jsou ve stejné řadě vedle sebe (u osoby se dvěma partnery je tato osoba mezi nimi) a děti jsou níže než oba rodiče.
+- AC6: Z každého partnerství vedou spojnice jen k jeho dětem, takže u P1 lze poznat, které dítě je s Marií a které s Annou, a u P2, že Petr není Karlův biologický syn.
+- AC7: Adoptivní vztah (P3, P4) má přerušovanou spojnici, biologický plnou; David má obě. Legenda to vysvětluje.
+- AC8: Karty zobrazují jméno a roky podle „Pravidel zobrazení“ (ověřitelné na P6 a P7); nikde se neobjeví `undefined`, `null` ani `about`.
+- AC9: U P8 je vidět doslova text `<b>Zkouška</b>`, nic není tučné.
+
+**Ovládání**
+- AC10: Tažením levým tlačítkem v ploše stromu (i nad kartou) se strom posouvá a neoznačuje se text.
+- AC11: Kolečko myši přibližuje a oddaluje kolem místa pod ukazatelem; stránka se přitom neposouvá ani nemění měřítko prohlížeče.
+- AC12: Tlačítka „Přiblížit“, „Oddálit“ a „Zobrazit celý strom“ fungují a jsou ovladatelná klávesnicí (Tab, Enter, mezerník).
+- AC13: Když má plocha stromu fokus (viditelně zvýrazněný), šipky posouvají, `+` a `-` mění měřítko a `0` zobrazí celý strom.
+- AC14: Přiblížení má meze: největší měřítko je 2× (100 % = základní velikost karty), nejmenší je takové, aby byl vždy vidět celý strom. Po dosažení meze se pohled dál nemění ani neujíždí.
+- AC15: Při 100 % jsou jména čitelná (písmo alespoň 14 px).
+
+**Bezpečnost a kvalita**
+- AC16: V konzoli na adrese z `preview` není po načtení ani během ovládání žádná chyba ani porušení CSP. CSP v `dist/index.html` je beze změny oproti story 001.
+- AC17: Po načtení ani během ovládání neodejde žádný požadavek mimo `localhost:4173`.
+- AC18: V `src/` není `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `dangerouslySetInnerHTML` ani d3 `.html(`, a nová knihovna nedostává data jako HTML ani nevytváří z nich obsah stránky.
+- AC19: Selže-li výpočet rozvržení, místo prázdné plochy se zobrazí „Strom se nepodařilo zobrazit.“ (ověřuje se testem).
+- AC20: `npm run lint`, `typecheck`, `test` a `build` projdou; nové závislosti jsou jen schválené, v přesné verzi, a `engines` stále odpovídá lockfile.
+- AC21: `decisions.md` zdůvodňuje volbu knihovny (včetně výsledku ověření a licence); `architecture.md`, `data-model.md`, `conventions.md` a `backlog.md` odpovídají stavu.
+
+## Testovací scénáře
+V PowerShellu (pokud odmítne `npm`, pište `npm.cmd`):
+
+```powershell
+cd c:\Users\lukas\github-local\family-tree
+npm ci
+npm run build
+npm run preview
+```
+
+V anonymním okně otevřete `http://localhost:4173/`, stiskněte F12 (Konzole) a obnovte stránku.
+
+1. **Celý strom** (AC1, AC2, AC4, AC5) – po načtení → vidíte celý strom v 5 řadách s nadpisem a upozorněním na smyšlená data. Po přiblížení a projití stromu se nikde nepřekrývají karty, čáry nevedou přes karty a partneři jsou vedle sebe.
+2. **Posun** (AC10) – táhněte za pozadí i za kartu → strom se posouvá, text se neoznačuje, kliknutí na kartu nic neotevře.
+3. **Kolečko** (AC11, AC15) – najeďte na jednu kartu a přibližujte → karta zůstává pod ukazatelem, stránka se neposouvá, jména jsou čitelná.
+4. **Meze** (AC14) – točte kolečkem dlouho oběma směry → přiblížení i oddálení se zastaví, strom neodskočí.
+5. **Tlačítka** (AC12) – posuňte strom mimo obrazovku a stiskněte „Zobrazit celý strom“ → vrátí se. Totéž vyzkoušejte jen klávesnicí.
+6. **Klávesy** (AC13) – Tabem přejděte na plochu stromu; šipky, `+`, `-`, `0` → posun, přiblížení, celý strom.
+7. **Vztahy** (AC6, AC7) – najděte Karla Vzorného: děti s Marií a s Annou jdou z různých spojnic; Petr je jen Annin. U Evy je přerušovaná čára, u Davida přerušovaná od adoptivních rodičů a plná od biologické matky.
+8. **Neúplná data** (AC8) – najděte Josefa (`asi 1890`), Boženu s Aloisem (jen jeden rodič), osobu bez dat, osobu jen s příjmením a dlouhé jméno (bublina ukáže celé).
+9. **HTML jako text** (AC9) – u Oty je vidět `<b>Zkouška</b>` i se špičatými závorkami.
+10. **Zmenšené okno** (okrajový případ) – zmenšete okno a stiskněte „Zobrazit celý strom“ → strom se přizpůsobí, tlačítka zůstávají dostupná.
+11. **Konzole a síť** (AC16, AC17) – po scénářích 1–10 je konzole bez chyb a v záložce Síť jsou jen požadavky na `localhost:4173`.
+
+Ověřuje tester testy a čtením souborů: úplnost dat (AC2, AC3), překryvy a geometrie (AC4, AC5), zdrojové soubory (AC18), chyba rozvržení (AC19), příkazy a závislosti (AC20), dokumentace (AC21).
+
+## Technický návrh (stručně)
+
+### Volba knihovny
+Analytik nemá přístup na web a žádná z knihoven není v `node_modules`. **Všechny údaje o knihovnách v této části jsou z paměti a neověřené** (licence, závislosti, údržba, chování).
+
+| | A: `family-chart` + D3 (původní plán) | B: `elkjs` + vlastní vykreslení v Reactu (doporučeno) | C: vlastní rozvržení bez závislosti |
+|---|---|---|---|
+| Co dělá knihovna | rozvržení, karty, posun a zoom | jen výpočet souřadnic a tras čar | nic |
+| Licence (neověřeno) | `family-chart` MIT, D3 ISC | EPL-2.0 (slabý copyleft) | – |
+| Tranzitivní závislosti (neověřeno) | přes `d3` asi 30 balíčků `d3-*` a `internmap`, `delaunator`, `robust-predicates`, `commander`, `iconv-lite`, `safer-buffer`, `rw` | žádné | žádné |
+| Údržba (neověřeno) | malý projekt, v zásadě jeden autor | projekt navázaný na Eclipse ELK, udržovaný | jen my |
+| Data jen jako text | **riziko:** karty se podle paměti skládají jako HTML řetězce (`innerHTML`, d3 `.html()`) | vyhovuje: knihovna dostane jen id a rozměry, texty vykreslí React | vyhovuje |
+| CSP | **riziko:** atributy `style` v HTML řetězcích politika zablokuje | očekává se bez problémů; ověřit, že balík nepoužívá `eval` / `new Function` | vyhovuje |
+| Celý strom najednou | **riziko:** zobrazuje předky a potomky jedné „hlavní osoby“, ne celý příbuzenský graf | ano, obecný graf | ano |
+| Další | adopci asi nerozlišuje; vlastní formát dat (nutný převod) | velký balík (řádově 1,5 MB před kompresí); řazení partnerů je potřeba ošetřit | více práce a vyšší riziko nepřehledných čar; nemusí se vejít do přískoku |
+| Node `engines` (neověřeno) | D3 `>=12`, slučitelné | bez omezení nebo slučitelné | – |
+
+**Doporučení: B.** Plně splňuje pravidlo o datech jako textu, přidává jeden balíček a umí zobrazit celý graf. `architecture.md` uvádí `family-chart` jako plán „ověřit prototypem“; u A ale hrozí rozpor s neporušitelným pravidlem 5. Jiné knihovny (`@dagrejs/dagre`, `relatives-tree`) nedoporučuji: první hůře řídí umístění partnerů, druhá má podle paměti užší model vztahů.
+
+Posun a přiblížení: vlastní (ukazatelové události a atribut `transform` na SVG skupině), bez `d3-zoom`.
+
+### Ověření na začátku vývoje (před instalací do projektu)
+1. `npm view <balíček> version license dependencies engines time repository` – licence, závislosti, datum posledního vydání.
+2. `npm pack <balíček>` do dočasné složky mimo repozitář, rozbalit a v distribučních souborech hledat `eval(`, `new Function`, `innerHTML`, `.html(`, `insertAdjacentHTML`, `setAttribute('style'`, `fetch(`, `XMLHttpRequest`, `importScripts`, `new Worker`. Každý nález posoudit, zda se při našem použití spustí.
+3. Po instalaci: build a `preview` s malým grafem – konzole bez porušení CSP; `engines` celého lockfile.
+4. Spike rozvržení na P1, P2 a P4 (orientačně do 2 hodin): splnitelnost AC4–AC6.
+
+**Když knihovna nevyhoví:** neoslabovat CSP ani pravidla a neobcházet je úpravou cizího kódu. Balíček odinstalovat, výsledek zapsat do `decisions.md` a vrátit projektovému manažerovi. Bez dalšího schválení je možná jen varianta C; každá jiná knihovna vyžaduje nový souhlas uživatele. Pokud se C nevejde do rozumného rozsahu, navrhnout rozdělení (viz níže).
+
+### Návrh pro variantu B
+- `src/model/types.ts` – typy `Person`, `Union`, `FamilyData`.
+- `src/model/sampleFamily.ts` – ukázková data.
+- `src/model/format.ts` – jméno a roky na kartě (čisté funkce s testy).
+- `src/model/layout.ts` – převod dat na graf a volání ELK, výstup jsou jen souřadnice. Doporučení: partnery (i více partnerů jedné osoby) sloučit do jednoho bloku s pevným pořadím, ELK rozvrhne bloky ve vrstvách s pravoúhlými čarami; tím se splní AC5. Import `elkjs/lib/elk.bundled.js`, bez samostatného workeru.
+- `src/model/viewport.ts` – výpočet posunu, měřítka a mezí (čisté funkce s testy).
+- `src/ui/` – `TreeView` (SVG v JSX), ovládací tlačítka, legenda, texty v `strings.ts`, styly v CSS. `App.test.tsx` upravit (zmizí text o prázdné aplikaci).
+- Datový model: struktura se nemění, `version` zůstává 1; doplnit upřesnění ze sekce „Ukázková data“.
+
+**Rizika**
+- `config/indexHtml.test.ts` zakazuje v `src/` jakoukoli adresu `http(s)://`, i jmenný prostor SVG. SVG v JSX atribut `xmlns` nepotřebuje, takže test má zůstat beze změny. Je-li přesto nutný `createElementNS`, doplnit do testu úzkou výjimku jen pro přesný řetězec `http://www.w3.org/2000/svg`, neoslabovat ho plošně.
+- Inline `style` v HTML politika zablokuje; polohu nastavovat atributy SVG (`transform`, `x`, `y`), vzhled v CSS souborech.
+- Posluchač kolečka musí být registrován s `passive: false`, jinak nelze zabránit posunu stránky (AC11).
+- SVG neumí zalamovat ani zkracovat text samo; zkracování řešit funkcí v `format.ts`.
+- Celý strom o 100 osobách bude v úvodním pohledu drobný a jména nečitelná; je to očekávané, čitelnost se požaduje při 100 % (AC15).
+- EPL-2.0: distribuovaná aplikace má uvést licenci knihovny (soubor s licencemi třetích stran); dořešit nejpozději ve story 009.
+
+**Velikost:** story je na horní hranici jednoho přískoku. Ukáže-li spike, že se nevejde, rozdělit na **002a** (celý strom, P1–P9, posun tažením, kolečko a „Zobrazit celý strom“: AC1–AC11, AC14–AC21) a **002b** (tlačítka přiblížení a ovládání klávesami: AC12 v plném rozsahu, AC13). Rozdělení schvaluje uživatel.
+
+## Bezpečnostní poznámky
+- Pouze smyšlená data v repozitáři; nepřebírat jména ani údaje skutečných příbuzných.
+- Texty z dat jdou do stránky jen přes JSX (text a `<title>` v SVG), nikdy jako HTML. P8 to hlídá i do budoucna, kdy data přijdou ze souboru (004).
+- Nová běhová závislost uvidí rodinná data jen v rozsahu, který jí aplikace předá; u varianty B dostane pouze id a rozměry.
+- CSP se nemění. Síťové chování ověřovat na buildu, ne na vývojovém serveru.
+
+## Otevřené otázky
+1. **Schválení závislosti:** B (`elkjs`, EPL-2.0, doporučeno), A (`family-chart` + `d3`), nebo C (bez závislosti)? Bez odpovědi se nic neinstaluje.
+2. **Podoba zobrazení:** story předpokládá, že chcete vidět všechny osoby najednou. Stačil-li by vám pohled „předci a potomci vybrané osoby“, byl by strom přehlednější a zvýšila by se vhodnost varianty A; kritéria AC1, AC2 a výběr knihovny by se změnily.
+
+## Implementační poznámky
+(vyplní vývojář)
+
+## Recenze
+(verdikt a výhrady, po kolech)
+
+## Výsledek testování
+| AC | Verdikt | Důkaz |
+|---|---|---|
+
+## Návod pro uživatelský test
+(doplní se po testování; vychází ze scénářů výše)
+
+## Rozhodnutí uživatele
+(schváleno / vráceno + připomínky, datum)
