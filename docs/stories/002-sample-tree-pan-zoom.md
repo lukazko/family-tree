@@ -262,6 +262,18 @@ AC14 je při oddalování splněno: na mezi je pohled „celý strom“ a dál s
 3. `src/model/viewport.ts:45` – „bez skoku“ neplatí vždy: poblíž meze (přiblížení o 1 %, posun o 3000 px, oddálení o 1 %) se pohled v jednom kroku vrátí o celých 3000 px. Může nastat s touchpadem. Buď omezit posun na krok, nebo upřesnit dokumentaci (`docs/ai/architecture.md`, implementační poznámky).
 4. `src/model/viewport.test.ts` – testy „shows the whole tree…“ pokrývají obě reprodukce testera. Chybí test, že oddálení po pohybu ukazatele drží místo pod ním (podle řešení bodu 1) a že jeden krok tam a zpět skončí přesně na „celý strom“. Test „gets there in steps…“ jen opakuje vzorec implementace a jeho `while` se při chybě nezastaví; návrh: omezit počet kroků. Návrat na `null` (`TreeView.tsx:35-37`) nemá žádný test.
 
+### Kolo 4 (po rozhodnutí uživatele, developer-a, 2026-12-25): SCHVÁLENO
+
+Posouzen `git show 58ce762` proti bodu 4 v „Rozhodnutí k otevřeným otázkám“. Lint, typecheck, testy (105/105) a build prošly (jen známé varování o velikosti balíku).
+
+- Rozhodnutí je splněno: oddalování drží místo pod ukazatelem, polohu po osách upraví jen u okraje nebo u stromu už odtaženého z plochy, na nejmenším měřítku je strom celý v ploše a volný posun se neomezuje.
+- Výhrady 1–4 z kola 3 jsou vyřešené (ukotvení, tolerance zaokrouhlení, postupný návrat, testy včetně `storedView` a `viewAfterResize`).
+- Známé meze (ujetí u okraje, velký skok těsně nad mezí, strom odtažený na nejmenším měřítku) odpovídají kódu, jsou popsané v implementačních poznámkách a nelze je jednoduše odstranit bez porušení jiného požadavku.
+
+**Drobnosti (neblokují)**
+1. `docs/stories/002-sample-tree-pan-zoom.md`, „Návod pro uživatelský test“ (úvodní věta a bod 3) – stále mluví o závadě 1 jako o neopravené. Upravit po přetestování, než půjde k uživateli, a zmínit ujetí u okraje.
+2. Tamtéž, „Co nejde splnit najednou“, poslední odrážka, a `src/model/viewport.ts:54-58` – platí jen pro jednorázovou změnu velikosti okna. Při postupném roztahování další událost zjistí, že měřítko je pod mezí a strom je v ploše, a přepne na „celý strom“. Chování je v pořádku, jen popis je neúplný.
+
 ## Výsledek testování
 **Verdikt: VRÁTIT VÝVOJÁŘI** (tester, 2026-12-25, kód na `b05d79e`). 20 kritérií splněno, **AC14 nesplněno**.
 
