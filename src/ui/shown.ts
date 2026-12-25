@@ -17,6 +17,12 @@ export interface Shown {
   unsaved: boolean
   /** The person added last. */
   added?: Selection
+  /** Somebody was changed or deleted. */
+  edited?: boolean
+  /** A new object after every deletion. */
+  removed?: object
+  /** Who got a relative last: their card stays in view. */
+  kept?: Selection
 }
 
 export const initialShown: Shown = {
@@ -41,13 +47,37 @@ export function addedShown(
   return { ...base, data, state: { status: 'ready', tree }, unsaved: true, added: { id } }
 }
 
+/** The layout does not depend on what is written about a person, so the tree stays. */
+export const editedShown = (previous: Shown, data: FamilyData): Shown => ({
+  ...previous,
+  data,
+  unsaved: true,
+  edited: true,
+})
+
+export const deletedShown = (previous: Shown, data: FamilyData, tree: TreeLayout): Shown => ({
+  ...editedShown(previous, data),
+  state: { status: 'ready', tree },
+  removed: {},
+})
+
+/** The detail of the person who got the relative stays open. */
+export const relativeShown = (previous: Shown, data: FamilyData, tree: TreeLayout, id: string): Shown => ({
+  ...previous,
+  data,
+  state: { status: 'ready', tree },
+  unsaved: true,
+  kept: { id },
+})
+
 export const savedShown = (previous: Shown): Shown => ({ ...previous, unsaved: false })
 
-export function sourceText({ origin, fileName, added }: Shown): string {
+export function sourceText({ origin, fileName, added, edited, kept }: Shown): string {
   if (origin === 'file') return strings.openedFile(fileName!)
   if (origin === 'new') return strings.newTreeNotice
-  // Saving keeps `added`: the sample stays mixed with what the user typed.
-  return added ? strings.extendedSampleNotice : strings.sampleNotice
+  // Saving keeps the marks: the sample stays mixed with what the user typed.
+  if (edited) return strings.editedSampleNotice
+  return added || kept ? strings.extendedSampleNotice : strings.sampleNotice
 }
 
 /** Whether work may be thrown away: without any there is nothing to ask about. */

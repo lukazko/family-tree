@@ -1,6 +1,6 @@
 // Turns the values of the person form into a new person of the family.
-import { MAX_BYTES, MAX_PERSONS } from './parse'
-import { serializeFamily } from './serialize'
+import { MAX_PERSONS } from './parse'
+import { fitsInFile } from './serialize'
 import type { FamilyData, LifeEvent, Person, Sex } from './types'
 
 /** The values of the form, exactly as typed. */
@@ -57,10 +57,22 @@ export function normalizeDate(input: string): string {
   return text
 }
 
-const optional = (value: string) => value.trim() || undefined
+/** A stored date written the Czech way for the form; any other text is returned as it is. */
+export function inputDate(date: string): string {
+  const match = /^(about )?(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(date)
+  if (!match) return date
+  const [, approximate, year, month, day] = match
+  if (!inRange(month, 12) || !inRange(day, 31)) return date
+  let text = year
+  if (day) text = `${Number(day)}. ${Number(month)}. ${year}`
+  else if (month) text = `${Number(month)}/${year}`
+  return approximate ? `asi ${text}` : text
+}
+
+export const optional = (value: string) => value.trim() || undefined
 
 // Leaves out what was not filled in, the same way as reading a file does.
-function compact<T extends object>(object: T): T {
+export function compact<T extends object>(object: T): T {
   return Object.fromEntries(Object.entries(object).filter(([, value]) => value !== undefined)) as T
 }
 
@@ -108,6 +120,6 @@ export function addPerson(
     persons: [...persons, toPerson(input, id)],
     unions: family?.unions ?? [],
   }
-  if (new TextEncoder().encode(serializeFamily(data)).length > MAX_BYTES) return { ok: false, error: 'tooLarge' }
+  if (!fitsInFile(data)) return { ok: false, error: 'tooLarge' }
   return { ok: true, data, id }
 }

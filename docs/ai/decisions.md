@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
+## 2026-12-25 – Úprava, smazání a přidání příbuzných
+- **Kontext:** story 006.
+- **Rozhodnutí (uživatel):** smazat lze kohokoli kromě poslední osoby i s vazbami; pojmenovaná osoba musí mít jméno nebo příjmení i po úpravě; data se ve formuláři ukazují česky; typ „nevlastní“ se nenabízí; druhý rodič patří všem dětem partnerství; nový partner se rodičem dosavadních dětí nestane; po přidání příbuzného zůstane otevřený detail původní osoby; úpravy a příbuzní jsou jedna story (spojeno s 013).
+- **Rozhodnutí (implementace):** dvakrát zapsanou položku hledá vlastní krátký průchod textem (bez závislosti). Úprava porovnává hodnoty formuláře s předvyplněnými, ne s uloženou osobou. Jedinou osobu a neúspěšné rozvržení po smazání hlásí `window.alert`, protože žádný formulář otevřený není.
+- **Důsledky:** do story 014 se chybná vazba opravuje smazáním a novým přidáním osoby.
+
 ## 2026-12-25 – Nový rodokmen, přidání osoby a neuložené změny
 - **Kontext:** story 005.
 - **Rozhodnutí (uživatel):** formulář má všechna zobrazovaná pole; povinné je jméno nebo příjmení; česká data se převádějí, jiný text zůstává; před zahozením se ptá standardní okno prohlížeče; oprava a mazání až ve story 006.

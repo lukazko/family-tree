@@ -31,6 +31,15 @@ describe('readFamilyFile', () => {
     expect(await codeOf(new Blob(['']))).toBe('notJson')
   })
 
+  it('rejects an item written twice and names it', async () => {
+    const twice = family.replace('"unions":[]', '"unions":[],"unions":[]')
+
+    expect(await readFamilyFile(new Blob([twice]))).toEqual({
+      ok: false,
+      error: { code: 'duplicateField', field: 'unions' },
+    })
+  })
+
   it('rejects a file over 5 MB without reading it', async () => {
     const huge = {
       size: MAX_BYTES + 1,

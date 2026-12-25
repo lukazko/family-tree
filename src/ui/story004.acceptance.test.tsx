@@ -9,6 +9,7 @@ import { serializeFamily } from '../model/serialize'
 import type { FamilyData } from '../model/types'
 import { errorMessage } from './errorMessage'
 import { PersonPanel } from './PersonPanel'
+import { noActions } from './testActions'
 import { openFamily } from './treeState'
 
 const examples = import.meta.glob<string>('../../examples/004/*.json', { query: '?raw', import: 'default', eager: true })
@@ -23,7 +24,7 @@ const open = async (text: string) => {
 const panels = (data: FamilyData) =>
   data.persons.map((person) =>
     renderToStaticMarkup(
-      <PersonPanel data={data} selection={{ id: person.id }} onSelect={() => {}} onClose={() => {}} />,
+      <PersonPanel data={data} selection={{ id: person.id }} onSelect={() => {}} onClose={() => {}} actions={noActions} />,
     ),
   )
 

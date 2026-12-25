@@ -5,6 +5,7 @@ import { sampleFamily } from '../model/sampleFamily'
 import { App } from './App'
 import { strings } from './strings'
 import { TreeContent } from './TreeContent'
+import { noActions } from './testActions'
 import { loadTree } from './treeState'
 
 describe('App', () => {
@@ -18,7 +19,7 @@ describe('App', () => {
 
 describe('TreeContent', () => {
   const render = (state: Awaited<ReturnType<typeof loadTree>>) =>
-    renderToStaticMarkup(<TreeContent state={state} data={sampleFamily} />)
+    renderToStaticMarkup(<TreeContent state={state} actions={noActions} data={sampleFamily} />)
 
   it('says so when the layout cannot be computed', async () => {
     const state = await loadTree(sampleFamily, () => Promise.reject(new Error('boom')))

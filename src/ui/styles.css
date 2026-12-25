@@ -240,6 +240,21 @@ button {
   outline: 3px solid #1a6fd4;
 }
 
+.person-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.person-actions p {
+  flex-basis: 100%;
+}
+
+.person-actions button[aria-disabled='true'] {
+  opacity: 0.5;
+}
+
 .person-panel section {
   margin-top: 1rem;
 }
@@ -337,6 +352,43 @@ button {
 .person-form fieldset label {
   flex: 1;
   min-width: 10rem;
+}
+
+.person-form .choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem;
+  width: 100%;
+}
+
+.person-form .choice label {
+  display: inline;
+  flex: none;
+  min-width: 0;
+}
+
+.person-form .choice .hint {
+  flex-basis: 100%;
+}
+
+.person-form .choice input {
+  width: auto;
+}
+
+.person-form .choice input[aria-disabled='true'],
+.person-form .choice input[aria-disabled='true'] + label {
+  opacity: 0.5;
+}
+
+.person-form .married {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.person-form ul {
+  margin: 0;
 }
 
 .person-form input,

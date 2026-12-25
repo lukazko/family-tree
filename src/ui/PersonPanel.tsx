@@ -1,12 +1,24 @@
-import { useEffect, useId, useRef, type Ref } from 'react'
+import { Fragment, useEffect, useId, useRef, type Ref } from 'react'
+import { relationOptions, type ParentType, type RelativeKind } from '../model/addRelative'
 import { formatDate, fullName, lifeYears } from '../model/format'
 import { relativesOf } from '../model/relatives'
 import type { FamilyData, LifeEvent, Person } from '../model/types'
+import { reasonText } from './reasonText'
 import { strings } from './strings'
 
 /** A new object for every opening, so that choosing a person again also moves the focus. */
 export interface Selection {
   id: string
+}
+
+/** What can be done with the person of the detail. */
+export interface PersonActions {
+  /** While a tree is being prepared nothing else can be started. */
+  busy: boolean
+  /** `opener` gets the focus back from the form. */
+  onEdit: (id: string, opener: HTMLElement) => void
+  onDelete: (id: string) => void
+  onAddRelative: (id: string, relation: RelativeKind, opener: HTMLElement) => void
 }
 
 const date = (text: string) => formatDate(text, strings.about, strings.months)
@@ -27,15 +39,63 @@ function Relative({ person, note, onSelect }: { person: Person; note?: string; o
   )
 }
 
+const TYPES: ParentType[] = ['biological', 'adopted']
+
+// The buttons for adding relatives. One that cannot be used stays in reach and says why next to it.
+function AddRelatives({ data, id, actions }: { data: FamilyData; id: string; actions: PersonActions }) {
+  const parentId = useId()
+  const partnerId = useId()
+  const { parent, partner } = relationOptions(data, id)
+  // Set only when neither type of parent can be added.
+  const parentReasons = TYPES.flatMap((type) => {
+    const option = parent[type]
+    return option.allowed ? [] : [`${strings.form.parentTypes[type]}: ${reasonText(option, type)}`]
+  })
+  const reasons: Partial<Record<RelativeKind, { id: string; texts: string[] }>> = {
+    ...(parentReasons.length === TYPES.length && { parent: { id: parentId, texts: parentReasons } }),
+    ...(!partner.allowed && { partner: { id: partnerId, texts: [strings.tooManyPartners] } }),
+  }
+  const buttons: [RelativeKind, string][] = [
+    ['parent', strings.addParent],
+    ['partner', strings.addPartner],
+    ['child', strings.addChild],
+  ]
+
+  return buttons.map(([relation, label]) => {
+    const reason = reasons[relation]
+    const unavailable = actions.busy || Boolean(reason)
+    return (
+      <Fragment key={relation}>
+        <button
+          type="button"
+          aria-disabled={unavailable}
+          aria-describedby={reason?.id}
+          onClick={(event) => {
+            if (!unavailable) actions.onAddRelative(id, relation, event.currentTarget)
+          }}
+        >
+          {label}
+        </button>
+        {reason && (
+          <p id={reason.id} className="hint">
+            {reason.texts.join(' ')}
+          </p>
+        )}
+      </Fragment>
+    )
+  })
+}
+
 interface Props {
   data: FamilyData
   selection: Selection
   onSelect: (id: string) => void
   onClose: () => void
+  actions: PersonActions
   ref?: Ref<HTMLElement>
 }
 
-export function PersonPanel({ data, selection, onSelect, onClose, ref }: Props) {
+export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }: Props) {
   const headingId = useId()
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current!.focus(), [selection])
@@ -63,6 +123,29 @@ export function PersonPanel({ data, selection, onSelect, onClose, ref }: Props) 
         <h2 ref={heading} id={headingId} tabIndex={-1}>
           {fullName(person, strings.unknownName)}
         </h2>
+        {/* aria-disabled: a really disabled button would lose the focus. */}
+        <div className="person-actions">
+          <button
+            type="button"
+            aria-disabled={actions.busy}
+            onClick={(event) => {
+              if (!actions.busy) actions.onEdit(person.id, event.currentTarget)
+            }}
+          >
+            {strings.editPerson}
+          </button>
+          <button
+            type="button"
+            aria-disabled={actions.busy}
+            onClick={() => {
+              if (!actions.busy) actions.onDelete(person.id)
+            }}
+          >
+            {strings.deletePerson}
+          </button>
+          <AddRelatives data={data} id={person.id} actions={actions} />
+        </div>
+        {actions.busy && <p role="status">{strings.loading}</p>}
         {facts.length > 0 && (
           <dl>
             {facts.map(([label, value]) => (

@@ -12,6 +12,7 @@ import { PersonForm } from './PersonForm'
 import { PersonPanel } from './PersonPanel'
 import { addedShown, initialShown, mayDiscard, openedShown, savedShown, sourceText } from './shown'
 import { strings } from './strings'
+import { noActions } from './testActions'
 import { addToTree, oneAtATime } from './treeState'
 import { warnBeforeUnload } from './unload'
 
@@ -65,7 +66,7 @@ describe('addToTree', () => {
   it('shows typed HTML only as text', async () => {
     const { data, id } = await add(undefined, { ...emptyInput, firstName: hostile, notes: hostile })
     const panel = renderToStaticMarkup(
-      <PersonPanel data={data} selection={{ id }} onSelect={() => {}} onClose={() => {}} />,
+      <PersonPanel data={data} selection={{ id }} onSelect={() => {}} onClose={() => {}} actions={noActions} />,
     )
 
     expect(panel).not.toContain('<img')
@@ -154,18 +155,17 @@ describe('warnBeforeUnload', () => {
 })
 
 describe('controls', () => {
-  it('cannot start anything new while a tree is being prepared, except saving', () => {
+  it('cannot start anything new while a tree is being prepared', () => {
     const bar = (busy: boolean) =>
       renderToStaticMarkup(
         <FileBar busy={busy} onNew={() => {}} onOpen={() => {}} onSave={() => {}} onAdd={() => {}} />,
       )
 
-    for (const text of [strings.newTree, strings.openFile, strings.addPerson]) {
+    for (const text of [strings.newTree, strings.openFile, strings.saveFile, strings.addPerson]) {
       expect(bar(false)).toContain(`<button type="button" aria-disabled="false">${text}</button>`)
       // Not really disabled, which would take the focus away from the button.
       expect(bar(true)).toContain(`<button type="button" aria-disabled="true">${text}</button>`)
     }
-    expect(bar(true)).toContain(`<button type="button">${strings.saveFile}</button>`)
     // At the start the sample is being prepared.
     const app = renderToStaticMarkup(<App />)
     expect(app).toContain(`aria-disabled="true">${strings.addPerson}`)
@@ -189,12 +189,12 @@ describe('controls', () => {
     for (const child of Children.toArray(bar.props.children)) {
       if (isValidElement<{ onClick?: (event: object) => void }>(child)) child.props.onClick?.({})
     }
-    expect(started).toEqual(['save'])
+    expect(started).toEqual([])
   })
 
   it('offers a labelled form that the browser neither remembers nor spell checks', () => {
     const html = renderToStaticMarkup(
-      <PersonForm fresh={false} busy={false} onSubmit={() => Promise.resolve(undefined)} onCancel={() => {}} />,
+      <PersonForm task={{ kind: 'add', fresh: false }} busy={false} onSubmit={() => Promise.resolve(undefined)} onCancel={() => {}} />,
     )
     const fields = html.match(/<(input|textarea|select)\b[^>]*>/g)!
 
@@ -202,6 +202,8 @@ describe('controls', () => {
     expect(html.match(/<label>/g)).toHaveLength(9)
     for (const field of fields) {
       expect(field).toContain('autoComplete="off"')
+      expect(field).toMatch(/ id="[^"]+"/)
+      expect(field).toMatch(/ name="[^"]+"/)
       if (!field.startsWith('<select')) expect(field).toContain('spellCheck="false"')
     }
     for (const text of [strings.form.dateHint, strings.form.notEncrypted, strings.form.submit, strings.form.cancel]) {
