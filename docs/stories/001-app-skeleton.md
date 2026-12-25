@@ -1,6 +1,6 @@
 # Story 001 – Kostra aplikace a lokální spuštění
 
-**Stav:** rozpracováno
+**Stav:** čeká na uživatele
 **Větev:** `story/001-app-skeleton`
 **Implementátor / recenzent:** developer-a / developer-b
 
