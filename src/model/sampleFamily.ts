@@ -24,6 +24,13 @@ function union(id: string, partners: Union['partners'], children: (string | Chil
 
 const adopted = (id: string): Child => ({ id, type: 'adopted' })
 
+// Long enough to make the detail panel scroll, with a word too long for one line.
+const longNotes = [
+  ...Array.from({ length: 40 }, (_, i) => `${i + 1}. řádek smyšlené poznámky.`),
+  'velmidlouhé'.repeat(10).slice(0, 100),
+  'Konec poznámky.',
+].join('\n')
+
 const persons: Person[] = [
   // Generation 1
   person('josef', 'Josef', 'Vzorný', 'M', 'about 1890', '1961-03-12'),
@@ -31,8 +38,18 @@ const persons: Person[] = [
 
   // Generation 2
   person('marie', 'Marie', 'Vzorná', 'F', '1915-04-02', '1946'),
-  person('karel', 'Karel', 'Vzorný', 'M', '1913-07-21', '1988-01-15'),
-  person('anna', 'Anna', 'Vzorná', 'F', '1921-05', '2003'),
+  {
+    ...person('karel', 'Karel', 'Vzorný', 'M'),
+    birth: { date: '1913-07-21', place: 'Vzorov' },
+    death: { date: '1988-01-15', place: 'Příkladov' },
+    occupation: 'kovář',
+    notes: 'Vyučil se kovářem.\nPodruhé se oženil v roce 1948.',
+  },
+  {
+    ...person('anna', 'Anna', 'Vzorná', 'F', '', '2003'),
+    birth: { date: '1921-05', place: 'Ukázkov' },
+    occupation: 'učitelka',
+  },
   person('jindrich', 'Jindřich', 'Smyšlený', 'M', '1918', '1944'),
   person('bozena', 'Božena', 'Vzorná', 'F', '1917', '1999'),
   person('frantiska', 'Františka', 'Příkladná', 'F', '1920', '2007'),
@@ -72,7 +89,11 @@ const persons: Person[] = [
   person('pavel', 'Pavel', 'Ukázka', 'M', '1963'),
   person('simona', 'Simona', 'Ukázková', 'F', '1965'),
   person('katerina', 'Kateřina', 'Smyšlená', 'F', '1966'),
-  person('ota', 'Ota', '<b>Zkouška</b>', 'M', '1961'),
+  {
+    ...person('ota', 'Ota', '<b>Zkouška</b>', 'M', '1961'),
+    occupation: '<i>tesař</i>',
+    notes: '<img src=x onerror=alert(1)> www.example.com',
+  },
   person('michal', 'Michal', 'Vzorný', 'M', '1970'),
   person('david', 'David', 'Vzorný', 'M', '1974'),
   person('nikola', 'Nikola', 'Vzorná', 'F', '1976'),
@@ -89,7 +110,7 @@ const persons: Person[] = [
   person('ondrej', 'Ondřej', 'Příkladný', 'M', '1976'),
   person('barbora', 'Barbora', 'Příkladná', 'F', '1978'),
   person('noname', '', 'Příkladný', 'M', '1979'),
-  person('alzbeta', 'Alžběta Kristýna Magdaléna', 'Vzorná-Dlouhojmenná', 'F', '1980'),
+  { ...person('alzbeta', 'Alžběta Kristýna Magdaléna', 'Vzorná-Dlouhojmenná', 'F', '1980'), notes: longNotes },
   person('viktor', 'Viktor', 'Vzorný', 'M', '1978'),
   person('nodates', 'Sam', 'Vymyšlený', ''),
   person('daniel', 'Daniel', 'Vymyšlený', 'M', '1981'),
