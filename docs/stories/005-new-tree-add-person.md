@@ -1,6 +1,6 @@
 # Story 005 – Založení nového rodokmenu a přidání osoby
 
-**Stav:** čeká na uživatele
+**Stav:** rozpracováno
 **Větev:** `story/005-new-tree-add-person`
 **Implementátor / recenzent:** developer-a / developer-b
 
@@ -277,4 +277,4 @@ Na co se při tom podívat:
 - volitelně klávesnicí: po „Otevřít soubor“ se ztratí zvýraznění tlačítka (drobnost 1); rozhodněte, zda to opravit hned.
 
 ## Rozhodnutí uživatele
-(schváleno / vráceno + připomínky, datum)
+2026-12-25: vráceno – opravit ztrátu fokusu klávesnice po „Otevřít soubor“.
