@@ -28,6 +28,8 @@ export function FileBar({ busy, onNew, onOpen, onSave, onAdd }: Props) {
       </button>
       <input
         ref={field}
+        id="open-file"
+        name="file"
         className="file-field"
         type="file"
         accept=".json,application/json"

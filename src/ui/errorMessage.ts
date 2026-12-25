@@ -27,6 +27,8 @@ function reason(error: OpenError): string {
     }
     case 'unknownField':
       return text.unknownField(short(error.field), inBrackets(error.place))
+    case 'duplicateField':
+      return text.duplicateField(short(error.field))
     case 'duplicatePersonId':
       return text.duplicatePersonId(short(error.id), short(error.name))
     case 'duplicateUnionId':

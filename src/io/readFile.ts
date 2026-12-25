@@ -1,10 +1,14 @@
 // Reads a family from a file the user has chosen. Nothing leaves the browser and nothing is logged:
 // the errors of the decoder and of JSON.parse may quote the data.
 import { MAX_BYTES, parseFamily, type ParseError, type ParseResult } from '../model/parse'
+import { findDuplicateKey } from './duplicateKey'
 
 export { MAX_BYTES }
 
-export type FileError = ParseError | { code: 'tooLarge' | 'unreadable' | 'notUtf8' | 'notJson' }
+export type FileError =
+  | ParseError
+  | { code: 'tooLarge' | 'unreadable' | 'notUtf8' | 'notJson' }
+  | { code: 'duplicateField'; field: string }
 
 export type ReadResult = ParseResult | { ok: false; error: FileError }
 
@@ -34,5 +38,8 @@ export async function readFamilyFile(file: Blob): Promise<ReadResult> {
   } catch {
     return failed('notJson')
   }
+  // Before the content is checked: that sees only the last of the two.
+  const field = findDuplicateKey(text)
+  if (field !== undefined) return { ok: false, error: { code: 'duplicateField', field } }
   return parseFamily(value)
 }

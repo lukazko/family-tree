@@ -129,7 +129,8 @@ describe('addPerson', () => {
   })
 
   it('stops at the size of a file that could not be opened, counted in bytes', () => {
-    const empty = serializeFamily(added(undefined, { firstName: 'A', notes: 'x' }, () => 'id').data)
+    // Near the limit the file is written without spaces.
+    const empty = JSON.stringify(added(undefined, { firstName: 'A', notes: 'x' }, () => 'id').data)
     const room = MAX_BYTES - new TextEncoder().encode(empty).length + 1
 
     expect(addPerson(undefined, input({ firstName: 'A', notes: 'x'.repeat(room) }), () => 'id').ok).toBe(true)

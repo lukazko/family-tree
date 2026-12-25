@@ -33,6 +33,7 @@ export function PersonForm({ fresh, busy, opener, onSubmit, onCancel }: Props) {
   const errorId = useId()
   const hintId = useId()
   const nameHintId = useId()
+  const fieldId = useId()
   const filled = !isBlank(input)
   const noName = failure?.error === 'noName'
 
@@ -70,6 +71,8 @@ export function PersonForm({ fresh, busy, opener, onSubmit, onCancel }: Props) {
   }
 
   const bind = (key: keyof PersonInput) => ({
+    id: `${fieldId}-${key}`,
+    name: key,
     value: input[key],
     onChange: (event: { target: { value: string } }) => {
       const { value } = event.target

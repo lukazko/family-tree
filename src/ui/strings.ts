@@ -29,6 +29,7 @@ export const strings = {
     union: (id: string) => `partnerství „${id}“`,
     unionAt: (position: number) => `${position}. partnerství v seznamu`,
     noPersons: 'Soubor neobsahuje žádnou osobu.',
+    duplicateField: (field: string) => `Soubor obsahuje v jednom objektu dvakrát položku „${field}“.`,
     duplicatePersonId: (id: string, name: string) => `Soubor obsahuje opakované id „${id}“ (osoba „${name}“).`,
     duplicateUnionId: (id: string) => `Soubor obsahuje opakované id partnerství „${id}“.`,
     missingPerson: (id: string, unionId: string) => `Partnerství „${unionId}“ odkazuje na neexistující osobu „${id}“.`,

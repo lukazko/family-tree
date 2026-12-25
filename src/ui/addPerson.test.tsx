@@ -202,6 +202,8 @@ describe('controls', () => {
     expect(html.match(/<label>/g)).toHaveLength(9)
     for (const field of fields) {
       expect(field).toContain('autoComplete="off"')
+      expect(field).toMatch(/ id="[^"]+"/)
+      expect(field).toMatch(/ name="[^"]+"/)
       if (!field.startsWith('<select')) expect(field).toContain('spellCheck="false"')
     }
     for (const text of [strings.form.dateHint, strings.form.notEncrypted, strings.form.submit, strings.form.cancel]) {

@@ -1,6 +1,6 @@
 // Turns the values of the person form into a new person of the family.
-import { MAX_BYTES, MAX_PERSONS } from './parse'
-import { serializeFamily } from './serialize'
+import { MAX_PERSONS } from './parse'
+import { fitsInFile } from './serialize'
 import type { FamilyData, LifeEvent, Person, Sex } from './types'
 
 /** The values of the form, exactly as typed. */
@@ -108,6 +108,6 @@ export function addPerson(
     persons: [...persons, toPerson(input, id)],
     unions: family?.unions ?? [],
   }
-  if (new TextEncoder().encode(serializeFamily(data)).length > MAX_BYTES) return { ok: false, error: 'tooLarge' }
+  if (!fitsInFile(data)) return { ok: false, error: 'tooLarge' }
   return { ok: true, data, id }
 }
