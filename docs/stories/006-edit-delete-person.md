@@ -1,6 +1,6 @@
 # Story 006 – Úprava a smazání osoby, přidání rodiče, partnera a dítěte
 
-**Stav:** čeká na uživatele
+**Stav:** hotovo
 **Větev:** `story/006-edit-delete-person`
 **Implementátor / recenzent:** developer-b / developer-a
 
@@ -361,3 +361,5 @@ Spuštění a scénáře jsou v části „Pro uživatele“; všechny 1–12 fu
 - **K6** (druhý rodič a víc dětí): **a** – patří všem dětem partnerství, formulář je předem vyjmenuje.
 - **K7** (nový partner a dosavadní děti): **a** – partner se rodičem nestane.
 - **K8** (detail po přidání příbuzného): **b** – zůstane detail původní osoby.
+
+2026-12-26: uživatel po vlastním otestování **schválil** zařazení do `main`.
