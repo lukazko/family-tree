@@ -217,6 +217,12 @@ Ověřeno: `npm run lint`, `typecheck`, `test` (27 souborů, 393 testů) a `buil
 
 **Mimo rozsah 005 (ke zvážení do backlogu):** soubor zapsaný úsporně těsně pod 5 MB se otevře, ale po uložení (s odsazením) může limit překročit a znovu nepůjde otevřít. Chování je už ze 004; přidání osoby je v tom případě správně odmítnuto.
 
+### Kolo 2 (developer-b, 2026-12-25): SCHVÁLENO
+
+Zkontrolován jen commit `d4c4508` (drobnosti 1, 3 a 5): všechny tři jsou vyřešené, nic navíc se nezměnilo. `npm run lint`, `typecheck`, `test` (27 souborů, 394 testů) a `build` (do dočasné složky) prošly. Bezpečnost a architektura beze změny. Drobnost 5 nemá automatický test, stačí ruční postup z implementačních poznámek.
+
+**Blokující:** žádné. **Nové drobnosti:** žádné. Drobnosti 2, 4 a 6 z kola 1 zůstávají, schválení nebrání.
+
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
 |---|---|---|
