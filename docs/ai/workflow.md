@@ -29,6 +29,14 @@
 ```
 Rozdělení implementátor/recenzent se mezi přískoky střídá (A→B, pak B→A), aby oba znali celý kód.
 
+## Přiměřený rozsah (rozhodnutí uživatele, 2026-12-25)
+Platí od přískoku po story 006 a má přednost před obecnějšími formulacemi výše i v definicích agentů.
+- **Stories** jsou malé, nejvýš asi 10–15 akceptačních kritérií.
+- **Tester** dává verdikt ke každému AC, ale v prohlížeči ověřuje jen to, co nepokrývají automatické testy (fokus, měřítko, vzhled), a scénáře pro uživatele. U AC pokrytých automatickým testem stačí jako důkaz tento test.
+- **Regrese** = automatické testy a jeden krátký průchod v prohlížeči. Velký strom se měří jen při změně rozvržení.
+- **Recenze** se drží změn v diffu, bez vlastních zátěžových a náhodných testů.
+- **Drobné úpravy** (texty, vzhled, bez změny dat a chování) jdou bez analytika a testera: jen vývoj a recenze. Test uživatele a souhlas se zařazením do `main` platí beze změny.
+
 ## Git
 - `main` = jen to, co uživatel otestoval a výslovně schválil.
 - Větve: `story/NNN-nazev` pro přískoky, `chore/…` pro nastavení a dokumentaci.
