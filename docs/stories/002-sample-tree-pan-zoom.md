@@ -103,7 +103,7 @@ Ověřuje tester testy a čtením souborů: úplnost dat (AC2, AC3), překryvy a
 ## Technický návrh (stručně)
 
 ### Volba knihovny
-Analytik nemá přístup na web a žádná z knihoven není v `node_modules`. **Všechny údaje o knihovnách v této části jsou z paměti a neověřené** (licence, závislosti, údržba, chování).
+Ověřeno v npm registru (projektový manažer, `npm view`, 2026-12-25): `elkjs` 0.12.2, `EPL-2.0 OR GPL-3.0-or-later`, bez závislostí, rozbalený balík 8,2 MB, poslední změna 2026-11; `family-chart` 0.9.0, ISC, závisí na `d3 ^7.9.0`, poslední změna 2025-10; `d3` 7.9.2, ISC, 30 přímých závislostí `d3-*`, `engines >=12`. **Ostatní údaje o knihovnách (chování, CSP, práce s HTML, údržba) jsou z paměti a neověřené**; tabulka níže platí s těmito opravami.
 
 | | A: `family-chart` + D3 (původní plán) | B: `elkjs` + vlastní vykreslení v Reactu (doporučeno) | C: vlastní rozvržení bez závislosti |
 |---|---|---|---|
