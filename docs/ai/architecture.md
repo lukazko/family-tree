@@ -37,7 +37,7 @@ docs/stories/    user stories s AC a výsledky testů
 Zásada: logika (model, io) je nezávislá na UI a pokrytá unit testy.
 
 ## Tok dat při zobrazení
-`sampleFamily` → `loadTree` → `layoutTree` (bloky partnerů, generace, graf pro ELK) → `TreeLayout` (polohy karet a lomené čáry) → `TreeDrawing`. Pohled (`View`: posun a měřítko) drží `TreeView` a mění ho čisté funkce z `viewport.ts`; `null` znamená „celý strom“.
+`sampleFamily` → `loadTree` → `layoutTree` (bloky partnerů, generace, graf pro ELK) → `TreeLayout` (polohy karet a lomené čáry) → `TreeDrawing`. Pohled (`View`: posun a měřítko) drží `TreeView` a mění ho čisté funkce z `viewport.ts`; `null` znamená „celý strom“. Přibližování drží bod pod ukazatelem, oddalování vede k pohledu „celý strom“.
 
 - ELK dostává jen pořadová id a rozměry, žádná data ze souboru.
 - Partneři (řetěz) jsou pro ELK jeden uzel s pevnými porty: nahoře pro rodiče každé osoby, dole pro děti každého partnerství.

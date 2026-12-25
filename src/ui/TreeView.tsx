@@ -32,13 +32,15 @@ export function TreeView({ tree, persons }: { tree: TreeLayout; persons: Person[
     setView((previous) => {
       const current = previous ?? fitted
       const result = next(current, fitted)
-      return result === current ? previous : result
+      if (result === current) return previous
+      // Zoomed out to the whole tree: follow the size of the window again.
+      return result === fitted ? null : result
     })
   }
   const zoom = (factor: number, point?: { x: number; y: number }) => {
     if (!size) return
     const around = point ?? { x: size.width / 2, y: size.height / 2 }
-    change((current, { scale }) => zoomAt(current, factor, around, scale))
+    change((current, whole) => zoomAt(current, factor, around, whole))
   }
   const move = (dx: number, dy: number) => change((current) => pan(current, dx, dy))
 

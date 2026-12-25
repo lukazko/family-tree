@@ -182,6 +182,21 @@ Případy z první a poslední odrážky je potřeba vyřešit dřív, než půj
 
 **Jak ručně vyzkoušet:** `npm ci`, `npm run build`, `npm run preview`, otevřít `http://localhost:4173/` a projít testovací scénáře výše. Celý strom je v úvodním pohledu drobný (měřítko asi 0,2 na šířce 1400 px); ke čtení je potřeba přiblížit. Build hlásí varování o velikosti balíku (kvůli `elkjs`), není to chyba.
 
+### Oprava po testování (závada 1, AC14)
+**Co a proč:** dřív držel bod pod ukazatelem i oddalování, takže na nejmenším měřítku mohl strom zůstat mimo plochu. Nyní (`zoomAt` ve `viewport.ts`):
+- přibližování drží místo pod ukazatelem jako dosud,
+- oddalování (kolečko, tlačítko, klávesa) posouvá polohu i měřítko k pohledu „celý strom“ ve stejném poměru; na mezi je pohled přesně „celý strom“, bez skoku v posledním kroku, a dál se nemění,
+- oddálí-li se tam, kde se přiblížilo (bez posunu a bez přesunu ukazatele), vrací se pohled stejnou cestou. Jinak místo pod ukazatelem při oddalování nedrží (AC11: drží při přibližování; při oddalování jen v tomto případě).
+
+**Na nejmenším měřítku**
+- Po oddálení na mez se pohled znovu přizpůsobuje velikosti okna, jako po „Zobrazit celý strom“.
+- Posun tažením a šipkami zůstává volný, strom tedy lze záměrně odsunout i mimo plochu. Další oddalování pak pohled nemění; vrátí ho „Zobrazit celý strom“, klávesa `0`, nebo přiblížení a nové oddálení. Po takovém posunu se pohled oknu nepřizpůsobuje.
+- Zvětší-li se okno, když je pohled posunutý nebo přiblížený, měřítko může být pod novou mezí: oddalování nedělá nic (nikdy nepřibližuje), přibližování funguje.
+
+**Ověřeno:** lint, typecheck, testy (90/90) a build prošly (jen známé varování o velikosti balíku). Na buildu (headless Edge, 1400×900) obě reprodukce testera končí v pohledu „celý strom“ (okraje 19/19 a 332/332 px), po zmenšení okna se strom přizpůsobil, konzole bez hlášení.
+
+**Jak ručně vyzkoušet:** přibližte kolečkem v pravém dolním rohu, přejeďte vlevo nahoru a oddalte na mez; totéž po přiblížení a několika taženích s tlačítkem „Oddálit“. Vždy má skončit celý strom uprostřed.
+
 ## Recenze
 
 ### Kolo 1 (developer-a, 2026-12-25): PŘEPRACOVAT
