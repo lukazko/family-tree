@@ -82,3 +82,10 @@ export function movePress(press: Press, x: number, y: number): { press: Press; d
 export function clickTarget(press: Press, releasedOn: string | null | undefined): string | null | undefined {
   return !press.dragging && releasedOn === press.card ? press.card : undefined
 }
+
+/** The chosen file, if any. The field is emptied, so that choosing the same file again is noticed. */
+export function takeFile(field: { files: ArrayLike<File> | null; value: string }): File | undefined {
+  const file = field.files?.[0]
+  field.value = ''
+  return file
+}

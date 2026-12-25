@@ -1,6 +1,6 @@
 # Datový model
 
-> Stav: typy jsou v `src/model/types.ts`; čtení a ukládání souboru zatím není. Při změně zvyš `version` a popiš migraci.
+> Stav: typy jsou v `src/model/types.ts`; soubor se čte a ukládá jako nešifrovaný JSON. Při změně zvyš `version` a popiš migraci. Novou položku doplň i do `src/model/fields.ts` (jinak se nepřeloží).
 
 ```json
 {
@@ -23,7 +23,21 @@
 - `sex` je `M`, `F`, nebo chybí.
 - `unions[].partners` má 1 nebo 2 id; 1 znamená, že druhý rodič není znám.
 - Tatáž osoba smí být dítětem ve dvou partnerstvích (biologickém a adoptivním).
-- Typ dítěte `step` se zatím nepoužívá (nevlastní vztahy vyplývají z partnerství); upřesní story 006. Zobrazuje se plnou čarou.
+- Typ dítěte `step` se zatím nepoužívá (nevlastní vztahy vyplývají z partnerství) a soubor s ním se odmítne; upřesní story 006.
 - Datum je text a smí být neúplné (`1921`, `1921-05`, `1921-05-02`, `about 1890`). Nepoužívat `Date`.
 - Id jsou neprůhledné řetězce, generují se v aplikaci, nikdy se nepřepoužívají.
-- Šifrovaný soubor: hlavička (magic, verze formátu, KDF parametry, sůl, IV) + ciphertext; podrobnosti doplnit při implementaci.
+
+## Platný soubor
+Kontroluje `model/parse.ts` a `model/rules.ts`; první chyba odmítne celý soubor, nic se neopravuje.
+
+- Nejvýše 5 MB (5 × 1024 × 1024 bajtů) a 1000 osob, aspoň jedna osoba; UTF-8 (s BOM i bez); `version` je číslo `1`.
+- `persons`, `unions`, `partners` a `children` jsou povinné seznamy. Id jsou neprázdný text, u osob i u partnerství jedinečný. Ostatní pole jsou text; `null` se nepřijímá.
+- Neznámá položka kdekoli (kořen, osoba, událost, partnerství, dítě) soubor odmítne.
+- Partneři a děti odkazují na existující osoby; táž osoba není v partnerství dvakrát; `type` je `biological` nebo `adopted`.
+- Každý je nejvýše jednou biologickým a nejvýše jednou adoptovaným dítětem a není svým vlastním předkem.
+- Aplikace neumí (a odmítne): tři a více partnerů, kruh partnerů, stejnou dvojici dvakrát, partnery v neslučitelných generacích (jeden potomkem druhého, i přes další partnerství).
+
+## Uložený soubor
+UTF-8 bez BOM, odsazení dvěma mezerami, konce řádků LF, pevné pořadí polí; prázdná pole a prázdné `birth`/`death` se vypouštějí. Pořadí osob, partnerství, partnerů a dětí se zachovává.
+
+- Šifrovaný soubor (plán, story 007): hlavička (magic, verze formátu, KDF parametry, sůl, IV) + ciphertext; podrobnosti doplnit při implementaci.

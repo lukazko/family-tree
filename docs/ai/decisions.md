@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
+## 2026-12-25 – Otevření a uložení souboru
+- **Kontext:** story 004.
+- **Rozhodnutí (uživatel):** soubor s neznámou položkou se odmítne, aby se při uložení nic potichu neztratilo.
+- **Rozhodnutí (implementace):** kontrola dat je ručně psaná místo dříve plánovaného Zodu (žádná nová závislost, formát je malý a hlášení mají být česká a jmenovat osobu). Prázdná pole se při čtení vypouštějí. Jiné kódování i binární soubor hlásí totéž („není v kódování UTF-8, nebo to není textový soubor“), protože je nejde spolehlivě rozlišit. Uložení je stažení přes odkaz s `download`, původní soubor se nepřepisuje.
+- **Důsledky:** nová položka formátu se doplňuje do `types.ts`, `fields.ts` a `parse.ts`; uložený soubor je nešifrovaný až do story 007.
+
 ## 2026-12-25 – Složité partnerské vztahy jsou mimo MVP
 - **Kontext:** story 011 (rozepsaná, nezačatá) měla doplnit zobrazení složitých partnerských vztahů.
 - **Rozhodnutí (uživatel):** pro MVP nejsou důležité a aplikace je nebude umět. Story 011 je odložena.
