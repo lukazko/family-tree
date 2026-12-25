@@ -6,6 +6,7 @@ import { checkRelations, type RelationProblem } from './rules'
 import type { Child, FamilyData, LifeEvent, Person, Union } from './types'
 
 export const MAX_PERSONS = 1000
+export const MAX_BYTES = 5 * 1024 * 1024
 
 /** Where in the file a fault is. `name` is the person's name or an id, `position` counts from 1. */
 export interface Place {

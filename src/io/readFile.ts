@@ -1,8 +1,8 @@
 // Reads a family from a file the user has chosen. Nothing leaves the browser and nothing is logged:
 // the errors of the decoder and of JSON.parse may quote the data.
-import { parseFamily, type ParseError, type ParseResult } from '../model/parse'
+import { MAX_BYTES, parseFamily, type ParseError, type ParseResult } from '../model/parse'
 
-export const MAX_BYTES = 5 * 1024 * 1024
+export { MAX_BYTES }
 
 export type FileError = ParseError | { code: 'tooLarge' | 'unreadable' | 'notUtf8' | 'notJson' }
 
