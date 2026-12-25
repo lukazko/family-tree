@@ -59,7 +59,7 @@ Adresa s `http://` se do dat nedává, zakazuje ji test `config/indexHtml.test.t
 - AC1: Klik na kartu otevře panel s údaji právě této osoby; klik na jinou kartu panel přepne; opakovaný klik na tutéž ho nechá otevřený.
 - AC2: Tažení začaté na kartě i na pozadí posune strom a panel neotevře, nezavře ani nepřepne. Totéž platí pro tažení, které skončí zpět ve výchozím bodě. Pravé a prostřední tlačítko detail neotevře.
 - AC3: Panel zavře tlačítko „Zavřít detail“, Esc i klik do prázdného místa plochy. Tlačítka lišty ho nezavřou.
-- AC4: Otevření ani zavření panelu nezmění měřítko a nepohne stromem, je-li klikaná karta mimo panel.
+- AC4: Otevření ani zavření panelu nezmění měřítko a nepohne stromem, je-li klikaná karta celá v nezakryté části plochy (jinak platí AC15).
 
 **Obsah**
 - AC5: U Karla panel ukazuje: muž; narození `21. 7. 1913`, `Vzorov`; úmrtí `15. 1. 1988`, `Příkladov`; povolání `kovář`; poznámky na dvou řádcích.
