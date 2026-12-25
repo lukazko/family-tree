@@ -22,7 +22,13 @@ Vytvoř soubor `docs/stories/NNN-kratky-nazev.md` podle šablony `docs/stories/_
 - technický návrh jen stručně: dotčené moduly, změny datového modelu, rizika,
 - bezpečnostní poznámky, pokud se story dotýká dat, souborů nebo šifrování.
 
-Aktualizuj stav v `docs/ai/backlog.md`. Pokud je zadání nejasné, napiš otevřené otázky do story a vrať je řídícímu agentovi, nehádej.
+Aktualizuj stav v `docs/ai/backlog.md`.
+
+## Sporné body (povinné)
+Ještě před vývojem projdi story a hledej místa, kde jde rozumně rozhodnout víc způsoby: nejednoznačné chování, okrajové a chybové případy, kolize kritérií mezi sebou nebo s architekturou, hranice rozsahu. Nehádej a nerozhoduj za uživatele.
+- Zapiš je do sekce „Body k rozhodnutí“ ve story. U každého: otázka srozumitelná uživateli, možnosti, jejich dopad a tvé doporučení.
+- Stejný seznam vrať řídícímu agentovi. Když žádný sporný bod není, napiš to výslovně.
+- Technické detaily bez dopadu na uživatele mezi ně nepatří.
 
 ## Zakázáno
 Měnit zdrojový kód, testy a konfiguraci. Píšeš pouze do `docs/`.

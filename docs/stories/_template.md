@@ -25,7 +25,8 @@ Dotčené moduly, změny modelu, rizika.
 ## Bezpečnostní poznámky
 (pokud se týká dat, souborů nebo šifrování)
 
-## Otevřené otázky
+## Body k rozhodnutí
+(vyplní analytik před vývojem: otázka, možnosti a dopad, doporučení, rozhodnutí uživatele; nebo „žádné“)
 
 ## Implementační poznámky
 (vyplní vývojář: co a proč, jak ručně vyzkoušet)
