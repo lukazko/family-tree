@@ -11,7 +11,9 @@
 
 ## Cyklus přískoku
 ```
-1. ANALÝZA     analyst → docs/stories/NNN-*.md (AC + scénáře)
+1. ANALÝZA     analyst → docs/stories/NNN-*.md (AC + scénáře + body k rozhodnutí)
+               sporné body → orchestrátor je předloží uživateli; vývoj začne
+               až po jeho rozhodnutí, to se zapíše do story a promítne do AC
 2. VĚTEV       orchestrátor: git switch -c story/NNN-nazev (z aktuálního main)
 3. VÝVOJ       implementátor (A nebo B) → commity na větvi
 4. RECENZE     druhý vývojář → SCHVÁLENO / PŘEPRACOVAT   ┐ smyčka, dokud není SCHVÁLENO
