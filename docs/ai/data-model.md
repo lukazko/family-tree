@@ -23,7 +23,7 @@
 - `sex` je `M`, `F`, nebo chybí.
 - `unions[].partners` má 1 nebo 2 id; 1 znamená, že druhý rodič není znám.
 - Tatáž osoba smí být dítětem ve dvou partnerstvích (biologickém a adoptivním).
-- Typ dítěte `step` se zatím nepoužívá (nevlastní vztahy vyplývají z partnerství) a soubor s ním se odmítne; upřesní story 006.
+- Typ dítěte `step` se zatím nepoužívá (nevlastní vztahy vyplývají z partnerství) a soubor s ním se odmítne; aplikace ho nenabízí: nevlastní vztah vzniká tak, že dítě patří jen jednomu z partnerů (rozhodnutí ve story 006).
 - Datum je text a smí být neúplné (`1921`, `1921-05`, `1921-05-02`, `about 1890`). Nepoužívat `Date`.
 - Id jsou neprůhledné řetězce, generují se v aplikaci, nikdy se nepřepoužívají.
 
@@ -40,6 +40,13 @@ Texty se oříznou, prázdné položky se vynechají; povinné je `firstName` ne
 
 Kontroluje se jen měsíc 1–12 a den 1–31, ne zda den existuje.
 
+Při úpravě se uložené datum ukáže obráceně (`inputDate`: `1915-04-02` → `2. 4. 1915`, `1921-05` → `5/1921`, `about 1890` → `asi 1890`; jiný text doslova) a nezměněné pole se neukládá znovu. Datum sňatku (`married`) se převádí stejně.
+
+## Změny vztahů
+- Druhý rodič se doplní do partnerství prvního, a tím ho dostanou všechny jeho děti.
+- Dítě „bez druhého rodiče“ patří do prvního partnerství, v němž je osoba sama; není-li, vznikne nové.
+- Po smazání osoby: zmizí z partnerů i dětí; partnerství s druhým partnerem a dětmi zůstane bez `married`; partnerství bez partnera, nebo s jedním partnerem a bez dětí, zanikne. Ostatní partnerství se nemění. Jedna osoba tak může mít víc partnerství bez druhého rodiče.
+
 ## Platný soubor
 Kontroluje `model/parse.ts` a `model/rules.ts`; první chyba odmítne celý soubor, nic se neopravuje.
 
@@ -48,9 +55,10 @@ Kontroluje `model/parse.ts` a `model/rules.ts`; první chyba odmítne celý soub
 - Neznámá položka kdekoli (kořen, osoba, událost, partnerství, dítě) soubor odmítne.
 - Partneři a děti odkazují na existující osoby; táž osoba není v partnerství dvakrát; `type` je `biological` nebo `adopted`.
 - Každý je nejvýše jednou biologickým a nejvýše jednou adoptovaným dítětem a není svým vlastním předkem.
+- V jednom objektu nesmí být tatáž položka dvakrát.
 - Aplikace neumí (a odmítne): tři a více partnerů, kruh partnerů, stejnou dvojici dvakrát, partnery v neslučitelných generacích (jeden potomkem druhého, i přes další partnerství).
 
 ## Uložený soubor
-UTF-8 bez BOM, odsazení dvěma mezerami, konce řádků LF, pevné pořadí polí; prázdná pole a prázdné `birth`/`death` se vypouštějí. Pořadí osob, partnerství, partnerů a dětí se zachovává.
+UTF-8 bez BOM, odsazení dvěma mezerami, konce řádků LF, pevné pořadí polí; prázdná pole a prázdné `birth`/`death` se vypouštějí. Pořadí osob, partnerství, partnerů a dětí se zachovává. Kdyby tak soubor přesáhl 5 MB, uloží se bez odsazení, mezer a koncového řádku.
 
 - Šifrovaný soubor (plán, story 007): hlavička (magic, verze formátu, KDF parametry, sůl, IV) + ciphertext; podrobnosti doplnit při implementaci.

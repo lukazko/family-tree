@@ -227,7 +227,21 @@ V anonymním okně otevřete `http://localhost:4173/`, pak „Otevřít soubor�
 Žádné otevřené; K1–K8 jsou rozhodnuté (viz „Rozhodnutí uživatele“).
 
 ## Implementační poznámky
-(vyplní vývojář)
+**Co a kde**
+- `model/updatePerson.ts`, `model/deletePerson.ts`, `model/addRelative.ts` (čisté funkce s testy), `model/serialize.ts` (zápis bez odsazení nad 5 MB), `io/duplicateKey.ts`.
+- `ui/PersonForm.tsx` (režimy přidání, úprava, příbuzný), `ui/RelationFields.tsx` (volby vztahu), `ui/PersonPanel.tsx` (tlačítka a důvody), `ui/shown.ts`, `ui/TreeView.tsx` (pohled a fokus po změně).
+
+**Proč takto**
+- Úprava porovnává pole s předvyplněnými hodnotami, takže nedotčený text ze souboru zůstane beze změny.
+- Úprava nepřepočítává rozvržení (nezávisí na údajích osob).
+- Po přidání příbuzného se nemění výběr, jen se udrží karta v pohledu; proto fokus zůstane na tlačítku (K8).
+
+**Na co se podívat**
+- Po smazání může mít osoba dvě partnerství bez druhého rodiče (své a to, které zbylo po smazaném); děti z nich jsou navzájem polorodé. „Přidat dítě“ bez druhého rodiče použije první.
+- Ikony ani potvrzení navíc nepřibyly: jedinou osobu vysvětlí okno prohlížeče po kliknutí na „Smazat“.
+- Dotaz na smazání zkrátí jméno na 80 znaků.
+
+**Jak vyzkoušet**: scénáře „Pro uživatele“ výše; všechny osoby v nich jsou v `examples/004/ok-mala-rodina.json`.
 
 ## Recenze
 (vyplní recenzent)
