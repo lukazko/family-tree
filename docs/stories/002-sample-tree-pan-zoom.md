@@ -215,6 +215,18 @@ Jádro je v pořádku: lint, typecheck, testy (70/70) i build prošly; CSP v `di
 
 Ověřeno znovu na buildu (headless Edge, 1400×900): `=` přiblíží, `é`/`Digit0` vrátí celý strom, konzole bez hlášení, požadavky jen na `localhost:4173`. Fyzická česká klávesnice vyzkoušena nebyla (stisk byl simulován).
 
+### Kolo 2 (developer-a, 2026-12-25): SCHVÁLENO
+
+Posouzen `git diff 4c2899b...HEAD`. Lint, typecheck, testy (83/83) a build prošly (jen známé varování o velikosti balíku).
+
+- Body 1 a 2 jsou vyřešené: `Digit0` i `=` fungují, mapování kláves a kolečka je v `src/ui/input.ts` s testy včetně výjimky pro Ctrl/Meta/Alt.
+- Body 3–6 jsou správně. Dva začátky čar (AC4–AC7) ověřeny testy a vykreslením souřadnic z `layoutTree` u obou smíšených partnerství (`u-jan`, `u-vojtech`): obě čáry vycházejí z téže partnerské spojnice v mezeře mezi kartami, přerušovaná je vidět celá, k cizím partnerstvím se nepřibližují a je jasné, které dítě kam patří.
+- Bod 7: neprovedení je přijatelné. Skok na „celý strom“ by odporoval větě AC14 „pohled dál nemění ani neujíždí“. Po posunu nebo přiblížení mimo střed nemusí být na nejmenším měřítku strom celý v ploše; vrátí ho tlačítko nebo `0`.
+
+**Drobnost (neblokuje, dořešit s dluhem před 004–006):** `src/model/layout.ts:126-129` – pevný odskok 8 se sčítá s rozestupem `150 / počet`; asi od deseti partnerství s jediným rodičem u jedné osoby by smíšené partnerství mohlo mít začátek mimo kartu nebo u sousední čáry. V ukázkových datech nenastává.
+
+Neověřeno: ruční průchod v prohlížeči (úkol testera).
+
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
 |---|---|---|
