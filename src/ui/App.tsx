@@ -159,10 +159,12 @@ export function App() {
     onDelete: remove,
   }
 
-  const save = () => {
-    saveFamilyFile(shown.data, shown.fileName)
-    setShown(savedShown)
-  }
+  // Through the lock: while a change is being prepared, `shown` still holds the old data.
+  const save = () =>
+    void exclusive(async () => {
+      saveFamilyFile(shown.data, shown.fileName)
+      setShown(savedShown)
+    })
 
   return (
     <main>

@@ -3,7 +3,7 @@ import { takeFile } from './input'
 import { strings } from './strings'
 
 interface Props {
-  /** While a tree is being prepared, nothing that would replace or change it can be started. */
+  /** While a tree is being prepared, nothing that would replace, change or save it can be started. */
   busy: boolean
   onNew: (opener: HTMLElement) => void
   onOpen: (file: File) => void
@@ -38,7 +38,7 @@ export function FileBar({ busy, onNew, onOpen, onSave, onAdd }: Props) {
           if (file) onOpen(file)
         }}
       />
-      <button type="button" onClick={onSave}>
+      <button type="button" aria-disabled={busy} onClick={() => unlessBusy(onSave)}>
         {strings.saveFile}
       </button>
       <button type="button" aria-disabled={busy} onClick={(event) => unlessBusy(() => onAdd(event.currentTarget))}>

@@ -241,6 +241,11 @@ V anonymním okně otevřete `http://localhost:4173/`, pak „Otevřít soubor�
 - Ikony ani potvrzení navíc nepřibyly: jedinou osobu vysvětlí okno prohlížeče po kliknutí na „Smazat“.
 - Dotaz na smazání zkrátí jméno na 80 znaků.
 
+**Oprava po testování (závada 1)**
+- „Uložit soubor“ je během přípravy stromu nedostupné (`aria-disabled` jako ostatní tlačítka lišty) a `save` navíc jde přes synchronní zámek `oneAtATime`, takže neuloží stará data ani před překreslením.
+- Přidání a úprava tím byly chráněné už dřív (modální formulář lištu zakryje), teď je kryje i zámek.
+- Ručně: v souboru s 200+ osobami potvrdit „Smazat“ a hned klikat na „Uložit soubor“; dokud se strom připravuje, nic se nestáhne.
+
 **Jak vyzkoušet**: scénáře „Pro uživatele“ výše; všechny osoby v nich jsou v `examples/004/ok-mala-rodina.json`.
 
 ## Recenze
