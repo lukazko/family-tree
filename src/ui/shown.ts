@@ -6,6 +6,14 @@ import type { Selection } from './PersonPanel'
 import { strings } from './strings'
 import type { TreeState } from './treeState'
 
+/** Whose card stays in view after a change of relationships. */
+export interface Kept extends Selection {
+  /** The focus goes to the heading of their detail; otherwise it is left where it is. */
+  heading?: boolean
+  /** The layout is the same, so nothing has to be fitted again. */
+  still?: boolean
+}
+
 export interface Shown {
   /** A new number for every other tree, so that nothing remembered about the previous one survives. */
   id: number
@@ -21,8 +29,8 @@ export interface Shown {
   edited?: boolean
   /** A new object after every deletion. */
   removed?: object
-  /** Who got a relative last: their card stays in view. */
-  kept?: Selection
+  /** Whose relationships changed last. */
+  kept?: Kept
 }
 
 export const initialShown: Shown = {
@@ -68,6 +76,19 @@ export const relativeShown = (previous: Shown, data: FamilyData, tree: TreeLayou
   state: { status: 'ready', tree },
   unsaved: true,
   kept: { id },
+})
+
+/** Existing relationships of the person `id` were removed or changed. */
+export const relatedShown = (previous: Shown, data: FamilyData, tree: TreeLayout, id: string): Shown => ({
+  ...editedShown(previous, data),
+  state: { status: 'ready', tree },
+  kept: { id, heading: true },
+})
+
+/** The date of a marriage does not change the layout. `heading` when the form has lost its button. */
+export const marriedShown = (previous: Shown, data: FamilyData, id: string, heading: boolean): Shown => ({
+  ...editedShown(previous, data),
+  kept: { id, heading, still: true },
 })
 
 export const savedShown = (previous: Shown): Shown => ({ ...previous, unsaved: false })
