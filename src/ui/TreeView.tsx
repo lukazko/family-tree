@@ -12,6 +12,7 @@ import type { FamilyData } from '../model/types'
 import { fitView, keepOneVisible, nearestToCentre, pan, reveal, zoomAt, type Size, type View } from '../model/viewport'
 import { clickTarget, keyAction, movePress, startPress, wheelFactor, zoomIn, zoomOut, type Press } from './input'
 import { PersonPanel, type PersonActions, type Selection } from './PersonPanel'
+import type { Kept } from './shown'
 import { strings } from './strings'
 import { TreeDrawing } from './TreeDrawing'
 
@@ -39,8 +40,8 @@ interface Props {
   added?: Selection
   /** A new object after every deletion. */
   removed?: object
-  /** Who got a relative: the card stays in view, the open detail stays as it is. */
-  kept?: Selection
+  /** Whose relationships changed: the card stays in view and their detail open. */
+  kept?: Kept
   actions: PersonActions
 }
 
@@ -60,6 +61,13 @@ export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
   if (added !== seen) {
     setSeen(added)
     if (added) setSelection(added)
+  }
+  // Some changes take away the button that had the focus: a new selection moves it to the heading.
+  const [seenKept, setSeenKept] = useState(kept)
+  if (kept !== seenKept) {
+    setSeenKept(kept)
+    // Somebody who has meanwhile gone elsewhere is not brought back.
+    if (kept?.heading && selection?.id === kept.id) setSelection({ id: kept.id })
   }
   // The detail is closed in the same render in which the person disappears from the data.
   const [seenRemoved, setSeenRemoved] = useState(removed)
@@ -98,6 +106,10 @@ export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
   const open = (id: string) => {
     // The panel has to be in the page before its width is known.
     flushSync(() => setSelection({ id }))
+    revealPerson(id)
+  }
+  // Moves the tree only if the card of the person is not in the free part.
+  const revealPerson = (id: string) => {
     if (!size) return
     const card = tree.cards.find(({ personId }) => personId === id)!
     change((current) => reveal(current, { ...card, ...CARD }, beside(size, covered())))
@@ -107,23 +119,27 @@ export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
   const showCard = useRef<(id: string) => void>(() => {})
   // After a deletion the cards have moved: a zoom set by the user stays, but not on an empty area.
   const showRest = useRef<() => void>(() => {})
+  const revealCard = useRef<(id: string) => void>(() => {})
   useLayoutEffect(() => {
     showRest.current = () => {
       if (view && size) setView(keepOneVisible(view, tree.cards, CARD, size))
       // The button that had the focus is gone together with the panel.
       stage.current!.focus({ preventScroll: true })
     }
+    revealCard.current = revealPerson
     showCard.current = (id) => {
       if (!view) return setFitInset(covered())
-      const card = tree.cards.find(({ personId }) => personId === id)!
-      if (size) setView(reveal(view, { ...card, ...CARD }, beside(size, covered())))
+      revealPerson(id)
     }
   })
   useLayoutEffect(() => {
     if (added) showCard.current(added.id)
   }, [added])
   useLayoutEffect(() => {
-    if (kept) showCard.current(kept.id)
+    if (!kept) return
+    // With the layout unchanged the tree moves only if the card is not in the free part.
+    if (kept.still) revealCard.current(kept.id)
+    else showCard.current(kept.id)
   }, [kept])
   useLayoutEffect(() => {
     if (removed) showRest.current()

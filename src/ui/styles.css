@@ -251,6 +251,26 @@ button {
   flex-basis: 100%;
 }
 
+.relation-action {
+  font-size: 0.85rem;
+}
+
+.partnership-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.partnership-actions p {
+  flex-basis: 100%;
+}
+
+.partnership {
+  margin-bottom: 0.75rem;
+}
+
+.relation-action[aria-disabled='true'],
 .person-actions button[aria-disabled='true'] {
   opacity: 0.5;
 }

@@ -2,19 +2,32 @@ import { useEffect, useRef, useState } from 'react'
 import { saveFamilyFile } from '../io/saveFile'
 import type { PersonInput } from '../model/addPerson'
 import type { Relation } from '../model/addRelative'
+import {
+  changeChildType,
+  dissolvePartnership,
+  removeParent,
+  setMarriageDate,
+  type RelationChange,
+  type RelationChangeProblem,
+} from '../model/editRelations'
 import { fullName, truncate } from '../model/format'
 import { updatePerson } from '../model/updatePerson'
+import type { FamilyData } from '../model/types'
 import { FileBar } from './FileBar'
 import { LoadError } from './LoadError'
+import { MarriageForm } from './MarriageForm'
 import { PersonForm, type FormError, type FormTask } from './PersonForm'
 import type { PersonActions } from './PersonPanel'
+import { dissolveQuestion, removeParentQuestion, shortName } from './relationTexts'
 import {
   addedShown,
   deletedShown,
   editedShown,
   initialShown,
+  marriedShown,
   mayDiscard,
   openedShown,
+  relatedShown,
   relativeShown,
   savedShown,
   sourceText,
@@ -28,6 +41,7 @@ import {
   loadTree,
   oneAtATime,
   openFamily,
+  relateInTree,
   type AddError,
   type OpenError,
 } from './treeState'
@@ -37,6 +51,7 @@ export function App() {
   const [shown, setShown] = useState(initialShown)
   const [error, setError] = useState<OpenError | null>(null)
   const [form, setForm] = useState<{ task: FormTask; opener: HTMLElement } | null>(null)
+  const [marriage, setMarriage] = useState<{ id: string; unionId: string; opener: HTMLElement } | null>(null)
   const [working, setWorking] = useState(false)
   const [exclusive] = useState(oneAtATime)
   const busy = working || shown.state.status === 'loading'
@@ -144,6 +159,34 @@ export function App() {
     })
   }
 
+  // `id` is the person whose detail is open.
+  const relate = (id: string, change: (data: FamilyData) => RelationChange) =>
+    void run(async () => {
+      const related = await relateInTree(change(latest.current.data))
+      if (!related.ok) return window.alert(strings.relations.errors[related.error])
+      setShown((previous) => relatedShown(previous, related.data, related.tree, id))
+      setError(null)
+    })
+
+  const marry = async (id: string, unionId: string, input: string, initial: string) => {
+    let failure: RelationChangeProblem | undefined
+    await run(async () => {
+      const result = setMarriageDate(latest.current.data, unionId, initial, input)
+      if (!result.ok) {
+        failure = result.error
+        return
+      }
+      if (result.changed) {
+        // Without the union there is no button to return the focus to.
+        const gone = !result.data.unions.some((union) => union.id === unionId)
+        setShown((previous) => marriedShown(previous, result.data, id, gone))
+        setError(null)
+      }
+      setMarriage(null)
+    })
+    return failure
+  }
+
   const submit = (task: FormTask, input: PersonInput, initial: PersonInput, relation?: Relation) => {
     if (task.kind === 'add') return add(input, task.fresh)
     if (task.kind === 'edit') return edit(task.person.id, input, initial)
@@ -157,7 +200,21 @@ export function App() {
     onAddRelative: (id, relation, opener) =>
       setForm({ task: { kind: 'relative', relation, person: personOf(id), data: shown.data }, opener }),
     onDelete: remove,
+    onRemoveParent: (id, unionId, childId, parentId) => {
+      if (busy || !window.confirm(removeParentQuestion(latest.current.data, unionId, childId, parentId))) return
+      relate(id, (data) => removeParent(data, unionId, childId, parentId))
+    },
+    onDissolve: (id, unionId) => {
+      if (busy || !window.confirm(dissolveQuestion(latest.current.data, unionId, id))) return
+      relate(id, (data) => dissolvePartnership(data, unionId))
+    },
+    onEditMarriage: (id, unionId, opener) => setMarriage({ id, unionId, opener }),
+    onChangeChildType: (id, unionId) => {
+      if (!busy) relate(id, (data) => changeChildType(data, unionId, id))
+    },
   }
+  // Gone once saving an empty date has removed the union.
+  const married = marriage && shown.data.unions.find((union) => union.id === marriage.unionId)
 
   // Through the lock: while a change is being prepared, `shown` still holds the old data.
   const save = () =>
@@ -201,6 +258,16 @@ export function App() {
           opener={form.opener}
           onSubmit={(input, initial, relation) => submit(form.task, input, initial, relation)}
           onCancel={() => setForm(null)}
+        />
+      )}
+      {marriage && married && (
+        <MarriageForm
+          names={married.partners.map((partner) => shortName(shown.data, partner)).join(', ')}
+          married={married.married}
+          busy={working}
+          opener={marriage.opener}
+          onSubmit={(input, initial) => marry(marriage.id, marriage.unionId, input, initial)}
+          onCancel={() => setMarriage(null)}
         />
       )}
     </main>
