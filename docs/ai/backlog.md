@@ -12,7 +12,7 @@ Pořadí je orientační, analytik může navrhnout změnu. Každá položka se 
 | 004 | Otevřít a uložit rodokmen jako (zatím nešifrovaný) JSON soubor, kontrola platnosti | hotovo |
 | 005 | Založit nový rodokmen a přidat osobu | hotovo |
 | 006 | Upravit a smazat osobu; přidat rodiče / partnera / dítě přímo ve stromu; úpravy nedovolí vytvořit nepodporovaný vztah (viz omezení MVP) | hotovo |
-| 014 | Zrušit jednotlivou vazbu, upravit datum sňatku a typ dítěte; platí všechna omezení MVP | rozpracováno |
+| 014 | Zrušit jednotlivou vazbu, upravit datum sňatku a typ dítěte; platí všechna omezení MVP | čeká na uživatele |
 | 015 | Propojit už existující osoby (rodič, partner, dítě); platí všechna omezení MVP. Následuje po 014 | plánováno |
 | 007 | Zašifrovat soubor heslem při uložení a rozšifrovat při otevření | plánováno |
 | 008 | Vyhledávání osoby a vycentrování stromu | plánováno |

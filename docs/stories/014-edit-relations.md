@@ -1,6 +1,6 @@
 # Story 014 – Zrušení jednotlivé vazby, úprava data sňatku a typu dítěte
 
-**Stav:** rozpracováno
+**Stav:** čeká na uživatele
 **Větev:** `story/014-edit-relations`
 **Implementátor / recenzent:** developer-a / developer-b
 
