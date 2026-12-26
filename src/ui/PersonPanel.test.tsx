@@ -16,6 +16,8 @@ const text = (id: string) =>
     .replace(/<!-- -->/g, '')
     // The buttons of the actions are the same for everybody.
     .replace(/<div class="person-actions">.*?<\/div>/, '')
+    // Nor are those for changing relationships here.
+    .replace(/<button[^>]*class="relation-action"[^>]*>[^<]*<\/button>(<p [^>]*class="hint">[^<]*<\/p>)?/g, '')
     .replace(/<(\/?(h\d|p|div|dt|dd|li|ul|dl|section|aside|button))\b[^>]*>/g, '\n')
     .replace(/<[^>]+>/g, '')
     .split('\n')

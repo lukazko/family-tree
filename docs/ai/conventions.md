@@ -13,6 +13,8 @@
 - Přístupnost: ovládání klávesnicí, popisky formulářových polí, dostatečný kontrast.
 - Komentáře jen k „proč“, ne k „co“.
 - Grafika stromu: poloha a tvar atributy SVG (`transform`, `x`, `y`), vzhled v `styles.css`; SVG v JSX bez `xmlns`.
+- Formuláře jsou modální dialogy v rámci `ui/FormDialog.tsx`.
+- Tlačítko, jehož popisek neříká, koho se týká, ho uvede v `aria-label`, který začíná viditelným popiskem.
 - Logiku z komponent vytahuj do čistých funkcí, protože testy nemají DOM; chování v prohlížeči kryjí ruční scénáře.
 - Co se ukazuje nad stromem (hlášení), leží mimo tok stránky, aby nezměnilo velikost plochy stromu.
 - Commit zprávy: `feat|fix|test|docs|chore(NNN): stručný popis` anglicky.

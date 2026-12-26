@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useId, useRef, useState } from 'react'
 import { emptyInput, isBlank, type PersonInput } from '../model/addPerson'
 import {
   relationOptions,
@@ -10,11 +10,10 @@ import {
 import { fullName } from '../model/format'
 import type { FamilyData, Person } from '../model/types'
 import { hasName, sameInput, toInput, type UpdateProblem } from '../model/updatePerson'
+import { FormDialog } from './FormDialog'
 import { RelationFields } from './RelationFields'
-import { mayDiscard } from './shown'
 import { strings } from './strings'
 import type { AddError } from './treeState'
-import { warnBeforeUnload } from './unload'
 
 const text = strings.form
 
@@ -59,7 +58,6 @@ interface Props {
 }
 
 export function PersonForm({ task, busy, opener, onSubmit, onCancel }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const firstName = useRef<HTMLInputElement>(null)
   const [initial] = useState(() => (task.kind === 'edit' ? toInput(task.person) : emptyInput))
   const [input, setInput] = useState(initial)
@@ -71,7 +69,6 @@ export function PersonForm({ task, busy, opener, onSubmit, onCancel }: Props) {
   // The number makes a repeated error a new element, so that screen readers announce it again.
   const [failure, setFailure] = useState<{ error: FormError; attempt: number }>()
   const attempts = useRef(0)
-  const titleId = useId()
   const errorId = useId()
   const hintId = useId()
   const nameHintId = useId()
@@ -92,32 +89,7 @@ export function PersonForm({ task, busy, opener, onSubmit, onCancel }: Props) {
   const errors: Partial<Record<FormError, string>> = editing ? text.editErrors : text.errors
   const noName = failure?.error === 'noName'
 
-  // A modal dialog keeps the page under it out of reach. Layout effect: closed while still in the page.
-  useLayoutEffect(() => {
-    const element = dialog.current!
-    element.showModal()
-    return () => {
-      element.close()
-      opener?.focus()
-    }
-  }, [opener])
-
-  useEffect(() => (filled ? warnBeforeUnload(window) : undefined), [filled])
-
-  const cancel = () => {
-    if (!busy && mayDiscard(filled, () => window.confirm(editing ? text.discardEdit : text.discard))) onCancel()
-  }
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape') return
-    // Otherwise the browser closes the dialog itself, on a repeated Escape even without asking.
-    event.preventDefault()
-    if (!event.repeat) cancel()
-  }
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    if (busy) return
+  const submit = async () => {
     setFailure(undefined)
     const error = await onSubmit(input, initial, relation)
     if (!error) return
@@ -156,78 +128,55 @@ export function PersonForm({ task, busy, opener, onSubmit, onCancel }: Props) {
   )
 
   return (
-    <dialog
-      ref={dialog}
-      className="person-form"
-      aria-labelledby={titleId}
-      tabIndex={-1}
-      onKeyDown={onKeyDown}
-      onCancel={(event) => {
-        event.preventDefault()
-        cancel()
-      }}
-      // Closed by the browser although the form is still wanted.
-      onClose={() => {
-        const element = dialog.current
-        if (element?.isConnected && !element.open) element.showModal()
-      }}
+    <FormDialog
+      title={title}
+      filled={filled}
+      discardQuestion={editing ? text.discardEdit : text.discard}
+      submitLabel={editing ? text.save : text.submit}
+      busy={busy}
+      opener={opener}
+      error={failure && { key: failure.attempt, id: errorId, text: errors[failure.error] }}
+      onSubmit={() => void submit()}
+      onCancel={onCancel}
     >
-      <form onSubmit={(event) => void submit(event)} autoComplete="off">
-        <h2 id={titleId}>{title}</h2>
-        {relation && (
-          <RelationFields options={options!} relation={relation} onChange={setRelation} firstChoice={firstChoice} />
-        )}
-        <label>
-          {text.firstName}
-          <input ref={firstName} type="text" {...nameProps} {...PRIVATE} {...bind('firstName')} />
-        </label>
-        <label>
-          {text.lastName}
-          <input type="text" {...nameProps} {...PRIVATE} {...bind('lastName')} />
-        </label>
-        {needsName && (
-          <p id={nameHintId} className="hint">
-            {text.nameHint}
-          </p>
-        )}
-        <label>
-          {strings.sex}
-          <select autoComplete="off" {...bind('sex')}>
-            <option value="">{text.unknownSex}</option>
-            <option value="M">{strings.sexes.M}</option>
-            <option value="F">{strings.sexes.F}</option>
-          </select>
-        </label>
-        {event(strings.birth, 'birthDate', 'birthPlace')}
-        {event(strings.death, 'deathDate', 'deathPlace')}
-        <p id={hintId} className="hint">
-          {text.dateHint}
+      {relation && (
+        <RelationFields options={options!} relation={relation} onChange={setRelation} firstChoice={firstChoice} />
+      )}
+      <label>
+        {text.firstName}
+        <input ref={firstName} type="text" {...nameProps} {...PRIVATE} {...bind('firstName')} />
+      </label>
+      <label>
+        {text.lastName}
+        <input type="text" {...nameProps} {...PRIVATE} {...bind('lastName')} />
+      </label>
+      {needsName && (
+        <p id={nameHintId} className="hint">
+          {text.nameHint}
         </p>
-        <label>
-          {strings.occupation}
-          <input type="text" {...PRIVATE} {...bind('occupation')} />
-        </label>
-        <label>
-          {strings.notes}
-          <textarea rows={3} {...PRIVATE} {...bind('notes')} />
-        </label>
-        <p className="hint">{text.notEncrypted}</p>
-        {failure && (
-          <p key={failure.attempt} id={errorId} className="form-error" role="alert">
-            {errors[failure.error]}
-          </p>
-        )}
-        {busy && <p role="status">{strings.loading}</p>}
-        {/* aria-disabled: a really disabled button would lose the focus, and Escape with it. */}
-        <div className="form-buttons">
-          <button type="submit" aria-disabled={busy}>
-            {editing ? text.save : text.submit}
-          </button>
-          <button type="button" aria-disabled={busy} onClick={cancel}>
-            {text.cancel}
-          </button>
-        </div>
-      </form>
-    </dialog>
+      )}
+      <label>
+        {strings.sex}
+        <select autoComplete="off" {...bind('sex')}>
+          <option value="">{text.unknownSex}</option>
+          <option value="M">{strings.sexes.M}</option>
+          <option value="F">{strings.sexes.F}</option>
+        </select>
+      </label>
+      {event(strings.birth, 'birthDate', 'birthPlace')}
+      {event(strings.death, 'deathDate', 'deathPlace')}
+      <p id={hintId} className="hint">
+        {text.dateHint}
+      </p>
+      <label>
+        {strings.occupation}
+        <input type="text" {...PRIVATE} {...bind('occupation')} />
+      </label>
+      <label>
+        {strings.notes}
+        <textarea rows={3} {...PRIVATE} {...bind('notes')} />
+      </label>
+      <p className="hint">{text.notEncrypted}</p>
+    </FormDialog>
   )
 }

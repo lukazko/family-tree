@@ -46,6 +46,9 @@ Při úpravě se uložené datum ukáže obráceně (`inputDate`: `1915-04-02` �
 - Druhý rodič se doplní do partnerství prvního, a tím ho dostanou všechny jeho děti.
 - Dítě „bez druhého rodiče“ patří do prvního partnerství, v němž je osoba sama; není-li, vznikne nové.
 - Po smazání osoby: zmizí z partnerů i dětí; partnerství s druhým partnerem a dětmi zůstane bez `married`; partnerství bez partnera, nebo s jedním partnerem a bez dětí, zanikne. Ostatní partnerství se nemění. Jedna osoba tak může mít víc partnerství bez druhého rodiče.
+- Odebrání vazby jednoho rodiče z dvojice: dítě se z partnerství přesune (se stejným typem) do prvního partnerství, v němž je druhý rodič sám a dítě v něm ještě není; není-li takové, vznikne nové. Dvojice zůstane i s `married` a bez dětí.
+- Odebrání vazby jediného rodiče: dítě z partnerství zmizí; bez dalších dětí partnerství zanikne i s `married`.
+- Zrušit lze jen partnerství bez dětí. Změna typu dítěte platí vůči celému partnerství. Smazání data u partnerství jednoho rodiče bez dětí partnerství odstraní.
 
 ## Platný soubor
 Kontroluje `model/parse.ts` a `model/rules.ts`; první chyba odmítne celý soubor, nic se neopravuje.

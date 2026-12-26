@@ -1,5 +1,6 @@
 import type { FamilyData } from '../model/types'
 import type { PersonActions, Selection } from './PersonPanel'
+import type { Kept } from './shown'
 import { strings } from './strings'
 import type { TreeState } from './treeState'
 import { TreeView } from './TreeView'
@@ -10,7 +11,7 @@ interface Props {
   /** The person added last, to be shown. */
   added?: Selection
   removed?: object
-  kept?: Selection
+  kept?: Kept
   actions: PersonActions
 }
 

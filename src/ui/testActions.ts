@@ -6,4 +6,8 @@ export const noActions: PersonActions = {
   onEdit: () => {},
   onDelete: () => {},
   onAddRelative: () => {},
+  onRemoveParent: () => {},
+  onDissolve: () => {},
+  onEditMarriage: () => {},
+  onChangeChildType: () => {},
 }

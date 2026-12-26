@@ -2,6 +2,7 @@ import { readFamilyFile, type FileError } from '../io/readFile'
 import { addPerson, type AddProblem, type PersonInput } from '../model/addPerson'
 import { addRelative, type Relation, type RelativeProblem } from '../model/addRelative'
 import { deletePerson } from '../model/deletePerson'
+import type { RelationChange, RelationChangeProblem } from '../model/editRelations'
 import { layoutTree, type TreeLayout } from '../model/layout'
 import type { FamilyData } from '../model/types'
 
@@ -70,6 +71,17 @@ export async function deleteFromTree(family: FamilyData, id: string, layout = la
   const state = await loadTree(deletion.data, layout)
   if (state.status !== 'ready') return { ok: false, error: 'layout' }
   return { ...deletion, tree: state.tree }
+}
+
+export type Related =
+  | { ok: true; data: FamilyData; tree: TreeLayout }
+  | { ok: false; error: RelationChangeProblem | 'layout' }
+
+export async function relateInTree(change: RelationChange, layout = layoutTree): Promise<Related> {
+  if (!change.ok) return change
+  const state = await loadTree(change.data, layout)
+  if (state.status !== 'ready') return { ok: false, error: 'layout' }
+  return { ok: true, data: change.data, tree: state.tree }
 }
 
 /**

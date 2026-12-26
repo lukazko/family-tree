@@ -1,6 +1,6 @@
 # Architektura a bezpečnost
 
-> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003), umí soubor otevřít a uložit jako nešifrovaný JSON (004), založit nový rodokmen a přidat osobu bez vztahů (005), osobu upravit a smazat a z detailu jí přidat rodiče, partnera nebo dítě (006). Propojení a rozpojení existujících osob (014) a šifrování jsou zatím jen plán. Aktualizuj po každém přískoku.
+> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003), umí soubor otevřít a uložit jako nešifrovaný JSON (004), založit nový rodokmen a přidat osobu bez vztahů (005), osobu upravit a smazat a z detailu jí přidat rodiče, partnera nebo dítě (006) a existující vazby rušit, upravit datum sňatku a typ dítěte (014). Propojení existujících osob (015) a šifrování jsou zatím jen plán. Aktualizuj po každém přískoku.
 
 ## Cíl
 Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v souboru; aplikace ho otevře, zobrazí strom, umožní detail osoby a úpravy a uloží zpět.
@@ -32,7 +32,7 @@ src/
   ui/            React komponenty, vyhodnocení kláves, kolečka a ukazatele (input.ts), texty (strings.ts), styly
   model/         typy, ukázková data, formát textů, příbuzní, rozvržení, výpočet pohledu, kontrola a zápis
                  formátu souboru, pravidla vztahů, přidání, úprava a smazání osoby, přidání
-                 příbuzného (bez UI)
+                 příbuzného, změny existujících vazeb (bez UI)
   io/            čtení a stažení souboru; (plán) šifrování
 examples/        smyšlené zkušební soubory pro ruční scénáře
 docs/ai/         dokumentace pro AI
@@ -67,6 +67,15 @@ Tlačítka jsou v `PersonPanel` (rozhraní `PersonActions`), akce skládá `App`
 - **Smazání** (`model/deletePerson.ts`): upraví jen partnerství, kterých se osoba týká. Po překreslení `TreeView` zavře detail ve stejném vykreslení, v němž osoba zmizí z dat (panel ji jinak nenajde), ponechá nastavené měřítko s aspoň jednou viditelnou kartou (`keepOneVisible`) a přesune fokus na plochu.
 - **Příbuzní** (`model/addRelative.ts`): `relationOptions` říká, co lze přidat a proč ne (používá panel i formulář), `addRelative` vytvoří osobu přes `addPerson`, upraví partnerství a výsledek ověří `checkRelations`. Nedostupná tlačítka a volby mají `aria-disabled`, aby šly dosáhnout klávesnicí, a důvod vedle sebe jako text.
 - Po přidání příbuzného zůstává vybraná původní osoba (`Shown.kept` jen udrží její kartu v pohledu), takže se fokus vrátí na tlačítko, které formulář otevřelo.
+
+## Změny existujících vazeb
+Ovládací prvky jsou v `PersonPanel` u rodiče, dítěte, partnera a skupiny rodičů; nedostupné mají důvod jako text (jako u přidání příbuzných).
+
+- `model/editRelations.ts`: `removeParent` (stejná akce z detailu dítěte i rodiče), `dissolvePartnership`, `changeChildType`, `setMarriageDate`. Vstup nemění; výsledek projde `checkRelations` a `fitsInFile`.
+- `relateInTree` (`ui/treeState.ts`) změnu znovu rozvrhne; datum sňatku rozvržení nemění, takže se nepřepočítává.
+- Dotazy před odebráním a zrušením skládá `ui/relationTexts.ts`, ptá se `window.confirm`; po odmítnutí se nic nestane.
+- `Shown.kept` říká, čí karta má po změně zůstat v pohledu; s `heading` dostane `TreeView` nový výběr, a tím jde fokus na nadpis detailu (tlačítko, které ho mělo, mohlo zmizet), s `still` se jen posune zakrytá karta.
+- Formulář data sňatku (`ui/MarriageForm.tsx`) a formulář osoby sdílejí rámec `ui/FormDialog.tsx` (modální dialog, Esc, dotaz na zahození, návrat fokusu). Fokus se vrací až po překreslení stránky, protože partnerství se řadí podle data a tlačítko se může přesunout.
 
 ## Tok dat při zobrazení
 Ukázka (`sampleFamily`) nebo data ze souboru → `loadTree` → `layoutTree` (bloky partnerů, generace, graf pro ELK) → `TreeLayout` (polohy karet a lomené čáry) → `TreeDrawing`. Pohled (`View`: posun a měřítko) drží `TreeView` a mění ho čisté funkce z `viewport.ts`; `null` znamená „celý strom“. Přibližování i oddalování drží bod pod ukazatelem. Omezuje se jen měřítko (od „celý strom“ po 2×), poloha ne.
