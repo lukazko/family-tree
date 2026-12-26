@@ -158,7 +158,23 @@ Celé zadání (propojení, rušení, sňatek, typ dítěte) by mělo zhruba 25 
 **Automatické testy:** `src/model/editRelations.test.ts` (operace), `src/ui/editRelations.test.tsx` (rozvržení, stav, tlačítka a důvody, dotazy, formulář). Potvrzovací okno, fokus, klávesnici a polohu karty testy bez DOM nepokrývají.
 
 ## Recenze
-(verdikt a výhrady, po kolech)
+
+### Kolo 1 – developer-b (2026-12-26): SCHVÁLENO
+Blokující výhrady nejsou. `lint`, `typecheck`, `test` (540/540, 17 s) a `build` prošly.
+
+Ověřeno čtením diffu: operace nemění vstup a zachovávají ostatní data i omezení MVP; potvrzení a zámek „strom se připravuje“ jsou u všech akcí; jména se zobrazují jen jako text. U `FormDialog` je DOM formuláře osoby stejný a návrat fokusu v pasivním efektu proběhne dřív než fokus nadpisu detailu (fokus po formulářích z 005/006 ještě ověří tester v prohlížeči).
+
+**Drobnosti (nebrání dalšímu kroku):**
+1. `src/ui/PersonPanel.tsx:70-71` – druhý klik dvojkliku na „Změnit na adoptivní/biologickou“ může po rychlém přepočtu změnu vrátit (přepínač na stejném místě, bez potvrzení). Data se neztratí a stav je vidět, ale zůstane `Neuložené změny`. Návrh: v `onClick` ignorovat `event.detail > 1` (klávesnice má `detail` 0).
+2. `src/ui/PersonPanel.tsx:86`, `src/ui/relationTexts.ts:9-12`, `src/ui/App.tsx:153` – zkrácení jména na 80 znaků je na třech místech. Návrh: jedna funkce pro `Person`.
+3. `src/ui/MarriageForm.tsx:47` – popisek `datum sňatku (nepovinné)` je převzatý z formuláře příbuzného; jako popisek jediného pole začíná malým písmenem.
+4. `src/ui/App.tsx:181` – větev, kdy smazání data odstraní partnerství (`gone`), pokrývá jen test operace; výpočet v `App` testovaný není.
+
+**K bodům implementátora:**
+- Dvojklik: drobnost č. 1.
+- Krátký popisek + jméno v `aria-label`: AC1 vyhovuje. Tlačítko stojí přímo u jména, `aria-label` začíná viditelným popiskem.
+- Běh `npm test` 1497 s se 2 pády: v nových testech není čekání na čas ani náhoda; nejnáročnější je rozvržení malých rodin a jeden test s 5 MB textem ve výchozím limitu 5 s. Celá sada teď doběhla za 17 s, takže příčina byla nejspíš v prostředí.
+- Datum sňatku u partnerství jednoho rodiče: v pořádku. Zánik s posledním dítětem odpovídá pravidlům i smazání osoby a dotaz na datum upozorní; smazání data ve formuláři je výslovná volba uživatele.
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
