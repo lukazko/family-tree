@@ -1,6 +1,6 @@
 # Story 014 – Zrušení jednotlivé vazby, úprava data sňatku a typu dítěte
 
-**Stav:** čeká na uživatele
+**Stav:** hotovo
 **Větev:** `story/014-edit-relations`
 **Implementátor / recenzent:** developer-a / developer-b
 
@@ -215,3 +215,5 @@ Spuštění a scénáře jsou v části „Pro uživatele“.
 - K3: **a** – partnerství se společným dítětem zrušit nejde.
 
 Kritéria už jsou podle těchto možností sepsaná, beze změn.
+
+2026-12-26: uživatel story vyzkoušel, schválil a dal pokyn k zařazení do `main`.
