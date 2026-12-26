@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
+## 2026-12-26 – Rušení a úprava existujících vazeb
+- **Kontext:** story 014.
+- **Rozhodnutí (uživatel):** nejdřív opravy existujících vazeb, propojení existujících osob až ve story 015; po odebrání jednoho rodiče druhý zůstává; partnerství se společným dítětem zrušit nejde.
+- **Rozhodnutí (implementace):** viditelný popisek tlačítka je krátký („Odebrat vazbu“), jméno nese `aria-label`. Rámec formuláře osoby se vyčlenil do `FormDialog`, aby ho sdílel formulář sňatku.
+- **Důsledky:** do story 015 nejde odebranou vazbu mezi stávajícími osobami obnovit.
+
 ## 2026-12-25 – Úprava, smazání a přidání příbuzných
 - **Kontext:** story 006.
 - **Rozhodnutí (uživatel):** smazat lze kohokoli kromě poslední osoby i s vazbami; pojmenovaná osoba musí mít jméno nebo příjmení i po úpravě; data se ve formuláři ukazují česky; typ „nevlastní“ se nenabízí; druhý rodič patří všem dětem partnerství; nový partner se rodičem dosavadních dětí nestane; po přidání příbuzného zůstane otevřený detail původní osoby; úpravy a příbuzní jsou jedna story (spojeno s 013).

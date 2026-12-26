@@ -144,7 +144,18 @@ Celé zadání (propojení, rušení, sňatek, typ dítěte) by mělo zhruba 25 
 - Doporučení: **a**. (Partnerství zde neznamená manželství; rozvod aplikace neeviduje.)
 
 ## Implementační poznámky
-(vyplní vývojář)
+**Co a proč**
+- `src/model/editRelations.ts`: čtyři čisté operace nad existujícími vazbami. Každý výsledek projde stejnou kontrolou jako otevíraný soubor (`checkRelations`) a limitem 5 MB.
+- Po odebrání jednoho rodiče z dvojice se dítě zařadí k prvnímu partnerství druhého rodiče bez partnera, které ho ještě neobsahuje; jinak vznikne nové.
+- V detailu jsou krátká tlačítka „Odebrat vazbu“, „Upravit sňatek“, „Zrušit partnerství“, „Změnit na adoptivní/biologickou“; koho se týkají, říká umístění a `aria-label`. Důvod nedostupnosti je text pod tlačítkem.
+- Formulář sňatku sdílí s formulářem osoby rámec `FormDialog`. Návrat fokusu na otevírací tlačítko se tím přesunul za překreslení stránky (platí i pro formuláře z 005 a 006; stojí za ruční kontrolu).
+
+**Okrajové chování nad rámec pravidel** (možné jen u dat ze souboru)
+- Partnerství jednoho rodiče se sňatkem: odebrání jeho posledního dítěte smaže i datum a dotaz to říká; smazání data u takového partnerství bez dětí ho odstraní a fokus jde na nadpis.
+
+**Jak ručně vyzkoušet:** scénáře v části „Pro uživatele“. Navíc zkontrolovat v prohlížeči: fokus po „Upravit sňatek“, když se změnou data přehodí pořadí partnerů; strom se po uložení data nepohne; fokus na nadpisu po odebrání vazby.
+
+**Automatické testy:** `src/model/editRelations.test.ts` (operace), `src/ui/editRelations.test.tsx` (rozvržení, stav, tlačítka a důvody, dotazy, formulář). Potvrzovací okno, fokus, klávesnici a polohu karty testy bez DOM nepokrývají.
 
 ## Recenze
 (verdikt a výhrady, po kolech)
