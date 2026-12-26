@@ -177,8 +177,33 @@ Ověřeno čtením diffu: operace nemění vstup a zachovávají ostatní data i
 - Datum sňatku u partnerství jednoho rodiče: v pořádku. Zánik s posledním dítětem odpovídá pravidlům i smazání osoby a dotaz na datum upozorní; smazání data ve formuláři je výslovná volba uživatele.
 
 ## Výsledek testování
+
+### Kolo 1 – tester (2026-12-26): PROŠLO
+
+`lint`, `typecheck`, `test` (544/544) a `build` prošly, závislosti se nezměnily. Doplněny testy `src/ui/story014.acceptance.test.tsx` (AC3, AC4, AC10, AC13). Prohlížeč: Edge (headless) na buildu z `preview`, soubor `examples/004/ok-mala-rodina.json`, ovládaný skriptem (myš a klávesnice).
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | SPLNĚNO | `editRelations.test.tsx` „names whom every removal concerns“ (u sourozenců nic, `aria-label` se jménem) |
+| AC2 | SPLNĚNO | test „the questions before a removal“; prohlížeč: pět odmítnutých dotazů (dítě, rodič, klávesnicí, partnerství z obou stran) nic nezměnilo a `Neuložené změny` se neukázalo |
+| AC3 | SPLNĚNO | `editRelations.test.ts` „removeParent“; nový test polorodých sourozenců; scénář 6 |
+| AC4 | SPLNĚNO | testy operace a nový test čar; scénář 7: obě karty zůstaly, čára zmizela |
+| AC5 | SPLNĚNO | prohlížeč: odebrání od dítěte a od rodiče dalo shodné uložené soubory (až na nové id) |
+| AC6 | SPLNĚNO | testy `dissolvePartnership` a „shows neither the partnership nor the date“; scénáře 5, 8 a uložený soubor |
+| AC7 | SPLNĚNO | test důvodu se jmény; scénář 4: klik, Enter ani mezerník neotevřely dotaz a nic nezměnily |
+| AC8 | SPLNĚNO | testy `setMarriageDate` a detailu; scénář 1: datum u obou, po uložení stejné měřítko, posun i kresba stromu |
+| AC9 | SPLNĚNO | test „keeps an unchanged text byte for byte“; prohlížeč: potvrzení beze změny bez `Neuložené změny`, „Zrušit“ i Esc po změně se zeptaly |
+| AC10 | SPLNĚNO | testy označení a nový test čárkovaných čar; scénář 2 |
+| AC11 | SPLNĚNO | testy operace a detailu; scénář 3: obě akce nedostupné s důvodem, klik ani klávesy nic neudělaly |
+| AC12 | SPLNĚNO | prohlížeč: po změně typu, odebrání, zrušení i datu sňatku zůstal detail, karta byla celá vidět (i po odtažení stromu mimo obraz), ruční měřítko se nezměnilo; fokus na nadpisu, po formuláři na „Upravit sňatek“ (i po přehození pořadí partnerství); akce šly klávesnicí |
+| AC13 | SPLNĚNO | testy „relateInTree“ a „survives saving and opening“; scénář 9: uložený soubor (`version` 1) po otevření ukázal u všech osob stejný detail; u ukázky `Upravená ukázková data` a dotaz při obnovení stránky |
+| AC14 | SPLNĚNO | `<b>Zkouška</b>` v detailu, důvodech i dotazech jako text; konzole a CSP bez hlášení, požadavky jen na `localhost:4173`; CSP obsahuje `connect-src 'none'` |
+
+**Fokus po formulářích z 005/006** (kvůli `FormDialog`): úprava osoby (Esc, beze změny, zahození, uložení), přidání partnera, dítěte a rodiče (i zrušení), „Přidat osobu“ a „Nový rodokmen“ vrací fokus správně.
+
+**Scénáře „Pro uživatele“:** kroky 1–9 odpovídají aplikaci i souboru, text se neměnil.
+
+**Pozorování, ne závady:** drobnost č. 1 z recenze se potvrdila (dvojklik na změnu typu s odstupem 40–200 ms ji hned vrátí, data jsou v pořádku, zůstane `Neuložené změny`). Neověřeno: čtečka obrazovky, jiné prohlížeče než Edge, skutečný dvojklik přes nativní potvrzovací okno.
 
 ## Návod pro uživatelský test
 Spuštění a scénáře jsou v části „Pro uživatele“.
