@@ -1,6 +1,6 @@
 # Story 015 – Propojení už existujících osob
 
-**Stav:** plánováno (čeká na rozhodnutí B1 a B2)
+**Stav:** rozpracováno
 **Větev:** `story/015-link-existing-persons`
 **Implementátor / recenzent:** developer-b / developer-a
 
@@ -9,6 +9,7 @@ Jako uživatel chci propojit dvě osoby, které už ve stromu jsou, jako rodiče
 
 ## Rozsah
 V přískoku:
+- přidávání a odebírání vazeb přímo v sekcích detailu (tlačítko „Přidat …“ v sekci, křížek u osoby),
 - z detailu osoby připojit už existující osobu jako rodiče, partnera nebo dítě (po jedné),
 - typ biologický / adoptivní, datum sňatku u nově vzniklé dvojice,
 - obnovení vazeb odebraných ve 014,
@@ -26,8 +27,15 @@ V přískoku:
 ## Pravidla chování
 Značky „(B…)“ odkazují na body k rozhodnutí; pravidla jsou sepsaná podle doporučených možností.
 
-**Formulář (B2)**
-- Tlačítka „Přidat rodiče“, „Přidat partnera“ a „Přidat dítě“ zůstávají. Ve formuláři je nahoře volba „Nová osoba“ (předvolená, chová se jako dosud) nebo „Osoba ze stromu“.
+**Detail osoby (B2)**
+- Nahoře zůstávají jen „Upravit“ a „Smazat“.
+- Sekce „Rodiče“ a „Partneři a děti“ se zobrazují vždy, i prázdné. „Přidat rodiče“ je v sekci „Rodiče“, „Přidat partnera“ a „Přidat dítě“ v sekci „Partneři a děti“. Nedostupné tlačítko dál ukazuje důvod vedle sebe.
+- Sekce „Sourozenci“ zůstává jen pro čtení a ukazuje se jen se sourozenci (sourozenecká vazba se ručně nezadává).
+- Tlačítka „Odebrat vazbu“ (rodič, dítě) a „Zrušit partnerství“ nahradí křížek „×“ u jména té osoby. Popisek pro čtečku a bublina nad křížkem říkají, co udělá a koho se týká. Potvrzovací dotaz zůstává. U partnerství se společnými dětmi je křížek nedostupný s dosavadním důvodem.
+- „Upravit datum sňatku“ a změna typu dítěte zůstávají, kde jsou.
+
+**Formulář**
+- Ve formuláři je nahoře volba „Nová osoba“ (předvolená, chová se jako dosud) nebo „Osoba ze stromu“.
 - U volby „Osoba ze stromu“ místo údajů o osobě je jeden výběr „Osoba“ se všemi ostatními osobami ve stromu. Položka obsahuje jméno, roky života a místo narození, je-li známé; zcela shodné položky se rozliší pořadovým číslem. Řadí se česky podle příjmení a jména, bezejmenné na konci. Předvolená není žádná.
 - Volby vztahu (typ, „S kým“, datum sňatku) a tlačítka „Přidat“ a „Zrušit“ jsou jako u nové osoby.
 - Ve stromu s jedinou osobou je volba „Osoba ze stromu“ nedostupná s důvodem.
@@ -66,7 +74,7 @@ Důvod je text u výběru osoby a jmenuje dotčené osoby. Platí-li důvodů v�
 | zvolený partner v „S kým“ už je rodičem dítěte jiným typem | `Květa už je rodičem osoby Nela.` |
 
 **Společné**
-- Po připojení zůstane otevřený detail původní osoby, její karta je celá vidět mimo panel, ručně nastavené měřítko zůstane a fokus je na tlačítku, které formulář otevřelo (jako po přidání ve 006).
+- Po připojení zůstane otevřený detail původní osoby, její karta je celá vidět mimo panel, ručně nastavené měřítko zůstane a fokus je na tlačítku v sekci, které formulář otevřelo (jako po přidání ve 006).
 - Změna nastaví `Neuložené změny`; u ukázky se ukáže `Upravená ukázková data` (nepřibyla žádná osoba).
 - Výsledek musí projít stejnou kontrolou jako otevíraný soubor a vejít se do 5 MB.
 - Zrušení, Esc, dotaz na zahození a zámek „strom se připravuje“ platí jako ve 006. Za vyplněný se formulář považuje s vybranou osobou nebo datem sňatku.
@@ -74,15 +82,16 @@ Důvod je text u výběru osoby a jmenuje dotčené osoby. Platí-li důvodů v�
 ## Akceptační kritéria
 
 **Formulář**
-- AC1: Formuláře „Přidat rodiče“, „Přidat partnera“ a „Přidat dítě“ nabízejí „Nová osoba“ (předvolená, chování beze změny) a „Osoba ze stromu“; ta ukáže místo údajů osoby seznam všech ostatních osob popsaných a seřazených podle pravidel, ovladatelný klávesnicí. *(mění se při B2b)*
+- AC1: Formuláře „Přidat rodiče“, „Přidat partnera“ a „Přidat dítě“ nabízejí „Nová osoba“ (předvolená, chování beze změny) a „Osoba ze stromu“; ta ukáže místo údajů osoby seznam všech ostatních osob popsaných a seřazených podle pravidel, ovladatelný klávesnicí. Tlačítka jsou ve svých sekcích („Rodiče“, „Partneři a děti“), které jsou vidět i u osoby bez vazeb; nahoře zůstávají jen „Upravit“ a „Smazat“.
 - AC2: Po připojení nepřibude žádná karta, zůstane detail původní osoby s novou vazbou (a vazba je i v detailu připojené osoby), její karta je celá vidět, měřítko se nezmění, ukáže se `Neuložené změny` (u ukázky `Upravená ukázková data`) a ostatní vazby se nezmění (kromě přesunů popsaných v AC6–AC8).
+- AC16: Vazbu s rodičem a s dítětem a partnerství lze odebrat křížkem u jména; křížek je ovladatelný klávesnicí, má srozumitelný popisek se jménem, ptá se na potvrzení a chová se jako dosavadní tlačítka (i nedostupnost s důvodem u partnerství se společnými dětmi).
 
 **Propojení**
 - AC3: Připojený partner vytvoří partnerství bez dětí, s datem sňatku i bez něj; děti bez druhého rodiče se nikomu nepřiřadí a formulář to předem řekne.
 - AC4: Dítě bez rodičů zvoleného typu lze z detailu rodiče připojit s partnerem i bez druhého rodiče, jako biologické i adoptované (čárkovaná čára).
 - AC5: Rodič připojený dítěti bez rodičů zvoleného typu je jediným rodičem toho typu a dítě je plným sourozencem jeho ostatních dětí bez druhého rodiče.
 - AC6: Dítěti s jedním rodičem zvoleného typu lze připojit druhého z detailu dítěte i z detailu druhého rodiče se stejným výsledkem; formulář předem jmenuje prvního rodiče, a pokud ti dva nejsou partneři, řekne, že se jimi stanou, a nabídne datum sňatku.
-- AC7: Druhého rodiče dostane jen vybrané dítě; ostatní děti prvního rodiče bez druhého rodiče ho nedostanou. *(mění se při B1b)*
+- AC7: Druhého rodiče dostane jen vybrané dítě; ostatní děti prvního rodiče bez druhého rodiče ho nedostanou.
 - AC8: Jsou-li rodiče už partnery, dítě přibude mezi jejich společné děti, datum sňatku zůstane a nevznikne druhé partnerství téže dvojice.
 
 **Obnovení vazby**
@@ -97,10 +106,6 @@ Důvod je text u výběru osoby a jmenuje dotčené osoby. Platí-li důvodů v�
 **Společné**
 - AC14: „Zrušit“ i Esc po výběru osoby se zeptají; dvojí potvrzení připojí jen jednou; propojení, po němž by soubor přesáhl 5 MB, se neprovede s vysvětlením; po zavření formuláře je fokus na tlačítku, které ho otevřelo.
 - AC15: Uložený soubor po propojení jde otevřít se stejnými vazbami (`version` 1); jména se v seznamu, formuláři a důvodech zobrazují jen jako text; na buildu z `preview` není porušení CSP ani požadavek mimo `localhost`; `lint`, `typecheck`, `test` a `build` projdou a nepřibyla závislost.
-
-**Změny AC při jiné volbě**
-- B1b: AC7 zní „druhého rodiče dostanou všechny děti prvního rodiče bez druhého rodiče a formulář je předem vyjmenuje“; v AC9 přibude výjimka, že obnovení může dát rodiče i sourozencům, kteří ho dřív neměli; scénář 2 se upraví.
-- B2b: AC1 zní „detail má vedle tlačítek ‚Přidat …‘ tlačítka ‚Připojit rodiče‘, ‚Připojit partnera‘ a ‚Připojit dítě‘, která otevřou formulář se seznamem osob“; v AC13 jsou nedostupná jen tlačítka, pro která propojení není možné.
 
 ## Testovací scénáře
 
@@ -121,7 +126,7 @@ npm run preview
 
 Otevřete `http://localhost:4173/`, pak „Otevřít soubor“ → `examples\004\ok-mala-rodina.json`. Všechny osoby jsou smyšlené. Kroky 1–8 na sebe navazují.
 
-1. **Obnova rodiče** (AC1, AC2, AC9, AC10): u Radky odeberte vazbu s rodičem Bedřichem (dotaz už netvrdí, že to nejde vrátit zpět). Potom „Přidat rodiče“ → „Osoba ze stromu“ → Bedřich, biologický → Radka má oba rodiče a `<b>Zkouška</b>` je zase její plný sourozenec; Bedřich a Květa mají dál sňatek 1974.
+1. **Obnova rodiče** (AC1, AC2, AC9, AC10, AC16): u Radky klikněte v sekci „Rodiče“ na křížek u Bedřicha (dotaz už netvrdí, že to nejde vrátit zpět). Potom „Přidat rodiče“ → „Osoba ze stromu“ → Bedřich, biologický → Radka má oba rodiče a `<b>Zkouška</b>` je zase její plný sourozenec; Bedřich a Květa mají dál sňatek 1974.
 2. **Jen jedno dítě** (AC6–AC8): odeberte Bedřicha jako rodiče u Radky i u `<b>Zkouška</b>`. Z **Bedřichova** detailu „Přidat dítě“ → „Osoba ze stromu“ → Radka, „S kým“ je dané: Květa → Radka má oba rodiče, `<b>Zkouška</b>` zůstává jen u Květy. Pak ho připojte také.
 3. **Adoptivní vazba** (AC4, AC9): u Nely odeberte rodiče Bedřicha, pak ho připojte zpět jako **adoptivního** → obě vazby Nely jsou zase v jedné adoptivní skupině, čára je čárkovaná.
 4. **Obnova partnerství** (AC3, AC9): u `<b>Zkouška</b>` zrušte partnerství s `Neznámé jméno` a znovu ho připojte přes „Přidat partnera“.
@@ -136,6 +141,7 @@ Otevřete `http://localhost:4173/`, pak „Otevřít soubor“ → `examples\004
 ## Technický návrh (stručně)
 - `src/model/`: nová čistá funkce pro propojení (např. `linkRelative.ts`), která vrátí buď nová data, nebo kód důvodu s dotčenou osobou; výsledek ověří `checkRelations` a `fitsInFile`. Stejná funkce poslouží pro okamžité zobrazení důvodu. Přesun dítěte uklidí prázdné partnerství stejně jako `removeParent` (partnerství s datem zůstane).
 - `relationOptions` musí rozlišit, co nejde pro novou osobu a co ani pro existující (AC13).
+- `src/ui/PersonPanel.tsx`: přesun tlačítek do sekcí a křížky.
 - `src/ui/`: přepínač a výběr osoby v `PersonForm` a `RelationFields`, přechod v `shown.ts`, texty v `strings.ts`, úprava `relationTexts.ts`. Datový model ani `version` se nemění.
 - **Rizika:** dlouhý nepřehledný seznam u velkého stromu (do 008 jen běžný výběr); po propojení se karty mohou výrazně přeskládat; propojením vzniknou tvary, které se rozvržením zkoušely málo.
 
@@ -143,17 +149,7 @@ Otevřete `http://localhost:4173/`, pak „Otevřít soubor“ → `examples\004
 Údaje zůstávají jen v paměti, nic se neloguje ani neodesílá. Jména ze souboru jsou v seznamu, formuláři i důvodech jen prostý text a dlouhá jména se zkracují.
 
 ## Body k rozhodnutí
-
-**B1 – Připojíte dítěti druhého rodiče. Mají ho dostat i jeho sourozenci?**
-Příklad: Radka i její bratr jsou vedeni jen u Květy. U Radky připojíte Bedřicha.
-- **a) Jen Radka.** Nic se nestane nikomu dalšímu; omylem odebranou vazbu lze obnovit přesně. Bratra připojíte dalším krokem.
-- b) Radka i bratr. Méně klikání a chová se to stejně jako přidání **nového** druhého rodiče ze 006; bratr ale může dostat otce, který mu nepatří, a pak je třeba vazbu zase odebrat.
-- Doporučení: **a**. Přidání nové osoby zůstane beze změny (všechny děti), protože tak bylo rozhodnuto ve 006.
-
-**B2 – Kde se má propojení spouštět?**
-- **a) Ve stávajících formulářích** „Přidat rodiče / partnera / dítě“ přepínačem „Nová osoba / Osoba ze stromu“. Detail osoby zůstane stejně přehledný; propojení je o jeden klik hlouběji a méně na očích.
-- b) Třemi novými tlačítky „Připojit rodiče / partnera / dítě“. Lépe viditelné, ale v detailu přibudou tři tlačítka k už mnoha stávajícím.
-- Doporučení: **a**.
+Rozhodnuto, viz „Rozhodnutí uživatele“.
 
 ## Implementační poznámky
 (vyplní vývojář)
@@ -169,4 +165,6 @@ Příklad: Radka i její bratr jsou vedeni jen u Květy. U Radky připojíte Bed
 Spuštění a scénáře jsou v části „Pro uživatele“.
 
 ## Rozhodnutí uživatele
-(čeká na B1 a B2)
+2026-12-26:
+- B1: **a** – druhého rodiče dostane jen vybrané dítě.
+- B2: upravovat přímo v sekcích detailu: přidání tlačítkem v příslušné sekci, odebrání vazby křížkem u osoby. Volba „Nová osoba / Osoba ze stromu“ zůstává ve formuláři.
