@@ -1,6 +1,6 @@
 # Story 011 – Rozvržení zvládne složité partnerské vztahy
 
-**Stav:** odloženo – mimo MVP (rozhodnutí uživatele, 2026-12-25); body R1–R5 nerozhodnuty
+**Stav:** plánováno po story 017 (rozhodnutí uživatele, 2026-12-28; dříve odloženo mimo MVP); body R1–R5 nerozhodnuty. Analýza vznikla před story 004 a před vývojem se musí přepracovat.
 **Větev:** `story/011-complex-partnerships`
 **Implementátor / recenzent:** developer-b / developer-a
 
