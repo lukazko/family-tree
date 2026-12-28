@@ -124,7 +124,21 @@ Výchozí stav: aplikace s ukázkovým stromem.
 **Jak ručně vyzkoušet:** `npm run dev`, otevřít http://localhost:5173 a projít testovací scénáře 1–14 výše.
 
 ## Recenze
-(verdikt a výhrady, po kolech)
+### Kolo 1 (developer-a) – PŘEPRACOVAT
+
+Lint, typecheck, testy (49 souborů, 652 testů) i build prošly. Recenze je ze čtení diffu, v prohlížeči nic ověřeno nebylo.
+
+**K opravě**
+1. `src/ui/styles.css:102-108` (`.search-popup ul`): seznamu zůstává výchozí svislý okraj `ul` (1em). Obal je `position: absolute`, takže se okraj nesloučí s okolím: seznam je 16 px pod polem a nad i pod ním vznikne průhledný pruh obalu. Klik do něj (přes plochu stromu) zachytí `onMouseDown` s `preventDefault`, seznam se nezavře a klik na strom nedojde (AC9 „kliknutí jinam seznam zavře“, vzhled). Návrh: `margin: 0`.
+2. `src/ui/PersonSearch.tsx:63-65`: rolování na zvýrazněnou položku závisí jen na `activeId`. Když uživatel odroluje seznam kolečkem nebo posuvníkem (zvýrazněná zůstane první) a píše dál, `activeId` se nezmění, seznam zůstane odrolovaný a Enter vybere položku, která není vidět (AC6). Návrh: přidat `state.query` do závislostí efektu (`[activeId, state.query]`).
+
+**Drobnosti**
+3. `docs/ai/architecture.md`, „Vyhledávání osoby“: „Chování polí a kláves“ má být „Chování pole a kláves“.
+4. `src/ui/PersonSearch.test.tsx:127-134`: test „the text of the field“ ověřuje jen `id` z `openedShown`; „Nový rodokmen“ z AC10 nepokrývá (`addedShown` s `fresh`). Návrh: doplnit jedno očekávání.
+
+**V pořádku:** shoda s AC2–AC5, AC12; klávesy a Esc (detail zůstává, strom se neovládá); fokus po výběru na nadpisu; výpočet vycentrování vedle panelu (`beside(size, covered())` po `flushSync`), i v úzkém okně; texty jen jako textové uzly, hledaný text jen ve stavu komponenty; jména se normalizují jednou na data a popisky se zkracují; bez nové závislosti a bez rozšíření nad rámec story.
+
+**Pro testera (jen v prohlížeči):** tažení posuvníku seznamu bez ztráty fokusu, klik na položku, nehybnost stromu, poloha karty v úzkém okně.
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
