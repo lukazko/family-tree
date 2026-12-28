@@ -150,6 +150,13 @@ Lint, typecheck, testy (49 souborů, 652 testů) i build prošly. Recenze je ze 
 
 Zkontrolovány jen opravy po kole 1 (`git diff e150209..HEAD`): všechny čtyři výhrady jsou vyřešené a nové žádné nejsou. Lint, typecheck, testy (49 souborů, 652 testů) i build prošly (build jen hlásí velikost balíku nad 500 kB). V prohlížeči nic ověřeno nebylo; okraj seznamu a rolování na zvýrazněnou položku ověří tester.
 
+### Kolo 3 (developer-a) – SCHVÁLENO
+
+Zkontrolována jen oprava výšky seznamu po testování, AC1 (`git diff e30f315~1..9a52221`). Lint, typecheck, testy (49 souborů, 653 testů) i build prošly (build jen hlásí velikost balíku nad 500 kB). V prohlížeči nic ověřeno nebylo.
+
+**Drobnost (neblokuje)**
+1. `src/ui/PersonSearch.tsx:29-39`: výška se přepočítá po vykreslení a po změně velikosti okna, ne po posunutí stránky. Jen v nízkém okně, kde má stránka posuvník už bez hledání, může být seznam po posunutí do dalšího přepočtu nižší, než je potřeba. Případně přepočítat i při `scroll`.
+
 ## Výsledek testování
 Testováno 2026-12-28 na buildu (`npm run build`, `vite preview`) v Microsoft Edge bez okna (headless), ovládaném přes DevTools protokol, s ukázkovými daty.
 
