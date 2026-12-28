@@ -182,6 +182,11 @@ Scénáře 1–14 prošly, s výhradou závady 1. Krátký regresní průchod (k
    - Skutečnost: seznam přečnívá pod okno (spodek 759 px při výšce 700), stránka dostane svislý posuvník, plocha stromu se zúží (366 → 351 px) a celý strom se přepočítá (měřítko 0,0512 → 0,0489; u 1280×400 0,186 → 0,184). Hlášení o počtu je částečně pod okrajem okna.
    - Očekáváno: plocha stromu i strom beze změny.
 
+### Oprava po testování (developer-b)
+Seznam s hlášením dostal nejvýš tolik výšky, kolik je v okně pod polem (`popupHeight`, přepočet po každém vykreslení a po změně velikosti okna); seznam uvnitř roluje, ve velmi malé výšce roluje celý blok.
+
+Lint, typecheck, testy (49 souborů, 653 testů) i build prošly. V Edge bez okna po napsání `vzorn` blok končí nad spodkem okna a stránka ani plocha se nezmění: 400×700, 1280×400, 1920×960, 480×500, 800×300, 400×450, 1280×200 a při změně velikosti s otevřeným seznamem. V posledních čtyřech má stránka posuvník už před hledáním (nízké okno), ten se nemění.
+
 ## Návod pro uživatelský test
 Spusťte `npm run dev` a otevřete http://localhost:5173.
 
