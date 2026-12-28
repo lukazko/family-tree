@@ -29,7 +29,9 @@ Značky „(B…)“ odkazují na body k rozhodnutí; pravidla jsou sepsaná pod
 
 **Detail osoby (B2)**
 - Nahoře zůstávají jen „Upravit“ a „Smazat“.
-- Sekce „Rodiče“ a „Partneři a děti“ se zobrazují vždy, i prázdné. „Přidat rodiče“ je v sekci „Rodiče“, „Přidat partnera“ a „Přidat dítě“ v sekci „Partneři a děti“. Nedostupné tlačítko dál ukazuje důvod vedle sebe.
+- Sekce „Rodiče“, „Partneři“ a „Děti“ se zobrazují vždy, i prázdné. „Přidat rodiče“ je v sekci „Rodiče“, „Přidat partnera“ v sekci „Partneři“ a „Přidat dítě“ v sekci „Děti“. Nedostupné tlačítko dál ukazuje důvod vedle sebe.
+- „Partneři“: partneři, datum sňatku s jeho úpravou a křížek pro zrušení partnerství. Partnerství bez druhého rodiče tu je jen tehdy, má-li datum sňatku.
+- „Děti“: děti seskupené podle druhého rodiče (`Druhý rodič: …` nebo `Druhý rodič neuveden`) s křížkem. Skupina odpovídá partnerství v souboru, takže dvě partnerství bez druhého rodiče jsou dvě skupiny (jejich děti jsou polorodí sourozenci).
 - Sekce „Sourozenci“ zůstává jen pro čtení a ukazuje se jen se sourozenci (sourozenecká vazba se ručně nezadává).
 - Tlačítka „Odebrat vazbu“ (rodič, dítě) a „Zrušit partnerství“ nahradí křížek „×“ u jména té osoby. Popisek pro čtečku a bublina nad křížkem říkají, co udělá a koho se týká. Potvrzovací dotaz zůstává. U partnerství se společnými dětmi je křížek nedostupný s dosavadním důvodem.
 - „Upravit datum sňatku“ a změna typu dítěte zůstávají, kde jsou.
@@ -82,7 +84,7 @@ Důvod je text u výběru osoby a jmenuje dotčené osoby. Platí-li důvodů v�
 ## Akceptační kritéria
 
 **Formulář**
-- AC1: Formuláře „Přidat rodiče“, „Přidat partnera“ a „Přidat dítě“ nabízejí „Nová osoba“ (předvolená, chování beze změny) a „Osoba ze stromu“; ta ukáže místo údajů osoby seznam všech ostatních osob popsaných a seřazených podle pravidel, ovladatelný klávesnicí. Tlačítka jsou ve svých sekcích („Rodiče“, „Partneři a děti“), které jsou vidět i u osoby bez vazeb; nahoře zůstávají jen „Upravit“ a „Smazat“.
+- AC1: Formuláře „Přidat rodiče“, „Přidat partnera“ a „Přidat dítě“ nabízejí „Nová osoba“ (předvolená, chování beze změny) a „Osoba ze stromu“; ta ukáže místo údajů osoby seznam všech ostatních osob popsaných a seřazených podle pravidel, ovladatelný klávesnicí. Tlačítka jsou ve svých sekcích („Rodiče“, „Partneři“, „Děti“; děti seskupené podle druhého rodiče), které jsou vidět i u osoby bez vazeb; nahoře zůstávají jen „Upravit“ a „Smazat“.
 - AC2: Po připojení nepřibude žádná karta, zůstane detail původní osoby s novou vazbou (a vazba je i v detailu připojené osoby), její karta je celá vidět, měřítko se nezmění, ukáže se `Neuložené změny` (u ukázky `Upravená ukázková data`) a ostatní vazby se nezmění (kromě přesunů popsaných v AC6–AC8).
 - AC16: Vazbu s rodičem a s dítětem a partnerství lze odebrat křížkem u jména; křížek je ovladatelný klávesnicí, má srozumitelný popisek se jménem, ptá se na potvrzení a chová se jako dosavadní tlačítka (i nedostupnost s důvodem u partnerství se společnými dětmi).
 
@@ -152,7 +154,14 @@ Otevřete `http://localhost:4173/`, pak „Otevřít soubor“ → `examples\004
 Rozhodnuto, viz „Rozhodnutí uživatele“.
 
 ## Implementační poznámky
-(vyplní vývojář)
+**Co a proč**
+- `src/model/linkRelative.ts`: propojení jako čistá funkce; vrací nová data, nebo kód důvodu s dotčenými osobami. Formulář ji volá už při výběru osoby (bez data sňatku), takže zobrazený důvod a provedení se nemohou rozejít. Obecná pravidla (třetí partner, kruh, potomek) rozhoduje `checkRelations`.
+- `src/ui/linking.ts`, `LinkFields.tsx`, `personChoices.ts`: přepínač „Nová osoba / Osoba ze stromu“, seznam osob a věty, co se stane. `RelationFields` v režimu existující osoby nabízí datum jen u nové dvojice a u druhého rodiče má „S kým“ dané.
+- `PersonPanel`: přidání je v sekcích „Rodiče“, „Partneři“ a „Děti“ (zobrazují se vždy), odebrání a zrušení je „×“ s `aria-label` a bublinou. „Partneři“ ukazuje i partnerství bez druhého rodiče, má-li datum sňatku, aby šlo dál upravit; „Děti“ má skupinu pro každé partnerství s dětmi.
+- AC13: „Přidat rodiče“ je nedostupné, jen když má osoba dva rodiče obou typů. Kde nejde přidat novou osobu žádného typu, je „Nová osoba“ nedostupná a formulář začne u „Osoba ze stromu“.
+- Upravené stávající testy (jen kvůli zadaným změnám): rozdělené sekce, sekce „Rodiče“ i u osoby bez rodičů a tlačítka v sekcích (`PersonPanel.test`), jedno předvolené tlačítko volby navíc (`addRelative.test`), dotazy bez věty o nevratnosti (`editRelations.test`).
+
+**Jak ručně vyzkoušet:** scénáře v části „Pro uživatele“. V prohlížeči jsem je sám neprocházel; přepínání režimu, výběr ze seznamu, fokus a vzhled „×“ automatické testy nepokrývají.
 
 ## Recenze
 (vyplní recenzent)
