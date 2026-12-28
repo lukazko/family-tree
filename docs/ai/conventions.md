@@ -18,4 +18,8 @@
 - Tlačítko se symbolem místo popisku („×“) má `aria-label` i `title`, které říkají, co udělá a koho se týká.
 - Logiku z komponent vytahuj do čistých funkcí, protože testy nemají DOM; chování v prohlížeči kryjí ruční scénáře.
 - Co se ukazuje nad stromem (hlášení), leží mimo tok stránky, aby nezměnilo velikost plochy stromu.
+- Barvy, písma, zaoblení a stín jsou proměnné v `:root` v `styles.css`; nové barvy se nepíšou přímo do pravidel. Jen světlý vzhled, jen systémová písma (patková `--serif` v nadpisech, jinak `--sans`).
+- Paleta: papír `--paper` #f5f3ec, panel a dialog `--surface` #fcfbf7, plocha stromu `--canvas` #fffefa, text `--ink` #29261f, vedlejší text `--muted` #5f5a4e, dělicí linky `--rule` #ded9cb, obrys ovládacích prvků `--control` #8a8472, zvýraznění `--accent` #a8492a (tmavší #8a3a20, podklad #f6e5dc), fokus `--focus` #2563b0, chyba a mazání `--error` #9e1b32 (podklad #fbedee), čáry `--line` #6b6455. Karty: muž #e4ecf3/#35597d, žena #faefd6/#8a5f12, neuvedeno #eceae3/#6b665a.
+- Tlačítka mají čtyři druhy: běžné (`button` bez třídy), hlavní (`.primary`), mazací (`.danger`) a nenápadné (dnes jen „Uložit bez šifrování“). Nedostupné má `aria-disabled="true"` a je ztlumené. V liště souboru se hlavní a nenápadné poznají podle pozice (selektory v `styles.css`), protože testy čtou tlačítka bez dalších atributů; při změně pořadí upravit i je.
+- Dotazy a upozornění jdou jen přes dialog aplikace (`ui/useDialogs.ts`, texty v `ui/questions.ts`), ne přes `window.confirm`/`alert`.
 - Commit zprávy: `feat|fix|test|docs|chore(NNN): stručný popis` anglicky.

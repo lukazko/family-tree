@@ -151,7 +151,18 @@ Varianty B1–B7 jsou nakreslené v návrhu pod stejným označením. Rozhodnut�
 **B8. Popisek tlačítka, které v dotazu nic neudělá:** „Zrušit“, podle schváleného návrhu (B7) a dnešního okna prohlížeče. Rozhodl projektový manažer, uživatel může při testu změnit.
 
 ## Implementační poznámky
-(vyplní vývojář)
+**Co a proč**
+- Vzhled je téměř celý v `ui/styles.css` (barvy a písma v `:root`). Ve značkách přibyly jen třídy `primary` a `danger`, oddělovače v obou lištách, stín karty (druhý tvar) a zaoblení rámečku výběru; ikona je cihlová. Muž má na kartě zaoblení 4 místo 2 podle návrhu.
+- Tlačítka lišty souboru se stylují podle pozice, protože stávající testy vyžadují jejich značku beze změny.
+- Dialogy: `ui/prompts.ts`, `ui/questions.ts`, `ui/QuestionDialog.tsx`, `ui/useDialogs.ts`, `ui/askContext.ts`; popis v `architecture.md`.
+- Nad zadání: držený Esc nezavře detail (`TreeView`), jinak by po zavření dotazu pokračoval do stránky. Klik myší na potvrzovací tlačítko se ignoruje i prvních 500 ms po otevření (pojistka proti dvojkliku v prohlížeči, který by druhý klik nezapočítal). Tab v dotazu obíhá jen jeho tlačítka.
+- Seznam výběru má vlastní šipku kreslenou přechody v CSS (obrázek přes `data:` by politika zablokovala).
+- Nenápadné tlačítko „Uložit bez šifrování“ nemá podle schváleného návrhu viditelný obrys (AC12 se tak týká jen jeho textu).
+- V testech se změnila jen náhrada potvrzovacího okna v `saveWhileBusy.test.tsx`. Nové: `prompts.test.tsx`, `questionsInApp.test.tsx`, `formDiscard.test.tsx`.
+
+**Ověřeno vývojářem** (sestavená aplikace, headless Edge, 1280 × 720 a 800 × 600): otevření dotazu a fokus, Enter, Escape, držený Enter i Escape, dvojklik, klik vedle, Tab, dotaz nad formulářem, smazání, nový rodokmen, zrušené uložení bez šifrování, otevření zašifrovaného souboru se zahozením i bez, chybové hlášení, žádný posuvník stránky, konzole bez porušení CSP (jen doporučení prohlížeče k poli hesla mimo `<form>`, které je záměrné). Neověřeno: Firefox, varování při zavření záložky s otevřeným dotazem, kontrasty měřením.
+
+**Jak ručně vyzkoušet:** `npm run build`, `npm run preview`, projít testovací scénáře výše.
 
 ## Recenze
 (verdikt a výhrady, po kolech)
