@@ -252,6 +252,16 @@ Lint bez varování, typecheck, 704 testů (56 souborů) a build prošly. Posouz
 - Ikonky jsou inline SVG skryté před čtečkou, bez atributů `style` a `data:` adres; CSP beze změny, data ze souboru jen jako text.
 - Testy: očekávání se neoslabila. Úpravy jen vypouštějí SVG a obal bubliny a sledují přesun „Přidat osobu“ (R5).
 
+### 3. kolo (developer-b, 2026-12-28): SCHVÁLENO
+
+Lint bez varování, typecheck, 708 testů (56 souborů) a build prošly. Posouzen diff `dab2514..HEAD`, v prohlížeči recenzent neověřoval.
+
+- Blokující výhrada z 2. kola je opravená: `cardLine` projde jméno jednou a skončí po překročení šířky. Shodu výsledků s předchozí verzí ověřilo porovnání na milionu náhodných vstupů (včetně emoji, osamělých surrogátů a mezer) bez rozdílu.
+- Kroužky mají výplň plochy a kreslí se až po všech čarách, geometrie je stejná jako dřív.
+- Doplněný test pokrývá „Přidat osobu“ na začátku druhé lišty ve všech třech stavech.
+
+**Výhrady:** žádné.
+
 ## Výsledek testování
 ### 1. kolo (tester, 2026-12-28): VRÁTIT VÝVOJÁŘI
 
