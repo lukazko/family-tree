@@ -111,7 +111,8 @@ Ukázka (`sampleFamily`) nebo data ze souboru → `loadTree` → `layoutTree` (b
 - Partnerství s biologickými i adoptovanými dětmi má dva začátky čar, aby plný kmen nepřekryl přerušovanou čáru.
 - Rozvržení odmítne (chyba) tři a více partnerů, kruh partnerů, zdvojenou dvojici, cyklus předků a řetěz partnerů, v němž je jeden potomkem druhého (např. vztah s matkou i s její dcerou). Chyba se neloguje, mohla by obsahovat data.
 - Výpočet běží v hlavním vlákně a s počtem osob rychle roste (řádově 100 osob pod 1 s, 200 osob přes 10 s).
-- Rozvržení se počítá jen při načtení; posun a zoom mění jen `transform` (kresba je `memo`).
+- Rozvržení se počítá jen při načtení; posun a zoom mění jen `transform` (kresba je `memo`) a polohu teček podkladu (`ui/dotGrid.ts`, SVG `pattern` v souřadnicích obrazovky; u malého měřítka se rozteč zdvojuje).
+- Zaoblení kolen přidává až kreslení (`ui/linkPath.ts`), body z rozvržení se nemění. Koleno zabere nejvýš polovinu sousedních úseků. Snubní kroužky se kreslí na čáry mezi partnery (`Link` bez `childId`).
 
 ## Detail osoby
 `TreeView` drží vybranou osobu jen v paměti a vykresluje `PersonPanel`; příbuzné mu skládá čistá funkce `relativesOf` (`model/relatives.ts`).

@@ -175,6 +175,14 @@ Varianty B1–B7 jsou nakreslené v návrhu pod stejným označením. Rozhodnut�
 
 Vyzkoušet: ikonky a zelená na hlavní obrazovce; v detailu osoby s partnerem a dětmi Tab přes jméno a „×“; v nástrojích prohlížeče šířka `.person-panel` 352 px.
 
+### Nový vzhled stromu (R4)
+- Karty, čáry a podklad podle varianty A: `ui/TreeDrawing.tsx`, `ui/linkPath.ts` (zaoblená kolena), `ui/cardText.ts` (zkracování), `ui/dotGrid.ts` (tečky, posouvají se a škálují se stromem). Rozvržení, rozměry karet a legenda beze změny.
+- Odchylky od návrhu: značka pohlaví je o něco menší a jméno o 2 px níž, aby se nepřekrývaly; příjmení se zkracuje dřív (asi 15 znaků), protože patkové písmo je širší; okraj karty drží 1 px i při oddálení, aby byl „celý strom“ čitelný; kroužky jsou i u partnerů bez data sňatku.
+- AC5 platí ve znění R4: pohlaví se pozná podle značky v rohu, tvar karty je stejný.
+- Ověřeno v headless Edge: ukázka, zkušební strom s dlouhými a chybějícími jmény a adopcí, 200 osob (posun a přiblížení stejně plynulé jako před změnou, medián snímku 16,8 ms), konzole bez hlášení. Ve Firefoxu neověřeno.
+
+Vyzkoušet: „Zobrazit celý strom“ a přiblížit; posun a kolečko (tečky jdou se stromem); vybrat osobu (zelený rámeček); osoba jen se jménem, jen s příjmením a bez údajů; dlouhé jméno (bublina po najetí).
+
 ## Recenze
 ### 1. kolo (developer-b, 2026-12-28): SCHVÁLENO
 
