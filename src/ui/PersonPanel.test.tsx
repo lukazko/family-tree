@@ -18,7 +18,7 @@ const text = (id: string) =>
     .replace(/<div class="person-actions">.*?<\/div>/, '')
     .replace(/<div class="section-actions">.*?<\/div>/g, '')
     // Nor are those for changing relationships here.
-    .replace(/<button[^>]*class="relation-action"[^>]*>[^<]*<\/button>(<p [^>]*class="hint">[^<]*<\/p>)?/g, '')
+    .replace(/<button[^>]*class="relation-action"[^>]*>[^<]*<\/button>(<\/span>)?(<p [^>]*class="hint">[^<]*<\/p>)?/g, '')
     .replace(/<(\/?(h\d|p|div|dt|dd|li|ul|dl|section|aside|button))\b[^>]*>/g, '\n')
     .replace(/<[^>]+>/g, '')
     .split('\n')
@@ -107,5 +107,15 @@ describe('PersonPanel', () => {
 
     expect(lines).toContain('Alžběta Kristýna Magdaléna Vzorná-Dlouhojmenná')
     expect(lines).toContain('Konec poznámky.')
+  })
+
+  it('draws the name of a relative and its cross in one bubble (016, R3)', () => {
+    const bubbles = [...render('karel').matchAll(/<span class="bubble">(.*?)<\/button><\/span>/g)]
+
+    // Two parents, two partners and five children.
+    expect(bubbles).toHaveLength(9)
+    for (const [, content] of bubbles) {
+      expect(content).toMatch(/^<button type="button" class="relative">.*<\/button><button [^>]*>×$/)
+    }
   })
 })

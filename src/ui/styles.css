@@ -615,6 +615,41 @@ input[type='radio'] {
   overflow-wrap: anywhere;
 }
 
+/* A name with its cross: one outline, two buttons inside. */
+.bubble {
+  display: inline-flex;
+  max-width: 100%;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  background: var(--canvas);
+  vertical-align: middle;
+}
+
+.bubble button {
+  border: 0;
+  border-radius: 7px 0 0 7px;
+  background: transparent;
+}
+
+.bubble .relative {
+  min-width: 0;
+}
+
+.bubble .relation-action {
+  flex: none;
+  border-left: 1px solid var(--rule);
+  border-radius: 0 7px 7px 0;
+}
+
+.bubble button:hover:not([aria-disabled='true']) {
+  background: var(--hover);
+}
+
+/* Inside the bubble, so that the frame does not cover the other button. */
+.bubble button:focus-visible {
+  outline-offset: -3px;
+}
+
 .partnership ul {
   padding-left: 1rem;
 }

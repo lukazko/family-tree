@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type Ref } from 'react'
+import { useEffect, useId, useRef, type ReactNode, type Ref } from 'react'
 import { relationOptions, type ParentType, type RelativeKind } from '../model/addRelative'
 import { hasParentsOfType, otherType } from '../model/editRelations'
 import { formatDate, fullName, lifeYears, truncate } from '../model/format'
@@ -55,28 +55,40 @@ interface ActionProps {
   children: string
   /** The label is only a symbol, so the name is also shown in a tooltip. */
   symbol?: boolean
+  /** The name of the person, drawn in one bubble with the button. */
+  inBubbleWith?: ReactNode
 }
 
 // A button that changes an existing relationship.
-function RelationButton({ busy, name, reason, onClick, children, symbol }: ActionProps) {
+function RelationButton({ busy, name, reason, onClick, children, symbol, inBubbleWith }: ActionProps) {
   const reasonId = useId()
   const unavailable = busy || Boolean(reason)
+  const button = (
+    <button
+      type="button"
+      className="relation-action"
+      aria-label={name}
+      aria-disabled={unavailable}
+      aria-describedby={reason ? reasonId : undefined}
+      title={symbol ? name : undefined}
+      data-symbol={symbol || undefined}
+      onClick={(event) => {
+        if (!unavailable) onClick(event.currentTarget)
+      }}
+    >
+      {children}
+    </button>
+  )
   return (
     <>
-      <button
-        type="button"
-        className="relation-action"
-        aria-label={name}
-        aria-disabled={unavailable}
-        aria-describedby={reason ? reasonId : undefined}
-        title={symbol ? name : undefined}
-        data-symbol={symbol || undefined}
-        onClick={(event) => {
-          if (!unavailable) onClick(event.currentTarget)
-        }}
-      >
-        {children}
-      </button>
+      {inBubbleWith ? (
+        <span className="bubble">
+          {inBubbleWith}
+          {button}
+        </span>
+      ) : (
+        button
+      )}
       {reason && (
         <p id={reasonId} className="hint">
           {reason}
@@ -230,8 +242,8 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
                 <ul>
                   {group.parents.map((parent) => (
                     <li key={parent.id}>
-                      <Relative person={parent} onSelect={onSelect} />{' '}
                       <RelationButton
+                        inBubbleWith={<Relative person={parent} onSelect={onSelect} />}
                         busy={busy}
                         name={text.removeParentLabel(short(parent))}
                         onClick={() => actions.onRemoveParent(person.id, group.unionId, person.id, parent.id)}
@@ -276,9 +288,9 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
           {couples.map(({ unionId, partner, married, children }) => (
             <div key={unionId} className="partnership">
               <div className="partnership-name">
-                {partner ? <Relative person={partner} onSelect={onSelect} /> : strings.unknownParent}{' '}
-                {partner && (
+                {partner ? (
                   <RelationButton
+                    inBubbleWith={<Relative person={partner} onSelect={onSelect} />}
                     busy={busy}
                     name={text.dissolveLabel(short(partner))}
                     reason={
@@ -291,6 +303,8 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
                   >
                     ×
                   </RelationButton>
+                ) : (
+                  strings.unknownParent
                 )}
                 {married && <span className="relative-note">{` ${strings.married} ${date(married)}`}</span>}
               </div>
@@ -315,12 +329,8 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
               <ul>
                 {children.map((child) => (
                   <li key={child.person.id}>
-                    <Relative
-                      person={child.person}
-                      note={child.adopted ? strings.adoption : undefined}
-                      onSelect={onSelect}
-                    />{' '}
                     <RelationButton
+                      inBubbleWith={<Relative person={child.person} onSelect={onSelect} />}
                       busy={busy}
                       name={text.removeChildLabel(short(child.person))}
                       onClick={() => actions.onRemoveParent(person.id, unionId, child.person.id, person.id)}
@@ -328,6 +338,7 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
                     >
                       ×
                     </RelationButton>
+                    {child.adopted && <span className="relative-note"> {strings.adoption}</span>}
                   </li>
                 ))}
               </ul>
