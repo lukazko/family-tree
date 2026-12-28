@@ -109,7 +109,19 @@ Výchozí stav: aplikace s ukázkovým stromem.
   - Rozhodnutí uživatele: **a)** (2026-12-28)
 
 ## Implementační poznámky
-(vyplní vývojář)
+**Co a proč**
+- `src/model/search.ts`: `createSearch(persons)` místo navrženého `findPersons(data, query)`; jména se tak normalizují jednou pro data, ne při každém stisku.
+- `src/ui/PersonSearch.tsx` (pole, `SearchPopup`) a `src/ui/searchState.ts` (psaní, fokus, klávesy jako čisté funkce). Položky dává `personChoices`, nyní s nepovinným vyloučeným id.
+- `src/model/viewport.ts`: `centerOn` (střed karty doprostřed, měřítko aspoň 1); v `TreeView` ho volá `goTo`.
+- Pole je v liště první, aby seznam pod ním ani v úzkém okně nepřečníval vpravo.
+- Šipky se na koncích seznamu zastaví (nepřetáčejí). Klávesy s Ctrl, Alt, Meta a Shift patří prohlížeči.
+- Po Esc se seznam vrátí dalším psaním nebo návratem do pole (šipky ho samy neotevřou).
+
+**Automatické testy:** `src/model/search.test.ts` (AC2, AC3, AC5), `src/ui/PersonSearch.test.tsx` (AC1, AC4–AC6, AC9–AC12), `src/model/viewport.test.ts` (AC7, AC8), `src/ui/App.test.tsx` (pole v liště).
+
+**Jen ručně (testy nemají DOM):** nehybnost stromu při psaní, klik v seznamu a rolování jeho posuvníkem (fokus zůstane v poli), zavření Tabem a klikem jinam, fokus na nadpisu detailu, poloha karty vedle panelu, rolování na zvýrazněnou položku, zalomení v úzkém okně, nenabízení dřívějšího textu prohlížečem.
+
+**Jak ručně vyzkoušet:** `npm run dev`, otevřít http://localhost:5173 a projít testovací scénáře 1–14 výše.
 
 ## Recenze
 (verdikt a výhrady, po kolech)
