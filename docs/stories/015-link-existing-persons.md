@@ -126,16 +126,16 @@ npm run build
 npm run preview
 ```
 
-Otevřete `http://localhost:4173/`, pak „Otevřít soubor“ → `examples\004\ok-mala-rodina.json`. Všechny osoby jsou smyšlené. Kroky 1–8 na sebe navazují.
+Otevřete `http://localhost:4173/`, pak „Otevřít soubor“ → `examples\004\ok-mala-rodina.json`. Všechny osoby jsou smyšlené. Kroky 1–8 na sebe navazují. Detail osoby otevřete kliknutím na její kartu. Kde krok říká připojit nebo vybrat osobu, přepněte ve formuláři nejdřív na „Osoba ze stromu“; po odmítnutí formulář zavřete tlačítkem „Zrušit“ (a potvrďte zahození).
 
 1. **Obnova rodiče** (AC1, AC2, AC9, AC10, AC16): u Radky klikněte v sekci „Rodiče“ na křížek u Bedřicha (dotaz už netvrdí, že to nejde vrátit zpět). Potom „Přidat rodiče“ → „Osoba ze stromu“ → Bedřich, biologický → Radka má oba rodiče a `<b>Zkouška</b>` je zase její plný sourozenec; Bedřich a Květa mají dál sňatek 1974.
 2. **Jen jedno dítě** (AC6–AC8): odeberte Bedřicha jako rodiče u Radky i u `<b>Zkouška</b>`. Z **Bedřichova** detailu „Přidat dítě“ → „Osoba ze stromu“ → Radka, „S kým“ je dané: Květa → Radka má oba rodiče, `<b>Zkouška</b>` zůstává jen u Květy. Pak ho připojte také.
 3. **Adoptivní vazba** (AC4, AC9): u Nely odeberte rodiče Bedřicha, pak ho připojte zpět jako **adoptivního** → obě vazby Nely jsou zase v jedné adoptivní skupině, čára je čárkovaná.
 4. **Obnova partnerství** (AC3, AC9): u `<b>Zkouška</b>` zrušte partnerství s `Neznámé jméno` a znovu ho připojte přes „Přidat partnera“.
 5. **Jediný rodič** (AC5, AC9): u Matyáše odeberte rodiče Radku a připojte ji zpět.
-6. **Zakázaní partneři** (AC11): u Bedřicha „Přidat partnera“ a postupně vyberte Květu (už partneři), Radku a Matyáše (potomek) → pokaždé důvod, „Přidat“ nic neudělá. Zrušte formulář (dotaz na zahození).
-7. **Zakázaný rodič a dítě** (AC12): u Bedřicha „Přidat rodiče“ → Matyáš (vlastní potomek). U Radky „Přidat rodiče“ → biologický je nedostupný (má dva); jako adoptivního vyberte Květu (už je jejím rodičem).
-8. **Plno partnerů a kruh** (AC9, AC11, AC13): u Radky odeberte vazbu s Bedřichem. U Květy „Přidat partnera“ → `Samota`. U Květy je teď „Přidat partnera“ nedostupné. U `Samota` zkuste partnera Bedřicha → kruh. U Radky „Přidat rodiče“: formulář začne u „Nová osoba“ s předvoleným adoptivním typem, biologický je tu nedostupný. Přepněte na „Osoba ze stromu“ → předvolí se biologický; `Neznámé jméno` se odmítne (Květa má dva partnery), Bedřich projde.
+6. **Zakázaní partneři** (AC11): u Bedřicha „Přidat partnera“ a postupně „Osoba ze stromu“ a vyberte Květu (už partneři), pak Radku a Matyáše (potomek) → pokaždé důvod, „Přidat“ nic neudělá. Zrušte formulář (dotaz na zahození).
+7. **Zakázaný rodič a dítě** (AC12): u Bedřicha „Přidat rodiče“ → „Osoba ze stromu“ → Matyáš (vlastní potomek); formulář zrušte. U Radky „Přidat rodiče“ → typ „biologický“ je nedostupný (má dva) a předvolený je „adoptivní“; „Osoba ze stromu“ → Květa (už je jejím rodičem). Formulář zrušte.
+8. **Plno partnerů a kruh** (AC9, AC11, AC13): u Radky odeberte vazbu s Bedřichem. U Květy „Přidat partnera“ → „Osoba ze stromu“ → `Samota`. U Květy je teď „Přidat partnera“ nedostupné. U `Samota` zkuste „Přidat partnera“ → „Osoba ze stromu“ → Bedřich → kruh; formulář zrušte. U Radky „Přidat rodiče“: formulář začne u „Nová osoba“ s předvoleným adoptivním typem, biologický je tu nedostupný. Přepněte na „Osoba ze stromu“ → předvolí se biologický; `Neznámé jméno` se odmítne (Květa má dva partnery), Bedřich projde.
 9. **Potomek přes partnerství** (AC11): otevřete soubor znovu (změny zahoďte). U Matyáše „Přidat partnera“ → `Samota`. Potom u Bedřicha „Přidat partnera“ → `Samota` → odmítnuto.
 10. **Druhý rodič, noví partneři** (AC6): otevřete soubor znovu. U `Samota` „Přidat dítě“ → Matyáš → „S kým“ je dané: Radka; formulář říká, že se stanou partnery. Zadejte sňatek `2000`.
 11. **Uložení** (AC15): „Uložit soubor“ a stažený soubor otevřete → stejný stav.
@@ -195,8 +195,40 @@ Posouzena jen oprava `fb687f5`. Lint, typecheck, testy (586) a build prošly.
 - Přepnutí režimu a výběr typu ve formuláři pokrývá test jen přes `parentType`; v prohlížeči neověřeno (scénář 8).
 
 ## Výsledek testování
+Tester, 2026-12-28, větev `story/015-link-existing-persons` (kód `af75202`). Verdikt: **PROŠLO**.
+
+**Příkazy:** `npm run lint` bez nálezů; `npm run typecheck` bez chyb; `npm test` 45 souborů, 586/586; `npm run build` prošel (jen upozornění na velikost balíku nad 500 kB). `package.json` a `package-lock.json` se proti `main` neliší. Nové testy jsem nepřidával: AC pokrývají stávající testy a průchod v prohlížeči.
+
+**Prohlížeč:** Edge (headless) na buildu z `preview`, ovládaný skriptem přes skutečné události myši a klávesnice; soubor `examples/004/ok-mala-rodina.json` a ukázka (98 osob). Zkratky: T = `linkRelative.test.ts`, U = `story015.test.tsx`, S = uživatelský scénář.
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | SPLNĚNO | U (tlačítka v sekcích, skupiny dětí, řazení, popisky, přepínač); prohlížeč: „Nová osoba“ předvolená a přidání nového dítěte jako dřív, šipkami přepnutí režimu i výběr ze seznamu, Tab na „Přidat“ a Enter; v ukázce 97 položek bez shodných popisků; nahoře jen „Upravit“ a „Smazat“; strom s jedinou osobou má volbu nedostupnou s důvodem |
+| AC2 | SPLNĚNO | U (`linkRelativeInTree`); S1–S5, S10: počet karet stejný (8, v ukázce 98), detail zůstal, vazba je i u připojené osoby, `Neuložené změny` / `Upravená ukázková data`; při ručním měřítku (2,0 i v ukázce) se měřítko nezměnilo a karta je celá vidět mimo panel |
+| AC3 | SPLNĚNO | T, U; S4 a S8: partnerství bez dětí, datum nabídnuté, věta o dětech bez druhého rodiče |
+| AC4 | SPLNĚNO | T (s partnerem i bez, biologické i adoptované); S3: čárkované čáry po adoptivním připojení |
+| AC5 | SPLNĚNO | T; S5 |
+| AC6 | SPLNĚNO | T (stejný výsledek z obou stran); U; S2, S10: první rodič jmenovaný, „S kým“ dané, ostatní volby nedostupné s vysvětlením, věta o partnerech a datum `2000` uloženo |
+| AC7 | SPLNĚNO | T; S2: po připojení u Radky zůstal `<b>Zkouška</b>` jen u Květy |
+| AC8 | SPLNĚNO | T; S2: datum 1974 zůstalo, datum se nenabídlo, jedno partnerství |
+| AC9 | SPLNĚNO | T (porovnání příbuzných všech osob pro všechny varianty odebrání); S1, S3, S4, S5, S8 |
+| AC10 | SPLNĚNO | zachycené texty dotazů v prohlížeči neobsahují větu o nevratnosti vazby |
+| AC11 | SPLNĚNO | T; U; S6, S8, S9: důvody podle tabulky hned po výběru, „Přidat“ nic neudělá, data beze změny |
+| AC12 | SPLNĚNO | T (každý řádek z obou stran); U; S7: vlastní potomek, už je dítětem, biologický nedostupný při dvou rodičích |
+| AC13 | SPLNĚNO | T; U; S8: „Nová osoba“ má biologického nedostupného, po přepnutí se předvolí „biologický“, `Neznámé jméno` odmítnuto, Bedřich připojen; Květa se dvěma partnery má „Přidat partnera“ nedostupné a formulář se neotevře |
+| AC14 | SPLNĚNO | prohlížeč: „Zrušit“ i dvakrát Esc po výběru osoby se zeptají a po odmítnutí formulář i výběr zůstanou; samotné datum sňatku se počítá jako vyplnění; dvojklik na „Přidat“ vytvořil jedno partnerství; soubor těsně pod 5 MB: důvod, nic se neprovedlo (i T); po přidání i zrušení fokus na tlačítku sekce, které formulář otevřelo |
+| AC15 | SPLNĚNO | S11: stažený soubor `version` 1, po otevření stejné vazby; jména jako `<b>Zkouška</b>` všude jako text (i U); konzole bez chyb, meta CSP s `connect-src 'none'`, žádný požadavek mimo `localhost` (pokusný `fetch` ven zablokován a zachycen, takže by se porušení ukázalo); příkazy výše, závislosti beze změny |
+| AC16 | SPLNĚNO | U; prohlížeč: „×“ dosažitelné Tabem s viditelným fokusem, Enter i mezerník vyvolají dotaz, po odmítnutí fokus zůstane, po potvrzení jde na jméno v detailu; přístupný název i bublina se jménem; nedostupné „×“ u partnerství s dětmi dotaz nevyvolá a ukazuje důvod |
+
+**Scénáře 1–11** prošly. V krocích 6–9 chyběla zmínka o přepnutí na „Osoba ze stromu“ a o zavření formuláře po odmítnutí; text jsem doplnil, očekávané výsledky se neměnily.
+
+**Regrese:** přidání nového dítěte, úprava osoby, úprava data sňatku, změna typu dítěte, smazání osoby, nový rodokmen, uložení a otevření – bez závad.
+
+**Drobnosti vzhledu (neblokují):**
+- V sekci „Rodiče“ na sebe „Změnit na adoptivní“ a „Přidat rodiče“ těsně navazují bez mezery.
+- U dlouhého jména v „Dětech“ se „×“ zalomí na samostatný řádek pod jméno.
+
+**Neověřeno:** skutečná čtečka obrazovky (jen přístupné názvy ve stromu přístupnosti), jiné prohlížeče než Edge a skutečné dotykové zařízení (jen emulovaná šířka 390 px). Špatné heslo a upravený šifrovaný soubor se netýkají, šifrování zatím není (007).
 
 ## Návod pro uživatelský test
 Spuštění a scénáře jsou v části „Pro uživatele“.
