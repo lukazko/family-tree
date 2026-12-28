@@ -65,7 +65,7 @@ export interface Existing {
   /** Children without a second parent of either of the two future partners. */
   singleChildren: Person[]
   /** The chosen child and its only parent of the type, beside whom the second one can only be. */
-  joins?: { child: Person; unionId: string | null; parent: Person }
+  joins?: { child: Person; parent: Person }
 }
 
 export function RelationFields({ options, relation, onChange, firstChoice, existing }: Props) {
@@ -150,13 +150,13 @@ export function RelationFields({ options, relation, onChange, firstChoice, exist
 
   const { partners } = options.child
   const joins = existing?.joins
-  const choices = [
-    ...partners.map(({ unionId, partner }) => ({ unionId: unionId as string | null, label: name(partner) })),
-    // The only parent of the child need not be a partner yet.
-    ...(joins && joins.unionId === null ? [{ unionId: joins.parent.id, label: name(joins.parent) }] : []),
-    { unionId: null, label: strings.unknownParent },
+  // The only parent of the child need not be a partner yet; then there is no union to choose.
+  const stranger = joins && !partners.some(({ partner }) => partner.id === joins.parent.id) ? joins.parent : undefined
+  const choices: { unionId: string | null; person?: Person }[] = [
+    ...partners.map(({ unionId, partner }) => ({ unionId, person: partner })),
+    ...(stranger ? [{ unionId: null, person: stranger }] : []),
+    { unionId: null },
   ]
-  const given = joins && (joins.unionId ?? joins.parent.id)
   return (
     <>
       {partners.length === 0 && !joins ? (
@@ -164,19 +164,22 @@ export function RelationFields({ options, relation, onChange, firstChoice, exist
       ) : (
         <fieldset>
           <legend>{text.withWhom}</legend>
-          {choices.map(({ unionId, label }, index) => (
-            <Radio
-              key={index}
-              ref={index === 0 ? firstChoice : undefined}
-              group={`${group}-with`}
-              label={label}
-              checked={joins ? unionId === given : relation.unionId === unionId}
-              ruledOutBy={joins && unionId !== given ? onlyId : undefined}
-              onSelect={() => {
-                if (!joins) onChange({ ...relation, unionId })
-              }}
-            />
-          ))}
+          {choices.map(({ unionId, person }, index) => {
+            const given = joins !== undefined && person?.id === joins.parent.id
+            return (
+              <Radio
+                key={index}
+                ref={index === 0 ? firstChoice : undefined}
+                group={`${group}-with`}
+                label={person ? name(person) : strings.unknownParent}
+                checked={joins ? given : relation.unionId === unionId}
+                ruledOutBy={joins && !given ? onlyId : undefined}
+                onSelect={() => {
+                  if (!joins) onChange({ ...relation, unionId })
+                }}
+              />
+            )
+          })}
           {joins && (
             <p id={onlyId} className="hint">
               {strings.link.onlyFirstParent(name(joins.child), name(joins.parent))}

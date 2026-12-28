@@ -19,15 +19,7 @@ export function linking(data: FamilyData, id: string, otherId: string, relation:
     offersDate: link ? link.ok && link.offersDate : relation.kind === 'partner',
     singleChildren:
       relation.kind === 'partner' ? [...singleChildren(id), ...(otherId ? singleChildren(otherId) : [])] : [],
-    ...(first !== undefined &&
-      first !== id && {
-        joins: {
-          child: get(otherId),
-          unionId:
-            relationOptions(data, id).child.partners.find(({ partner }) => partner.id === first)?.unionId ?? null,
-          parent: get(first),
-        },
-      }),
+    ...(first !== undefined && first !== id && { joins: { child: get(otherId), parent: get(first) } }),
   }
 
   const notes: string[] = []

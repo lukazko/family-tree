@@ -424,10 +424,6 @@ button {
   opacity: 0.5;
 }
 
-.person-form .form-error:empty {
-  display: none;
-}
-
 .person-form .married {
   display: flex;
   flex-direction: column;
