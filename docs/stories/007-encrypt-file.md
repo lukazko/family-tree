@@ -1,6 +1,6 @@
 # Story 007 – Šifrování souboru heslem
 
-**Stav:** rozpracováno
+**Stav:** čeká na uživatele
 **Větev:** `story/007-encrypt-file`
 **Implementátor / recenzent:** developer-a / developer-b
 
