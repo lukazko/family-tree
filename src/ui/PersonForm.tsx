@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react'
 import { emptyInput, isBlank, type PersonInput } from '../model/addPerson'
 import {
   relationOptions,
+  type ParentType,
   type Relation,
   type RelationOptions,
   type RelativeKind,
@@ -13,7 +14,7 @@ import type { FamilyData, Person } from '../model/types'
 import { hasName, sameInput, toInput, type UpdateProblem } from '../model/updatePerson'
 import { FormDialog } from './FormDialog'
 import { LinkFields, type Source } from './LinkFields'
-import { linking } from './linking'
+import { linking, parentType } from './linking'
 import { personChoices } from './personChoices'
 import { RelationFields } from './RelationFields'
 import { strings } from './strings'
@@ -33,29 +34,14 @@ export type FormTask =
 
 export type FormError = AddError | UpdateProblem | RelativeProblem | LinkProblem['code'] | 'noPersonChosen'
 
-// What the form offers at the start: the first type that is allowed and the only partner there is.
-function defaultRelation(kind: RelativeKind, { parent, child }: RelationOptions): Relation {
+// What the form offers at the start: the only partner there is. The type of a parent follows from
+// `parentType`, so the one set here is never shown.
+function defaultRelation(kind: RelativeKind, { child }: RelationOptions): Relation {
   if (kind === 'partner') return { kind, married: '' }
-  if (kind === 'parent') {
-    // Without a type for a new person, the first one a person of the tree can still take.
-    const type =
-      (['biological', 'adopted'] as const).find((other) => parent[other].allowed) ??
-      (['biological', 'adopted'] as const).find((other) => {
-        const option = parent[other]
-        return !option.allowed && option.reason !== 'twoParents'
-      }) ??
-      'biological'
-    return { kind, type, married: '' }
-  }
+  if (kind === 'parent') return { kind, type: 'biological', married: '' }
   const { partners } = child
   const unionId = partners.length === 1 ? partners[0].unionId : partners.length === 0 ? null : undefined
   return { kind, type: 'biological', unionId }
-}
-
-// A new person cannot get a parent of a type which an existing one still can.
-function typeForNew(relation: Relation, { parent }: RelationOptions): Relation {
-  if (relation.kind !== 'parent' || parent[relation.type].allowed) return relation
-  return { ...relation, type: parent.biological.allowed ? 'biological' : 'adopted' }
 }
 
 // The date of a marriage that would be saved; the field is not offered to every relation.
@@ -90,11 +76,15 @@ export function PersonForm({ task, busy, opener, onSubmit, onCancel }: Props) {
   const [initial] = useState(() => (task.kind === 'edit' ? toInput(task.person) : emptyInput))
   const [input, setInput] = useState(initial)
   const [options] = useState(() => (task.kind === 'relative' ? relationOptions(task.data, task.person.id) : undefined))
-  const [relation, setRelation] = useState(() =>
+  const [draft, setRelation] = useState(() =>
     task.kind === 'relative' ? defaultRelation(task.relation, options!) : undefined,
   )
-  const newAllowed = relation?.kind !== 'parent' || Object.values(options!.parent).some(({ allowed }) => allowed)
+  const newAllowed = draft?.kind !== 'parent' || Object.values(options!.parent).some(({ allowed }) => allowed)
   const [source, setSource] = useState<Source>(newAllowed ? 'new' : 'existing')
+  // Only a type the user has picked; until then it follows the mode.
+  const [chosenType, setChosenType] = useState<ParentType>()
+  const relation: Relation | undefined =
+    draft?.kind === 'parent' ? { ...draft, type: parentType(options!.parent, source, chosenType) } : draft
   const [otherId, setOtherId] = useState('')
   const [choices] = useState(() => (task.kind === 'relative' ? personChoices(task.data, task.person.id) : []))
   const personSelect = useRef<HTMLSelectElement>(null)
@@ -204,7 +194,6 @@ export function PersonForm({ task, busy, opener, onSubmit, onCancel }: Props) {
           source={source}
           onSource={(next) => {
             setSource(next)
-            if (next === 'new') setRelation(typeForNew(relation, options!))
             setFailure(undefined)
           }}
           newAllowed={newAllowed}
@@ -222,7 +211,10 @@ export function PersonForm({ task, busy, opener, onSubmit, onCancel }: Props) {
         <RelationFields
           options={options!}
           relation={relation}
-          onChange={setRelation}
+          onChange={(next) => {
+            if (next.kind === 'parent' && relation.kind === 'parent' && next.type !== relation.type) setChosenType(next.type)
+            setRelation(next)
+          }}
           firstChoice={firstChoice}
           existing={linked?.existing}
         />

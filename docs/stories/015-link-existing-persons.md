@@ -135,7 +135,7 @@ Otevřete `http://localhost:4173/`, pak „Otevřít soubor“ → `examples\004
 5. **Jediný rodič** (AC5, AC9): u Matyáše odeberte rodiče Radku a připojte ji zpět.
 6. **Zakázaní partneři** (AC11): u Bedřicha „Přidat partnera“ a postupně vyberte Květu (už partneři), Radku a Matyáše (potomek) → pokaždé důvod, „Přidat“ nic neudělá. Zrušte formulář (dotaz na zahození).
 7. **Zakázaný rodič a dítě** (AC12): u Bedřicha „Přidat rodiče“ → Matyáš (vlastní potomek). U Radky „Přidat rodiče“ → biologický je nedostupný (má dva); jako adoptivního vyberte Květu (už je jejím rodičem).
-8. **Plno partnerů a kruh** (AC9, AC11, AC13): u Radky odeberte vazbu s Bedřichem. U Květy „Přidat partnera“ → `Samota`. U Květy je teď „Přidat partnera“ nedostupné. U `Samota` zkuste partnera Bedřicha → kruh. U Radky „Přidat rodiče“ → biologický: „Nová osoba“ nejde, „Osoba ze stromu“ → `Neznámé jméno` se odmítne (Květa má dva partnery), Bedřich projde.
+8. **Plno partnerů a kruh** (AC9, AC11, AC13): u Radky odeberte vazbu s Bedřichem. U Květy „Přidat partnera“ → `Samota`. U Květy je teď „Přidat partnera“ nedostupné. U `Samota` zkuste partnera Bedřicha → kruh. U Radky „Přidat rodiče“: formulář začne u „Nová osoba“ s předvoleným adoptivním typem, biologický je tu nedostupný. Přepněte na „Osoba ze stromu“ → předvolí se biologický; `Neznámé jméno` se odmítne (Květa má dva partnery), Bedřich projde.
 9. **Potomek přes partnerství** (AC11): otevřete soubor znovu (změny zahoďte). U Matyáše „Přidat partnera“ → `Samota`. Potom u Bedřicha „Přidat partnera“ → `Samota` → odmítnuto.
 10. **Druhý rodič, noví partneři** (AC6): otevřete soubor znovu. U `Samota` „Přidat dítě“ → Matyáš → „S kým“ je dané: Radka; formulář říká, že se stanou partnery. Zadejte sňatek `2000`.
 11. **Uložení** (AC15): „Uložit soubor“ a stažený soubor otevřete → stejný stav.
@@ -160,6 +160,10 @@ Rozhodnuto, viz „Rozhodnutí uživatele“.
 - `PersonPanel`: přidání je v sekcích „Rodiče“, „Partneři“ a „Děti“ (zobrazují se vždy), odebrání a zrušení je „×“ s `aria-label` a bublinou. „Partneři“ ukazuje i partnerství bez druhého rodiče, má-li datum sňatku, aby šlo dál upravit; „Děti“ má skupinu pro každé partnerství s dětmi.
 - AC13: „Přidat rodiče“ je nedostupné, jen když má osoba dva rodiče obou typů. Kde nejde přidat novou osobu žádného typu, je „Nová osoba“ nedostupná a formulář začne u „Osoba ze stromu“.
 - Upravené stávající testy (jen kvůli zadaným změnám): rozdělené sekce, sekce „Rodiče“ i u osoby bez rodičů a tlačítka v sekcích (`PersonPanel.test`), jedno předvolené tlačítko volby navíc (`addRelative.test`), dotazy bez věty o nevratnosti (`editRelations.test`).
+
+**Oprava po recenzi (kolo 1)**
+- Typ rodiče se odvozuje od režimu (`parentType` v `ui/linking.ts`), dokud ho uživatel nezvolí; zvolený typ platí, kdykoli ho režim dovoluje. Dřív po přepnutí na „Osoba ze stromu“ zůstal předvolený „adoptivní“.
+- Pravidla o partnerstvích (nové id, prázdné partnerství, dítě bez druhého rodiče) sdílí `model/unions.ts`; odstraněn nepoužitý selektor v CSS a sloučen zdvojený komentář.
 
 **Jak ručně vyzkoušet:** scénáře v části „Pro uživatele“. V prohlížeči jsem je sám neprocházel; přepínání režimu, výběr ze seznamu, fokus a vzhled „×“ automatické testy nepokrývají.
 

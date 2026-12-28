@@ -8,7 +8,7 @@ import { removeParent } from '../model/editRelations'
 import { serializeFamily } from '../model/serialize'
 import type { FamilyData } from '../model/types'
 import { LinkFields } from './LinkFields'
-import { linking } from './linking'
+import { linking, parentType } from './linking'
 import { personChoices } from './personChoices'
 import { PersonForm } from './PersonForm'
 import { PersonPanel } from './PersonPanel'
@@ -207,6 +207,21 @@ describe('the form', () => {
     expect(html).toContain(strings.link.newUnavailable)
     expect(html).toContain('<select')
     expect(html).not.toContain(strings.form.firstName)
+  })
+
+  it('derives the type of the parent from the mode until the user picks one (AC13)', async () => {
+    // The only biological parent has two partners: no new second one, but one of the tree.
+    const data = without(await example(), 'u1', 'p3', 'p1')
+    data.unions.push({ id: 'x', partners: ['p2', 'p8'], children: [] })
+    const { parent } = relationOptions(data, 'p3')
+
+    expect(parentType(parent, 'new')).toBe('adopted')
+    expect(parentType(parent, 'existing')).toBe('biological')
+    // A type the user has picked stays where it can be used.
+    expect(parentType(parent, 'existing', 'adopted')).toBe('adopted')
+    expect(parentType(parent, 'new', 'biological')).toBe('adopted')
+    expect(parentType(parent, 'existing', 'biological')).toBe('biological')
+    expect(form(data, 'p3', 'parent')).toMatch(/checked=""[^>]*\/><label[^>]*>adoptivní/)
   })
 
   it('says who becomes the second parent and whether they become partners (AC6, AC8)', async () => {

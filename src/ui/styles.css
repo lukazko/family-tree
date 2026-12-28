@@ -253,7 +253,6 @@ button {
   gap: 0.5rem;
 }
 
-.person-actions p,
 .section-actions p {
   flex-basis: 100%;
 }

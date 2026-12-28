@@ -5,6 +5,7 @@ import { relativesOf } from './relatives'
 import { checkRelations } from './rules'
 import { fitsInFile } from './serialize'
 import type { FamilyData, Person, Union } from './types'
+import { freshUnionId, withSingleParent } from './unions'
 
 export type ParentType = 'biological' | 'adopted'
 export type RelativeKind = 'parent' | 'partner' | 'child'
@@ -12,8 +13,10 @@ export type RelativeKind = 'parent' | 'partner' | 'child'
 export type Relation =
   | { kind: 'parent'; type: ParentType; married: string }
   | { kind: 'partner'; married: string }
-  /** `unionId` is null for an unknown other parent and undefined when nothing has been chosen. */
-  /** `married` only for an existing child whose second parent becomes a new partner. */
+  /**
+   * `unionId` is null for an unknown other parent and undefined when nothing has been chosen.
+   * `married` only for an existing child whose second parent becomes a new partner.
+   */
   | { kind: 'child'; type: ParentType; unionId: string | null | undefined; married?: string }
 
 /** Set when the new parent joins the one parent there already is. */
@@ -85,18 +88,13 @@ function joined(
 ): Union[] | RelativeProblem {
   const { unions } = family
   const options = relationOptions(family, id)
-  const freshId = () => {
-    let unionId = newId()
-    while (unions.some((union) => union.id === unionId)) unionId = newId()
-    return unionId
-  }
   const changed = (unionId: string, change: (union: Union) => Union) =>
     unions.map((union) => (union.id === unionId ? change(union) : union))
   const married = (text: string) => optional(normalizeDate(text))
 
   if (relation.kind === 'partner') {
     if (!options.partner.allowed) return 'unsupported'
-    const union: Union = { id: freshId(), partners: [id, added], married: married(relation.married), children: [] }
+    const union: Union = { id: freshUnionId(unions, newId), partners: [id, added], married: married(relation.married), children: [] }
     return [...unions, compact(union)]
   }
 
@@ -104,7 +102,7 @@ function joined(
     const option = options.parent[relation.type]
     if (!option.allowed) return 'unsupported'
     if (!option.second) {
-      return [...unions, { id: freshId(), partners: [added], children: [{ id, type: relation.type }] }]
+      return [...unions, { id: freshUnionId(unions, newId), partners: [added], children: [{ id, type: relation.type }] }]
     }
     const { unionId, parent } = option.second
     return changed(unionId, (union) =>
@@ -120,9 +118,7 @@ function joined(
     if (!options.child.partners.some((choice) => choice.unionId === relation.unionId)) return 'unsupported'
     return changed(relation.unionId, withChild)
   }
-  // A file may hold more unions with an unknown other parent: the first one is used.
-  const alone = unions.find((union) => union.partners.length === 1 && union.partners[0] === id)
-  return alone ? changed(alone.id, withChild) : [...unions, { id: freshId(), partners: [id], children: [child] }]
+  return withSingleParent(unions, id, child, newId)
 }
 
 /** The family with a new person related to the person `id`. */

@@ -1,10 +1,25 @@
 // What the form shows while a person of the tree is being linked.
-import { relationOptions, type Relation } from '../model/addRelative'
+import { relationOptions, type ParentType, type Relation, type RelationOptions } from '../model/addRelative'
 import { linkRelative, singleParent } from '../model/linkRelative'
 import type { FamilyData } from '../model/types'
+import type { Source } from './LinkFields'
 import type { Existing } from './RelationFields'
 import { linkReason, shortName } from './relationTexts'
 import { strings } from './strings'
+
+/**
+ * The type of the parent the form shows: the one the user has chosen while it can be used with this
+ * `source`, otherwise the first that can, biological before adoptive.
+ */
+export function parentType(parent: RelationOptions['parent'], source: Source, chosen?: ParentType): ParentType {
+  const usable = (type: ParentType) => {
+    const option = parent[type]
+    // A person of the tree is refused only by two parents; the rest depends on who is chosen.
+    return option.allowed || (source === 'existing' && option.reason !== 'twoParents')
+  }
+  if (chosen && usable(chosen)) return chosen
+  return (['biological', 'adopted'] as const).find(usable) ?? 'biological'
+}
 
 /** The state of the form when `otherId` of the tree is being linked to `id`; empty while nobody is chosen. */
 export function linking(data: FamilyData, id: string, otherId: string, relation: Relation) {

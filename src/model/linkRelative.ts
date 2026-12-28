@@ -4,6 +4,7 @@ import type { ParentType, Relation } from './addRelative'
 import { checkRelations } from './rules'
 import { fitsInFile } from './serialize'
 import type { Child, FamilyData, Union } from './types'
+import { freshUnionId, meaningless, withSingleParent } from './unions'
 
 /** Why two persons cannot be linked, with those the reason is about. */
 export type LinkProblem =
@@ -68,17 +69,12 @@ function linked(
   relation: Relation,
   newId: () => string,
 ): Unions {
-  const freshId = () => {
-    let unionId = newId()
-    while (unions.some((union) => union.id === unionId)) unionId = newId()
-    return unionId
-  }
   const married = optional(normalizeDate(relation.married ?? ''))
   const changed = (old: Union, replacement: Union) => unions.map((union) => (union === old ? replacement : union))
 
   if (relation.kind === 'partner') {
     if (coupleOf(unions, id, otherId)) return { code: 'alreadyPartners', ids: [id, otherId] }
-    const union: Union = { id: freshId(), partners: [id, otherId], married, children: [] }
+    const union: Union = { id: freshUnionId(unions, newId), partners: [id, otherId], married, children: [] }
     return { unions: [...unions, compact(union)], offersDate: true }
   }
 
@@ -99,11 +95,8 @@ function linked(
     const couple = coupleOf(unions, besideId, parentId)
     const second: Joining = { parentId, besideId, newCouple: !couple }
     const left: Union = { ...current, children: current.children.filter((other) => other.id !== childId) }
-    // The same clean-up as after removing a relation: a date keeps an empty union worth showing.
-    const rest =
-      left.children.length > 0 || left.married
-        ? changed(current, left)
-        : unions.filter((union) => union !== current)
+    // The same clean-up as after removing a relation.
+    const rest = meaningless(left) ? unions.filter((union) => union !== current) : changed(current, left)
     if (couple) {
       return { unions: rest.map((union) => (union === couple ? withChild(couple) : union)), second, offersDate: false }
     }
@@ -117,7 +110,7 @@ function linked(
       }
       return { unions: changed(current, compact(joined)), second, offersDate: !current.married }
     }
-    const union: Union = { id: freshId(), partners: [besideId, parentId], married, children: [child] }
+    const union: Union = { id: freshUnionId(unions, newId), partners: [besideId, parentId], married, children: [child] }
     return { unions: [...rest, compact(union)], second, offersDate: true }
   }
 
@@ -135,13 +128,7 @@ function linked(
   }
 
   // Among the other children without a second parent, who are full siblings then.
-  const alone = unions.find((union) => union.partners.length === 1 && union.partners[0] === parentId)
-  return {
-    unions: alone
-      ? changed(alone, withChild(alone))
-      : [...unions, { id: freshId(), partners: [parentId], children: [child] }],
-    offersDate: false,
-  }
+  return { unions: withSingleParent(unions, parentId, child, newId), offersDate: false }
 }
 
 /** The family with the person `id` of the detail related to the person `otherId`; no person is added. */
