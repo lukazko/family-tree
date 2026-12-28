@@ -27,14 +27,15 @@
   --shadow: 0 1px 2px rgb(60 50 30 / 10%), 0 4px 14px rgb(60 50 30 / 7%);
   color-scheme: light;
   font-family: var(--sans);
-  font-size: 15px;
   line-height: 1.4;
   color: var(--ink);
   background: var(--paper);
 }
 
+/* Not on :root, where it would also shrink rem, in which the panel and the dialogs are sized. */
 body {
   margin: 0;
+  font-size: 15px;
 }
 
 main {
@@ -137,6 +138,11 @@ button.danger {
   color: var(--muted);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.file-bar button:has(+ .separator):hover:not([aria-disabled='true']) {
+  background: var(--hover);
+  color: var(--ink);
 }
 
 button[aria-disabled='true'] {
