@@ -164,7 +164,7 @@ Lint, typecheck, testy (49 souborů, 652 testů) i build prošly (build jen hlá
 
 | AC | Verdikt | Důkaz |
 |---|---|---|
-| AC1 | NESPLNĚNO | Pole s popiskem, Tab (6. zastávka), seznam hned pod polem (mezera 0 px); v běžných oknech (1920×960 až 480×700) se plocha ani strom nepohnou. V nízkém nebo úzkém nízkém okně se ale pohnou, viz závada 1. |
+| AC1 | SPLNĚNO | Opakovaný test po opravě, viz níže: pole s popiskem, Tab (6. zastávka), při psaní po písmenech se plocha, strom ani rozměry stránky nezmění, a to ani v nízkém okně. |
 | AC2 | SPLNĚNO | `search.test.ts`; v prohlížeči `SARKA`, `vzorny karel`. |
 | AC3 | SPLNĚNO | `search.test.ts`; scénář 6 (`vzorov`, `kovar`, `neznam` nic nenajdou). |
 | AC4 | SPLNĚNO | `PersonSearch.test.tsx`; scénáře 1 a 10. |
@@ -177,11 +177,11 @@ Lint, typecheck, testy (49 souborů, 652 testů) i build prošly (build jen hlá
 | AC11 | SPLNĚNO | `<b>Zkouška</b>` doslova, bez prvku `b`; jméno o 400 znacích bez mezer je zkrácené, stránka se nerozšířila. |
 | AC12 | SPLNĚNO | `localStorage` i `sessionStorage` prázdné, adresa beze změny, `autocomplete="off"`, bez `name`, žádný požadavek po hledání, samotné hledání neoznačí strom jako neuložený. |
 
-Scénáře 1–14 prošly, s výhradou závady 1. Krátký regresní průchod (klik na kartu a na příbuzného, přiblížení, tažení, klávesy stromu, Esc, přidání, úprava, smazání, otevření souboru, nový rodokmen) bez chyb.
+Scénáře 1–14 prošly, s výhradou závady 1 (opravena, viz opakovaný test). Krátký regresní průchod (klik na kartu a na příbuzného, přiblížení, tažení, klávesy stromu, Esc, přidání, úprava, smazání, otevření souboru, nový rodokmen) bez chyb.
 
 **Neověřeno:** že prohlížeč po obnovení stránky opravdu nenabízí dřívější text (ověřen jen atribut a prázdné pole), jiný prohlížeč než Edge, okno s obrazovkou a skutečná myš, čtečka obrazovky.
 
-**Verdikt: VRÁTIT VÝVOJÁŘI** (jedna menší závada)
+**Verdikt prvního testu: VRÁTIT VÝVOJÁŘI** (jedna menší závada)
 
 1. **Seznam v malém okně pohne stromem (AC1, pravidlo „Seznam nezmění velikost plochy stromu“).**
    1. Zmenšit okno (plocha stránky) na 400×700, nebo na 1280×400, a obnovit stránku.
@@ -194,6 +194,19 @@ Seznam s hlášením dostal nejvýš tolik výšky, kolik je v okně pod polem (
 
 Lint, typecheck, testy (49 souborů, 653 testů) i build prošly. V Edge bez okna po napsání `vzorn` blok končí nad spodkem okna a stránka ani plocha se nezmění: 400×700, 1280×400, 1920×960, 480×500, 800×300, 400×450, 1280×200 a při změně velikosti s otevřeným seznamem. V posledních čtyřech má stránka posuvník už před hledáním (nízké okno), ten se nemění.
 
+### Opakovaný test po opravě (tester, 2026-12-28)
+Lint, typecheck, testy (49 souborů, 653 testů) i build prošly (build jen hlásí velikost balíku nad 500 kB). Build přes `vite preview` v Edge bez okna (DevTools protokol). Testy jsem nedoplňoval: výpočet výšky kryje `popupHeight` v `PersonSearch.test.tsx`, zbytek bez DOM ověřit nejde.
+
+- **AC1: SPLNĚNO.** Okna 400×700, 1280×400, 1920×960, 480×500, 800×300, 400×450 a 1280×200: po každém písmeni `vzorn` se nezměnily rozměry a posun stránky, plocha stromu ani transformace stromu; blok seznamu končí u spodního okraje okna. Totéž při změně velikosti s otevřeným seznamem (porovnáno se stejnou velikostí bez seznamu). Tam, kde má stránka posuvník už před hledáním, se nemění.
+- **Rolování:** šipky dojdou na 20. a zpět na 1. položku a zvýrazněná je vždy vidět; kolečko a tažení posuvníku rolují seznam, fokus zůstane v poli a stránka se nehne.
+- **Klik na položku** po odrolování otevře právě tuto osobu (fokus na nadpisu, text v poli zůstane).
+- **Zavření:** první Esc zavře, druhý vyprázdní; Tab a klik mimo seznam ho zavřou.
+- Konzole bez chyb a varování, v síťovém provozu jen stránka, skript, styl a ikona.
+- **Poznámka (nebrání přijetí):** ve velmi nízkém okně (1280×200) je hlášení o počtu pod okrajem bloku a je k němu potřeba odrolovat celý blok.
+- **Neověřeno:** skutečná myš, dotyk a okno s obrazovkou, jiný prohlížeč než Edge, přiblížení stránky v prohlížeči, posunutí stránky s otevřeným seznamem (drobnost z 3. kola recenze), čtečka obrazovky, nenabízení dřívějšího textu po obnovení stránky (z prvního testu).
+
+**Verdikt: PROŠLO** (AC1–AC12 splněna).
+
 ## Návod pro uživatelský test
 Spusťte `npm run dev` a otevřete http://localhost:5173.
 
@@ -204,6 +217,7 @@ Spusťte `npm run dev` a otevřete http://localhost:5173.
 5. Zkuste `xyz`, `zkouska`, `alzbeta` a klávesu Esc (poprvé zavře seznam, podruhé smaže text).
 6. Založte „Nový rodokmen“: pole je prázdné a `karel` nic nenajde.
 7. Zužte okno na polovinu a vyhledejte osobu.
+8. Okno hodně snižte a napište `vzorn`: seznam končí u spodního okraje, roluje se uvnitř a strom se nehne.
 
 ## Rozhodnutí uživatele
 (schváleno / vráceno + připomínky, datum)
