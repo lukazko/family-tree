@@ -117,7 +117,7 @@ Ukázka (`sampleFamily`) nebo data ze souboru → `loadTree` → `layoutTree` (b
 
 - `model/search.ts`: `createSearch(persons)` jednou připraví jména bez diakritiky a velikosti písmen (jméno ze souboru může mít megabajty) a vrátí funkci, která pro text dá id vyhovujících, nebo `null`, není-li co hledat.
 - Položky (popis, řazení, číslování shodných) jsou `personChoices` bez vyloučené osoby, sdílené s formulářem vazby. Číslují se mezi všemi, takže se číslo při psaní nemění. Ukáže se nejvýš 20.
-- Chování polí a kláves jsou čisté funkce v `ui/searchState.ts`; seznam (`SearchPopup`) je zobrazovací komponenta, aby šly testovat bez DOM.
+- Chování pole a kláves jsou čisté funkce v `ui/searchState.ts`; seznam (`SearchPopup`) je zobrazovací komponenta, aby šly testovat bez DOM.
 - Seznam leží nad stránkou (`position: absolute`), takže nemění velikost plochy. Stisk myši v něm nebere poli fokus, jinak by zmizel dřív, než dojde klik.
 - Pole není potomkem plochy ani `.workspace`, takže jeho klávesy strom neovládají a Esc nezavře detail.
 - `goTo` otevře detail jako klik na příbuzného a pohled nastaví přes `centerOn` (`model/viewport.ts`): střed karty doprostřed nezakryté části, měřítko aspoň 1.

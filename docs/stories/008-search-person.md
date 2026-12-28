@@ -138,6 +138,12 @@ Lint, typecheck, testy (49 souborů, 652 testů) i build prošly. Recenze je ze 
 
 **V pořádku:** shoda s AC2–AC5, AC12; klávesy a Esc (detail zůstává, strom se neovládá); fokus po výběru na nadpisu; výpočet vycentrování vedle panelu (`beside(size, covered())` po `flushSync`), i v úzkém okně; texty jen jako textové uzly, hledaný text jen ve stavu komponenty; jména se normalizují jednou na data a popisky se zkracují; bez nové závislosti a bez rozšíření nad rámec story.
 
+**Opraveno po kole 1 (developer-b):**
+1. `.search-popup ul` má `margin: 0`.
+2. Rolování na zvýrazněnou položku závisí i na napsaném textu (ověřit ručně: odrolovat seznam a psát dál).
+3. Překlep v `architecture.md` opraven.
+4. Test textu pole pokrývá i „Nový rodokmen“ (`addedShown` s `fresh`).
+
 **Pro testera (jen v prohlížeči):** tažení posuvníku seznamu bez ztráty fokusu, klik na položku, nehybnost stromu, poloha karty v úzkém okně.
 
 ## Výsledek testování
