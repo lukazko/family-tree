@@ -199,6 +199,13 @@ Vyzkoušet: „Přidat osobu“ vlevo v druhém řádku, otevřít a zavřít fo
 
 Vyzkoušet: v detailu osoby s partnerem bez data otevřít „Upravit sňatek“, vyplnit datum a uložit (kroužky se objeví), datum smazat (kroužky zmizí).
 
+### Opravy po 2. kole recenze
+- `ui/cardText.ts`: jméno se projde jednou a průchod skončí, jakmile překročí šířku karty; výsledky zkrácení jsou stejné. Test s milionem znaků.
+- Snubní kroužky mají výplň plochy, takže čáry jejich vnitřkem neprocházejí. Obě kružnice jsou v jednom `<path>`, aby výplň druhé nezakryla obrys první. V souboru návrhu mají kružnice atribut `fill="none"`, který výplň z CSS přebíjí, takže v návrhu samotném čáry vidět jsou.
+- Test: „Přidat osobu“ je na začátku druhé lišty se stromem, během přípravy i při chybě rozvržení.
+
+Vyzkoušet: čára partnerů a kmen k dětem končí u okraje kroužků; osoba s velmi dlouhým jménem se zobrazí bez zamrznutí.
+
 ## Recenze
 ### 1. kolo (developer-b, 2026-12-28): SCHVÁLENO
 
