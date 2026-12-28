@@ -44,6 +44,7 @@ Zásada: logika (model, io) je nezávislá na UI a pokrytá unit testy.
 ## Otevření a uložení souboru
 `File` → `readFamilyFile` (`io/readFile.ts`: nejvýše 5 MB, u šifrovaného plus 58 bajtů obalu; šifrovaný se pozná podle obsahu a nejdřív rozšifruje; UTF-8 s BOM i bez, `JSON.parse`, kontrola dvakrát zapsané položky v `io/duplicateKey.ts`, protože `JSON.parse` si potichu nechá jen poslední) → `parseFamily` (`model/parse.ts`: struktura, neznámé položky, id a odkazy) → `checkRelations` (`model/rules.ts`) → `loadTree`. Spojuje to `openFamily` (`ui/treeState.ts`).
 
+- „Přidat osobu“ (`ui/AddPersonButton.tsx`) začíná druhou lištu. `App` ho předává přes `TreeContent`, aby tam byl i bez vykresleného stromu (příprava, chyba rozvržení).
 - Zobrazený strom se nahradí jen po úspěchu celého řetězce. `App` pak dá `TreeContent` nový `key`, takže výběr osoby, pohled i odsazení panelu začnou znovu.
 - Najednou se připravuje jen jeden strom (`oneAtATime`): během startu, otevírání a přidávání jsou „Nový rodokmen“, „Otevřít soubor“ a „Přidat osobu“ vypnuté (`aria-disabled`, aby tlačítko neztratilo fokus; klik se ignoruje).
 - Chyby jsou kódy s údaji (bez textů); českou větu skládá `ui/errorMessage.ts`. Chyby dekodéru a `JSON.parse` se nezobrazují ani nelogují.
@@ -123,7 +124,7 @@ Ukázka (`sampleFamily`) nebo data ze souboru → `loadTree` → `layoutTree` (b
 - Rámeček vybrané karty je samostatný `rect` nad kresbou, kresba stromu se kvůli němu nepřekresluje.
 
 ## Vyhledávání osoby
-`ui/PersonSearch.tsx` (pole a seznam, vzor combobox/listbox) je první položkou lišty v `TreeView`; vybranou osobu mu `TreeView` předá do `goTo`.
+`ui/PersonSearch.tsx` (pole a seznam, vzor combobox/listbox) stojí v liště v `TreeView` za „Přidat osobu“; vybranou osobu mu `TreeView` předá do `goTo`.
 
 - `model/search.ts`: `createSearch(persons)` jednou připraví jména bez diakritiky a velikosti písmen (jméno ze souboru může mít megabajty) a vrátí funkci, která pro text dá id vyhovujících, nebo `null`, není-li co hledat.
 - Položky (popis, řazení, číslování shodných) jsou `personChoices` bez vyloučené osoby, sdílené s formulářem vazby. Číslují se mezi všemi, takže se číslo při psaní nemění. Ukáže se nejvýš 20.
