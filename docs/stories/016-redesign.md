@@ -191,11 +191,56 @@ Lint bez varování, typecheck, 682 testů (52 souborů) a build prošly. Posouz
 3. `src/ui/QuestionDialog.tsx`: podržený Enter na bezpečném tlačítku dotaz zavře, fokus se vrátí na spouštěcí tlačítko a další opakování dotaz znovu otevře. Nic se nepotvrdí a AC16 to neporušuje; jen ověřit ve scénáři 12, že to nepůsobí rušivě.
 
 ## Výsledek testování
+### 1. kolo (tester, 2026-12-28): VRÁTIT VÝVOJÁŘI
+
+**Automatické kontroly:** lint bez varování, typecheck, build prošly; testy 682 (52 souborů), po doplnění `ui/story016.acceptance.test.tsx` 684 (53 souborů).
+**Prohlížeč:** sestavená aplikace (`npm run preview`), headless Edge 1280 × 720 a 800 × 600, ovládání přes protokol pro ladění; pro srovnání i sestavená verze z `main`. Firefox 162 headless jen částečně (viz níže). Konzole bez chyb a porušení CSP (jen doporučení k poli hesla mimo `<form>`), v síti jen soubory aplikace (a vnitřní `data:` ikona Edge pro zobrazení hesla).
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | SPLNĚNO | Všechna tlačítka, pole a výběry v každém stavu mají plný obrys a zaoblení 8 px (kontrola vypočtených stylů); `window.confirm`/`alert` v kódu není; jediné okno prohlížeče bylo varování při zavření. |
+| AC2 | SPLNĚNO | `h1`, `h2`, `h3` patkové, karty, údaje a tlačítka `system-ui`; žádný požadavek na písmo ani obrázek odjinud, v CSS není `url(`, `@import` ani `@font-face`. |
+| AC3 | SPLNĚNO | Snímky: čtyři podoby rozlišitelné. „Zrušit partnerství“ se společnými dětmi: průhlednost 0,5, `tabIndex` 0, klik ani Enter nic neudělá, důvod vedle. |
+| AC4 | SPLNĚNO | `story016.acceptance.test.tsx`; pořadí Tab na stránce shodné s `main`; oddělovač v obou lištách. |
+| AC5 | SPLNĚNO | Tvary muž / žena / neuvedeno se liší i ve stupních šedi; dlouhé jméno zkrácené uvnitř karty; `TreeDrawing.test.tsx` (celé jméno v bublině). |
+| AC6 | SPLNĚNO | Posun všech karet a cesty všech čar ve stromu ukázky jsou shodné s `main`; adopce přerušovaná, legenda odpovídá. |
+| AC7 | SPLNĚNO | Cihlový rámeček 4 px je vidět i po „Zobrazit celý strom“ (98 osob) a liší se od obrysu karty. |
+| AC8 | **NESPLNĚNO** | Panel není stejně široký: `main` 352 px, větev 330 px (1280 × 720), viz závada 1. Ostatní (sekce, obsah a pořadí shodné s `main`, posun uvnitř panelu) splněno. |
+| AC9 | SPLNĚNO | Formuláře, hesla, dotazy a upozornění v 800 × 600 uvnitř okna, delší se posouvají uvnitř (např. „Přidat rodiče“), bez vodorovného posuvníku. |
+| AC10 | SPLNĚNO | Hlášení (pruh a text), chyby ve formulářích, štítek „Neuložené změny“, seznam hledání se zvýrazněnou položkou i zpráva „Žádná osoba neodpovídá.“; plocha a posun stromu se hlášením ani seznamem nezmění. |
+| AC11 | SPLNĚNO | Pořadí Tab na stránce, v detailu a ve formuláři shodné s `main`; Enter a klávesy na ploše (šipky, +, −, 0) fungují; každý prvek s fokusem má obrys, i plocha stromu a položka hledání. |
+| AC12 | SPLNĚNO | Výpočet z barev: text nejméně 5,7 : 1 (bílá na cihlové 5,75), obrysy tlačítek a polí nejméně 3,28 : 1 (nejtěsnější dvojice palety 3,05 : 1), fokus aspoň 4,9 : 1, výběr 5,7 : 1, čáry 5,8 : 1. |
+| AC13 | SPLNĚNO | 1280 × 720 i 800 × 600 s detailem a dlouhým názvem souboru: stránka bez posuvníku, tlačítka neuříznutá. Chybové hlášení překrývá spodek plochy a panelu jako na `main`, jde zavřít. |
+| AC14 | SPLNĚNO | 684 testů; v `strings.ts` jen nové titulky a popisky; `model`, `io` a `config` beze změny; uložený soubor jde otevřít; varování při zavření s neuloženou změnou funguje. |
+| AC15 | SPLNĚNO | `questionsInApp.test.tsx`, `prompts.test.tsx`, `formDiscard.test.tsx` a v prohlížeči scénáře 11 a 13–17: titulky, texty, tlačítka (u partnerství „Ponechat“); bezpečná volba nic nezmění a nestáhne. |
+| AC16 | SPLNĚNO | Edge: fokus na bezpečném tlačítku, Escape, držený Enter, mezerník a Escape, dvojklik, klik vedle, Tab, návrat fokusu, dotaz nad formulářem. Držený Enter na potvrzení provede akci jednou. Firefox viz níže. |
+
+**Scénáře:** 1–18 prošly v Edge (scénář 2 s výhradou šířky panelu). Ověřeno navíc: špatné heslo i upravený zašifrovaný soubor jsou odmítnuty, strom a neuložené změny zůstanou; uložený soubor neobsahuje jméno v čitelné podobě. Scénář 18: po „Zůstat“ (obnovení i zavření) je dotaz otevřený a obě tlačítka fungují.
+
+**Scénář 19 (Firefox) jen částečně:** v headless Firefoxu fungovalo otevření dotazu klikem, fokus na bezpečném tlačítku, Escape (i opakovaný nad formulářem, rozepsaný text zůstal), zrušení a potvrzení klikem. **Neověřeno:** Enter a mezerník na tlačítkách (headless Firefox je nepřevede na klik ani na prázdné stránce), držené klávesy, viditelnost rámečku fokusu, varování při zavření. Chrome samotný netestován (jen Edge na stejném jádře).
+
+**Závady**
+1. **Detail osoby je užší než dosud (AC8).** `:root { font-size: 15px }` v `src/ui/styles.css` zmenšil jednotku `rem`, takže `.person-panel { width: min(22rem, 60%) }` je 330 px místo 352 px (návrh má také 352 px).
+   - Kroky: v okně 1280 × 720 otevřít detail libovolné osoby, v nástrojích prohlížeče změřit `.person-panel`; porovnat se sestavením z `main`.
+   - Očekáváno: 352 px. Skutečnost: 330 px.
+   - Stejnou příčinou jsou o 1/16 užší i dialogy (420 místo 448 px podle návrhu) a pole hledání (210 místo 224 px); to AC neporušuje, ale oprava by je měla vzít v úvahu.
+
+**Drobnosti (nevrací se kvůli nim)**
+- Držený Enter na „Zrušit“ / „Ponechat“ dotaz zavře a hned jednou znovu otevře; pak už zůstane. Nic se nepotvrdí.
+- Dvojklik na „Zrušit“ ve formuláři může druhým klikem přesunout fokus z bezpečného tlačítka na plochu dotazu (rámeček zmizí). Enter pak nic neudělá, Tab a Escape fungují.
+- Nenápadné tlačítko nemá odezvu na najetí myší (nález recenze, potvrzen z CSS).
 
 ## Návod pro uživatelský test
-(vyplní se po testování)
+(Po opravě závady 1.) Spustit `npm run build` a `npm run preview`, otevřít http://localhost:4173 a vedle `docs/design/016-mockup.html`.
+
+1. Prohlédnout hlavní obrazovku, detail osoby a „Zobrazit celý strom“: líbí se barvy, písmo, karty a rámeček vybrané osoby?
+2. Projít formuláře (přidat, upravit, rodič, sňatek) a „Uložit soubor“ s heslem; soubor znovu otevřít.
+3. „Smazat“: dotaz má fokus na „Zrušit“; Enter nic nesmaže. Potom potvrdit „Smazat“.
+4. U partnerství bez společných dětí zkusit zrušení: tlačítka „Zrušit partnerství“ a „Ponechat“.
+5. Ve formuláři něco napsat a stisknout Escape: dotaz nad formulářem, „Zrušit“ vrátí rozepsané.
+6. S neuloženou změnou zkusit „Nový rodokmen“, „Uložit bez šifrování“ a zavření záložky.
+7. Zmenšit okno na 800 × 600.
+8. **Ve Firefoxu** (automaticky ověřeno jen zčásti): body 3 a 5 ovládat klávesnicí (Enter, mezerník, Escape, i držené), zkontrolovat rámeček fokusu a varování při zavření záložky.
 
 ## Rozhodnutí uživatele
 (schváleno / vráceno + připomínky, datum)
