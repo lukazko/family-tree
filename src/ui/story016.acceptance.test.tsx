@@ -7,6 +7,8 @@ import { FileBar } from './FileBar'
 import { PersonPanel } from './PersonPanel'
 import { strings } from './strings'
 import { noActions } from './testActions'
+import { TreeContent } from './TreeContent'
+import { loadTree } from './treeState'
 import { sampleFamily } from '../model/sampleFamily'
 
 const render = (withPassword: boolean) =>
@@ -51,6 +53,24 @@ describe('the button for adding a person', () => {
 
     expect(html).toMatch(/^<button[^>]*><svg class="icon"[^>]*aria-hidden="true"[^>]*>.*<\/svg>[^<]+<\/button>$/)
     expect(parts(html)).toEqual([strings.addPerson])
+  })
+})
+
+// R5: with a tree, without one yet and when it cannot be laid out.
+describe('the second bar', () => {
+  it.each([
+    ['ready', () => loadTree(sampleFamily)],
+    ['loading', async () => ({ status: 'loading' }) as const],
+    ['error', () => loadTree(sampleFamily, () => Promise.reject(new Error('boom')))],
+  ])('starts with "add a person", tree: %s', async (status, load) => {
+    const state = await load()
+    const addButton = <AddPersonButton busy={false} onAdd={() => {}} />
+    const html = renderToStaticMarkup(
+      <TreeContent state={state} data={sampleFamily} actions={noActions} addButton={addButton} />,
+    )
+
+    expect(state.status).toBe(status)
+    expect(html.startsWith(`<div class="toolbar">${renderToStaticMarkup(addButton)}`)).toBe(true)
   })
 })
 
