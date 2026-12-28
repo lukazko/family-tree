@@ -164,7 +164,23 @@ Rozhodnuto, viz „Rozhodnutí uživatele“.
 **Jak ručně vyzkoušet:** scénáře v části „Pro uživatele“. V prohlížeči jsem je sám neprocházel; přepínání režimu, výběr ze seznamu, fokus a vzhled „×“ automatické testy nepokrývají.
 
 ## Recenze
-(vyplní recenzent)
+### Kolo 1 (developer-a): PŘEPRACOVAT
+Lint, typecheck, testy (582) a build prošly. Duplicitní ani nedopsané části po souběžné práci dvou běhů v diffu nejsou. Dokumentace v `docs/ai/` a implementační poznámky odpovídají kódu.
+
+**Závažné**
+1. `src/ui/PersonForm.tsx:40-48` a `:205-209` – po přepnutí na „Osoba ze stromu“ může zůstat předvolený typ „adoptivní“, ačkoli pro osobu ze stromu jde „biologický“. Nastane, když je biologický rodič pro novou osobu nedostupný (jediný rodič už má dva partnery) a adoptivní dostupný: formulář začne na „Nová osoba“ s typem adoptivní, `biologický` v tomto režimu vybrat nejde a přepnutí typ nevrátí (`typeForNew` funguje jen opačným směrem). Uživatel tak snadno vytvoří adoptivní vazbu místo obnovení biologické, proti pravidlu „předvolený biologický“. Ve scénáři 8 by se `Neznámé jméno` místo odmítnutí připojilo jako adoptivní rodič.
+   Návrh: dokud uživatel typ sám nezvolí, odvozovat předvolený typ od režimu (u „Osoba ze stromu“ první, který nebrání `twoParents`); doplnit test a zpřesnit znění scénáře 8 („Nová osoba“ tam není nedostupná, nedostupný je v ní typ `biologický`).
+
+**Drobnosti**
+2. `src/model/addRelative.ts:15-16` – dva dokumentační komentáře za sebou; platí jen druhý. Sloučit.
+3. `src/model/linkRelative.ts:101-106` opakuje úklid prázdného partnerství z `src/model/editRelations.ts:20` (`meaningless`); `linkRelative.ts:71-75` a `:138-144` opakují `freshId` a zařazení k dětem bez druhého rodiče z `addRelative.ts`. Sdílet, ať se pravidla nerozejdou.
+4. `src/ui/styles.css:256` – pravidlo `.person-actions p` už nemá co stylovat (důvody se přesunuly do `.section-actions`).
+
+**Posouzeno bez výhrad**
+- Druhý rodič v `linkRelative`: přesun jen vybraného dítěte, úklid, zachování data i AC13 odpovídají pravidlům.
+- `PersonPanel`: tlačítka sekcí se po propojení nepřipojují znovu, takže se na ně fokus může vrátit (v prohlížeči neověřeno).
+- Dvě skupiny „Druhý rodič neuveden“ v „Dětech“ jsou v pořádku: story to výslovně stanoví a jde o dvě partnerství v souboru.
+- `styles.css`: skrývání prázdného `.form-error` v `main` není, v diffu proti `main` tedy nic neubylo.
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
