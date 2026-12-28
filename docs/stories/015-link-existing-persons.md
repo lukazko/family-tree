@@ -1,6 +1,6 @@
 # Story 015 – Propojení už existujících osob
 
-**Stav:** rozpracováno
+**Stav:** čeká na uživatele
 **Větev:** `story/015-link-existing-persons`
 **Implementátor / recenzent:** developer-b / developer-a
 
