@@ -151,11 +151,47 @@ Lint, typecheck, testy (49 souborů, 652 testů) i build prošly. Recenze je ze 
 Zkontrolovány jen opravy po kole 1 (`git diff e150209..HEAD`): všechny čtyři výhrady jsou vyřešené a nové žádné nejsou. Lint, typecheck, testy (49 souborů, 652 testů) i build prošly (build jen hlásí velikost balíku nad 500 kB). V prohlížeči nic ověřeno nebylo; okraj seznamu a rolování na zvýrazněnou položku ověří tester.
 
 ## Výsledek testování
+Testováno 2026-12-28 na buildu (`npm run build`, `vite preview`) v Microsoft Edge bez okna (headless), ovládaném přes DevTools protokol, s ukázkovými daty.
+
+Lint, typecheck, testy (49 souborů, 652 testů) i build prošly (build jen hlásí velikost balíku nad 500 kB). Konzole bez chyb a varování. V síťovém provozu jen načtení stránky, skriptu, stylu a ikony. Testy jsem nedoplňoval: co jde ověřit bez DOM, už pokrývají.
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | NESPLNĚNO | Pole s popiskem, Tab (6. zastávka), seznam hned pod polem (mezera 0 px); v běžných oknech (1920×960 až 480×700) se plocha ani strom nepohnou. V nízkém nebo úzkém nízkém okně se ale pohnou, viz závada 1. |
+| AC2 | SPLNĚNO | `search.test.ts`; v prohlížeči `SARKA`, `vzorny karel`. |
+| AC3 | SPLNĚNO | `search.test.ts`; scénář 6 (`vzorov`, `kovar`, `neznam` nic nenajdou). |
+| AC4 | SPLNĚNO | `PersonSearch.test.tsx`; scénáře 1 a 10. |
+| AC5 | SPLNĚNO | `PersonSearch.test.tsx`; `vzorn` 20 z 52, `xyz` hlášení, prázdné pole a mezery nic. |
+| AC6 | SPLNĚNO | Testy kláves; klik i Enter otevřou správnou osobu, fokus na nadpisu, text zůstává. Posuvník seznamu jde táhnout bez ztráty fokusu; po odrolování a dalším psaní je zvýrazněná položka zase vidět; šipka dolů ji drží v pohledu. |
+| AC7 | SPLNĚNO | `viewport.test.ts`; odchylka středu rámečku od středu volné části 0 px (z celého stromu, po odtažení stromu, v oknech 640 a 480 px; 400 px 0,2 px). V okně 400 px je volná část užší než karta, ta zasahuje pár px pod panel. |
+| AC8 | SPLNĚNO | `viewport.test.ts`; z 0,19 na 1; přiblížení 1,95 a 2 zůstalo. |
+| AC9 | SPLNĚNO | Testy kláves; 1. Esc zavře seznam, 2. vyprázdní, detail zůstává; Tab, klik vedle seznamu i do záhlaví seznam zavřou; návrat do pole ho ukáže. |
+| AC10 | SPLNĚNO | Testy; přidání, smazání, přejmenování, otevření souboru a „Nový rodokmen“ (prázdné pole, staré osoby nenajde). |
+| AC11 | SPLNĚNO | `<b>Zkouška</b>` doslova, bez prvku `b`; jméno o 400 znacích bez mezer je zkrácené, stránka se nerozšířila. |
+| AC12 | SPLNĚNO | `localStorage` i `sessionStorage` prázdné, adresa beze změny, `autocomplete="off"`, bez `name`, žádný požadavek po hledání, samotné hledání neoznačí strom jako neuložený. |
+
+Scénáře 1–14 prošly, s výhradou závady 1. Krátký regresní průchod (klik na kartu a na příbuzného, přiblížení, tažení, klávesy stromu, Esc, přidání, úprava, smazání, otevření souboru, nový rodokmen) bez chyb.
+
+**Neověřeno:** že prohlížeč po obnovení stránky opravdu nenabízí dřívější text (ověřen jen atribut a prázdné pole), jiný prohlížeč než Edge, okno s obrazovkou a skutečná myš, čtečka obrazovky.
+
+**Verdikt: VRÁTIT VÝVOJÁŘI** (jedna menší závada)
+
+1. **Seznam v malém okně pohne stromem (AC1, pravidlo „Seznam nezmění velikost plochy stromu“).**
+   1. Zmenšit okno (plocha stránky) na 400×700, nebo na 1280×400, a obnovit stránku.
+   2. Do „Hledat osobu“ napsat `vzorn`.
+   - Skutečnost: seznam přečnívá pod okno (spodek 759 px při výšce 700), stránka dostane svislý posuvník, plocha stromu se zúží (366 → 351 px) a celý strom se přepočítá (měřítko 0,0512 → 0,0489; u 1280×400 0,186 → 0,184). Hlášení o počtu je částečně pod okrajem okna.
+   - Očekáváno: plocha stromu i strom beze změny.
 
 ## Návod pro uživatelský test
-(doplní se před předáním uživateli)
+Spusťte `npm run dev` a otevřete http://localhost:5173.
+
+1. Dejte „Zobrazit celý strom“ a do „Hledat osobu“ napište `vzorny karel`. Strom se nemá hnout. Stiskněte Enter: otevře se detail a karta je uprostřed volné části, čitelná.
+2. Napište `SARKA` a klikněte na nalezenou osobu.
+3. Přibližte strom, odtáhněte ho jinam a vyhledejte `karel`: přiblížení se nezmění.
+4. Napište `vzorn`: 20 položek a celkový počet. Zkuste šipky, posuvník seznamu a klik vedle seznamu (zavře ho).
+5. Zkuste `xyz`, `zkouska`, `alzbeta` a klávesu Esc (poprvé zavře seznam, podruhé smaže text).
+6. Založte „Nový rodokmen“: pole je prázdné a `karel` nic nenajde.
+7. Zužte okno na polovinu a vyhledejte osobu.
 
 ## Rozhodnutí uživatele
 (schváleno / vráceno + připomínky, datum)
