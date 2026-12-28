@@ -1,6 +1,6 @@
 # Story 015 – Propojení už existujících osob
 
-**Stav:** čeká na uživatele
+**Stav:** hotovo
 **Větev:** `story/015-link-existing-persons`
 **Implementátor / recenzent:** developer-b / developer-a
 
@@ -238,3 +238,4 @@ Spuštění a scénáře jsou v části „Pro uživatele“.
 - B1: **a** – druhého rodiče dostane jen vybrané dítě.
 - B2: upravovat přímo v sekcích detailu: přidání tlačítkem v příslušné sekci, odebrání vazby křížkem u osoby. Volba „Nová osoba / Osoba ze stromu“ zůstává ve formuláři.
 - Doplnění (má přednost před zmínkami o sekci „Partneři a děti“ výše i v AC1): sekce se rozdělí na dvě. „Partneři“: partneři, datum sňatku a jeho úprava, křížek pro zrušení partnerství, „Přidat partnera“. „Děti“: děti seskupené podle druhého rodiče (i „druhý rodič neuveden“), křížek, „Přidat dítě“. Obě sekce se zobrazují vždy.
+- 2026-12-28: uživatel story vyzkoušel a schválil zařazení do `main`.
