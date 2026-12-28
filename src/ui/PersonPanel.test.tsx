@@ -49,14 +49,17 @@ describe('PersonPanel', () => {
       'Božena Vzorná 1917 – 1999',
       'Františka Příkladná 1920 – 2007',
       'Václav Vzorný 1924 – 1995',
-      'Partneři a děti',
+      'Partneři',
       'Marie Vzorná 1915 – 1946',
       'sňatek 1936',
+      'Anna Vzorná 1921 – 2003',
+      'sňatek 1948',
+      'Děti',
+      'Druhý rodič: Marie Vzorná',
       'Jan Vzorný 1937 – 2012',
       'Eliška Ukázková * 1940',
       'Vojtěch Vzorný 1943 – 2020',
-      'Anna Vzorná 1921 – 2003',
-      'sňatek 1948',
+      'Druhý rodič: Anna Vzorná',
       'Tomáš Vzorný * 1949',
       'Hana Vzorná * 1952',
     ])
@@ -69,7 +72,7 @@ describe('PersonPanel', () => {
   })
 
   it('names an unknown parent (AC9)', () => {
-    expect(text('bozena').join('|')).toContain('Partneři a děti|Druhý rodič neuveden|Alois Vzorný 1938 – 2001')
+    expect(text('bozena').join('|')).toContain('Partneři|Děti|Druhý rodič neuveden|Alois Vzorný 1938 – 2001')
   })
 
   it('leaves out everything that is empty (AC10)', () => {
@@ -77,9 +80,10 @@ describe('PersonPanel', () => {
       'Zavřít detail',
       'Sam Vymyšlený',
       'Rodiče',
-      'Partneři a děti',
+      'Partneři',
       'Viktor Vzorný * 1978',
       'sňatek 2006',
+      'Děti',
     ])
   })
 

@@ -36,7 +36,17 @@ export type FormError = AddError | UpdateProblem | RelativeProblem | LinkProblem
 // What the form offers at the start: the first type that is allowed and the only partner there is.
 function defaultRelation(kind: RelativeKind, { parent, child }: RelationOptions): Relation {
   if (kind === 'partner') return { kind, married: '' }
-  if (kind === 'parent') return { kind, type: parent.biological.allowed ? 'biological' : 'adopted', married: '' }
+  if (kind === 'parent') {
+    // Without a type for a new person, the first one a person of the tree can still take.
+    const type =
+      (['biological', 'adopted'] as const).find((other) => parent[other].allowed) ??
+      (['biological', 'adopted'] as const).find((other) => {
+        const option = parent[other]
+        return !option.allowed && option.reason !== 'twoParents'
+      }) ??
+      'biological'
+    return { kind, type, married: '' }
+  }
   const { partners } = child
   const unionId = partners.length === 1 ? partners[0].unionId : partners.length === 0 ? null : undefined
   return { kind, type: 'biological', unionId }
@@ -226,41 +236,41 @@ export function PersonForm({ task, busy, opener, onSubmit, onCancel }: Props) {
       )}
       {!linked && (
         <>
-        <label>
-          {text.firstName}
-          <input ref={firstName} type="text" {...nameProps} {...PRIVATE} {...bind('firstName')} />
-        </label>
-        <label>
-          {text.lastName}
-          <input type="text" {...nameProps} {...PRIVATE} {...bind('lastName')} />
-        </label>
-        {needsName && (
-          <p id={nameHintId} className="hint">
-            {text.nameHint}
+          <label>
+            {text.firstName}
+            <input ref={firstName} type="text" {...nameProps} {...PRIVATE} {...bind('firstName')} />
+          </label>
+          <label>
+            {text.lastName}
+            <input type="text" {...nameProps} {...PRIVATE} {...bind('lastName')} />
+          </label>
+          {needsName && (
+            <p id={nameHintId} className="hint">
+              {text.nameHint}
+            </p>
+          )}
+          <label>
+            {strings.sex}
+            <select autoComplete="off" {...bind('sex')}>
+              <option value="">{text.unknownSex}</option>
+              <option value="M">{strings.sexes.M}</option>
+              <option value="F">{strings.sexes.F}</option>
+            </select>
+          </label>
+          {event(strings.birth, 'birthDate', 'birthPlace')}
+          {event(strings.death, 'deathDate', 'deathPlace')}
+          <p id={hintId} className="hint">
+            {text.dateHint}
           </p>
-        )}
-        <label>
-          {strings.sex}
-          <select autoComplete="off" {...bind('sex')}>
-            <option value="">{text.unknownSex}</option>
-            <option value="M">{strings.sexes.M}</option>
-            <option value="F">{strings.sexes.F}</option>
-          </select>
-        </label>
-        {event(strings.birth, 'birthDate', 'birthPlace')}
-        {event(strings.death, 'deathDate', 'deathPlace')}
-        <p id={hintId} className="hint">
-          {text.dateHint}
-        </p>
-        <label>
-          {strings.occupation}
-          <input type="text" {...PRIVATE} {...bind('occupation')} />
-        </label>
-        <label>
-          {strings.notes}
-          <textarea rows={3} {...PRIVATE} {...bind('notes')} />
-        </label>
-        <p className="hint">{text.notEncrypted}</p>
+          <label>
+            {strings.occupation}
+            <input type="text" {...PRIVATE} {...bind('occupation')} />
+          </label>
+          <label>
+            {strings.notes}
+            <textarea rows={3} {...PRIVATE} {...bind('notes')} />
+          </label>
+          <p className="hint">{text.notEncrypted}</p>
         </>
       )}
     </FormDialog>

@@ -66,10 +66,35 @@ describe('the detail', () => {
     const html = detail(await example(), 'p8')
 
     expect(section(html, strings.parents)).toContain(strings.addParent)
-    expect(section(html, strings.partnerships)).toContain(strings.addPartner)
-    expect(section(html, strings.partnerships)).toContain(strings.addChild)
+    expect(section(html, strings.partners)).toContain(strings.addPartner)
+    expect(section(html, strings.children)).toContain(strings.addChild)
     expect(/<div class="person-actions">.*?<\/div>/.exec(html)![0]).not.toContain('Přidat')
     expect(html).not.toContain(strings.siblings)
+  })
+
+  it('lists partners apart from children grouped by their other parent (AC1)', async () => {
+    const data = await example()
+    data.unions.push(
+      { id: 'x', partners: ['p1', 'p8'], children: [] },
+      { id: 'y', partners: ['p1'], married: '1960', children: [] },
+      { id: 'z', partners: ['p1'], children: [{ id: 'p7', type: 'biological' }] },
+    )
+    const html = detail(data, 'p1')
+    const partners = section(html, strings.partners)
+    const children = section(html, strings.children)
+
+    expect(partners).toContain('Květa Zkušební')
+    expect(partners).toContain('Samota Bezvazeb')
+    // An unknown other parent is there only for the date.
+    expect(partners.match(new RegExp(`>${strings.unknownParent}`, 'g'))).toHaveLength(1)
+    expect(partners).not.toContain('>Radka')
+    expect(partners.match(new RegExp(`>${strings.relations.editMarriage}<`, 'g'))).toHaveLength(3)
+    expect(children).toContain(strings.otherParent('Květa Zkušební'))
+    expect(children).toContain(strings.unknownParent)
+    expect(children).toContain('Radka')
+    // No group without children.
+    expect(children).not.toContain('Samota')
+    expect(children).not.toContain(strings.relations.editMarriage)
   })
 
   it('removes relations by a named symbol (AC16)', async () => {
@@ -161,6 +186,27 @@ describe('the form', () => {
     expect(fields(data, 'p3', 'p1', relation)).not.toContain('aria-disabled')
     expect(linking(data, 'p3', 'p1', relation).link?.ok).toBe(true)
     expect(linking(data, 'p3', 'p7', relation).reason).toContain('Květa Zkušební už má dva partnery.')
+  })
+
+  it('starts with a type and a mode that can still be used (AC13)', async () => {
+    // Biological parents only for a person of the tree, adoptive ones full.
+    const data: FamilyData = {
+      version: 1,
+      persons: ['c', 'p', 'q', 'r', 's', 't'].map((id) => ({ id, firstName: id })),
+      unions: [
+        { id: 'u', partners: ['p'], children: [{ id: 'c', type: 'biological' }] },
+        { id: 'v', partners: ['p', 'q'], children: [] },
+        { id: 'w', partners: ['p', 'r'], children: [] },
+        { id: 'x', partners: ['s', 't'], children: [{ id: 'c', type: 'adopted' }] },
+      ],
+    }
+    const html = form(data, 'c', 'parent')
+
+    expect(html).toMatch(/checked=""[^>]*\/><label[^>]*>Osoba ze stromu/)
+    expect(html).toMatch(/checked=""[^>]*\/><label[^>]*>biologický/)
+    expect(html).toContain(strings.link.newUnavailable)
+    expect(html).toContain('<select')
+    expect(html).not.toContain(strings.form.firstName)
   })
 
   it('says who becomes the second parent and whether they become partners (AC6, AC8)', async () => {

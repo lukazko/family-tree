@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useRef, type Ref } from 'react'
+import { useEffect, useId, useRef, type Ref } from 'react'
 import { relationOptions, type ParentType, type RelativeKind } from '../model/addRelative'
 import { hasParentsOfType, otherType } from '../model/editRelations'
 import { formatDate, fullName, lifeYears, truncate } from '../model/format'
@@ -95,56 +95,54 @@ interface AddProps {
   data: FamilyData
   id: string
   actions: PersonActions
-  /** The kinds of relatives that belong to the section. */
-  kinds: RelativeKind[]
+  /** The kind of relative that belongs to the section. */
+  kind: RelativeKind
 }
 
-// The buttons for adding relatives. One that cannot be used stays in reach and says why next to it.
-function AddRelatives({ data, id, actions, kinds }: AddProps) {
-  const parentId = useId()
-  const partnerId = useId()
+// Why a relative of the kind cannot be added at all.
+function addReason(data: FamilyData, id: string, kind: RelativeKind): string | undefined {
   const { parent, partner } = relationOptions(data, id)
-  // Set only when neither type of parent can be added, not even one who is already in the tree.
-  const parentReasons = TYPES.flatMap((type) => {
+  if (kind === 'partner') return partner.allowed ? undefined : strings.tooManyPartners
+  if (kind === 'child') return undefined
+  // Only when neither type of parent can be added, not even one who is already in the tree.
+  const reasons = TYPES.flatMap((type) => {
     const option = parent[type]
     return !option.allowed && option.reason === 'twoParents'
       ? [`${strings.form.parentTypes[type]}: ${reasonText(option, type)}`]
       : []
   })
-  const reasons: Partial<Record<RelativeKind, { id: string; texts: string[] }>> = {
-    ...(parentReasons.length === TYPES.length && { parent: { id: parentId, texts: parentReasons } }),
-    ...(!partner.allowed && { partner: { id: partnerId, texts: [strings.tooManyPartners] } }),
-  }
+  return reasons.length === TYPES.length ? reasons.join(' ') : undefined
+}
+
+// A button that cannot be used stays in reach and says why next to it.
+function AddRelative({ data, id, actions, kind }: AddProps) {
+  const reasonId = useId()
+  const reason = addReason(data, id, kind)
+  const unavailable = actions.busy || Boolean(reason)
   const labels: Record<RelativeKind, string> = {
     parent: strings.addParent,
     partner: strings.addPartner,
     child: strings.addChild,
   }
-
-  const buttons = kinds.map((relation) => {
-    const reason = reasons[relation]
-    const unavailable = actions.busy || Boolean(reason)
-    return (
-      <Fragment key={relation}>
-        <button
-          type="button"
-          aria-disabled={unavailable}
-          aria-describedby={reason?.id}
-          onClick={(event) => {
-            if (!unavailable) actions.onAddRelative(id, relation, event.currentTarget)
-          }}
-        >
-          {labels[relation]}
-        </button>
-        {reason && (
-          <p id={reason.id} className="hint">
-            {reason.texts.join(' ')}
-          </p>
-        )}
-      </Fragment>
-    )
-  })
-  return <div className="section-actions">{buttons}</div>
+  return (
+    <div className="section-actions">
+      <button
+        type="button"
+        aria-disabled={unavailable}
+        aria-describedby={reason ? reasonId : undefined}
+        onClick={(event) => {
+          if (!unavailable) actions.onAddRelative(id, kind, event.currentTarget)
+        }}
+      >
+        {labels[kind]}
+      </button>
+      {reason && (
+        <p id={reasonId} className="hint">
+          {reason}
+        </p>
+      )}
+    </div>
+  )
 }
 
 interface Props {
@@ -163,6 +161,9 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
 
   const person = data.persons.find(({ id }) => id === selection.id)!
   const { parents, siblings, partnerships } = relativesOf(data, person.id)
+  // A union with an unknown other parent is listed among the partners only for its date of marriage.
+  const couples = partnerships.filter(({ partner, married }) => partner || married)
+  const families = partnerships.filter(({ children }) => children.length > 0)
   const { busy } = actions
   const text = strings.relations
   const facts = [
@@ -251,7 +252,7 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
               </div>
             )
           })}
-          <AddRelatives data={data} id={person.id} actions={actions} kinds={['parent']} />
+          <AddRelative data={data} id={person.id} actions={actions} kind="parent" />
         </section>
         {siblings.length > 0 && (
           <section>
@@ -270,8 +271,8 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
           </section>
         )}
         <section>
-          <h3>{strings.partnerships}</h3>
-          {partnerships.map(({ unionId, partner, married, children }) => (
+          <h3>{strings.partners}</h3>
+          {couples.map(({ unionId, partner, married, children }) => (
             <div key={unionId} className="partnership">
               <div className="partnership-name">
                 {partner ? <Relative person={partner} onSelect={onSelect} /> : strings.unknownParent}{' '}
@@ -293,40 +294,45 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
                 {married && <span className="relative-note">{` ${strings.married} ${date(married)}`}</span>}
               </div>
               <div className="partnership-actions">
-                {(partner || married) && (
-                  <RelationButton
-                    busy={busy}
-                    name={text.editMarriageLabel(partner ? short(partner) : strings.unknownParent)}
-                    onClick={(button) => actions.onEditMarriage(person.id, unionId, button)}
-                  >
-                    {text.editMarriage}
-                  </RelationButton>
-                )}
+                <RelationButton
+                  busy={busy}
+                  name={text.editMarriageLabel(partner ? short(partner) : strings.unknownParent)}
+                  onClick={(button) => actions.onEditMarriage(person.id, unionId, button)}
+                >
+                  {text.editMarriage}
+                </RelationButton>
               </div>
-              {children.length > 0 && (
-                <ul>
-                  {children.map((child) => (
-                    <li key={child.person.id}>
-                      <Relative
-                        person={child.person}
-                        note={child.adopted ? strings.adoption : undefined}
-                        onSelect={onSelect}
-                      />{' '}
-                      <RelationButton
-                        busy={busy}
-                        name={text.removeChildLabel(short(child.person))}
-                        onClick={() => actions.onRemoveParent(person.id, unionId, child.person.id, person.id)}
-                        symbol
-                      >
-                        ×
-                      </RelationButton>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </div>
           ))}
-          <AddRelatives data={data} id={person.id} actions={actions} kinds={['partner', 'child']} />
+          <AddRelative data={data} id={person.id} actions={actions} kind="partner" />
+        </section>
+        <section>
+          <h3>{strings.children}</h3>
+          {families.map(({ unionId, partner, children }) => (
+            <div key={unionId}>
+              <p>{partner ? strings.otherParent(fullName(partner, strings.unknownName)) : strings.unknownParent}</p>
+              <ul>
+                {children.map((child) => (
+                  <li key={child.person.id}>
+                    <Relative
+                      person={child.person}
+                      note={child.adopted ? strings.adoption : undefined}
+                      onSelect={onSelect}
+                    />{' '}
+                    <RelationButton
+                      busy={busy}
+                      name={text.removeChildLabel(short(child.person))}
+                      onClick={() => actions.onRemoveParent(person.id, unionId, child.person.id, person.id)}
+                      symbol
+                    >
+                      ×
+                    </RelationButton>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <AddRelative data={data} id={person.id} actions={actions} kind="child" />
         </section>
       </div>
     </aside>
