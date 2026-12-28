@@ -186,6 +186,14 @@ Lint, typecheck, testy (582) a build prošly. Duplicitní ani nedopsané části
 - Dvě skupiny „Druhý rodič neuveden“ v „Dětech“ jsou v pořádku: story to výslovně stanoví a jde o dvě partnerství v souboru.
 - `styles.css`: skrývání prázdného `.form-error` v `main` není, v diffu proti `main` tedy nic neubylo.
 
+### Kolo 2 (developer-a): SCHVÁLENO
+Posouzena jen oprava `fb687f5`. Lint, typecheck, testy (586) a build prošly.
+
+- Výhrada 1 je vyřešena: typ se odvozuje od režimu a podmínka v `parentType` odpovídá tomu, které volby `RelationFields` nabízí jako dostupné. Scénář 8 odpovídá kódu i datům ukázkového souboru.
+- Výhrady 2–4 jsou vyřešeny; `model/unions.ts` chování `addRelative`, `linkRelative` ani `editRelations` nemění.
+- Drobnost (neblokuje): `docs/ai/architecture.md` nový modul `model/unions.ts` nezmiňuje.
+- Přepnutí režimu a výběr typu ve formuláři pokrývá test jen přes `parentType`; v prohlížeči neověřeno (scénář 8).
+
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
 |---|---|---|
