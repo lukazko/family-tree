@@ -258,5 +258,6 @@ Lint bez varování, typecheck, 682 testů (52 souborů) a build prošly. Posouz
 - R1: tlačítka v hlavním ovládacím panelu (obě lišty) mají jednoduché ikonky; popisky zůstávají. Ikonky jsou vlastní inline SVG v kódu, skryté před čtečkou, bez nové závislosti a cizích zdrojů.
 - R2: hlavní barva aplikace je zelená místo cihlové (varianta B2-B v návrhu), včetně ikony aplikace. Chyby a mazání zůstávají tmavě červené.
 - R3: křížek pro odebrání vazby je součástí bubliny se jménem příbuzného (jedna bublina, uvnitř jméno a křížek, každý zvlášť ovladatelný myší i klávesnicí; popisky a pořadí Tab beze změny).
-- R4: vykreslený rodokmen dostane nový vzhled (moderní, svěží, nádech papíru). Variantu uživatel teprve vybere, do té doby se strom nemění.
+- R4: vykreslený rodokmen dostane nový vzhled (moderní, svěží, nádech papíru). Uživatel vybral variantu **A „Listy papíru“** z `docs/design/016-tree-mockup.html` (2026-12-28): lístky se stínem a barevným proužkem, jméno nad patkovým příjmením, značka pohlaví v rohu (nahrazuje rozlišení tvarem v AC5), zaoblená kolena čar (AC6: polohy karet a rozměry 150 × 72 beze změny, mění se jen kreslení), snubní kroužky, tečkovaný papírový podklad (má přednost před B3 a B6). Bez CSS `filter`.
 - Závada od testera (AC8): detail má 330 px místo 352 px, protože `font-size: 15px` na `:root` zmenšil `rem`. Dialogy a pole hledání jsou ze stejné příčiny užší než v návrhu.
+- R5: tlačítko „Přidat osobu“ je na nevhodném místě; nové umístění uživatel teprve vybírá.
