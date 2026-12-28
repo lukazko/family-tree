@@ -158,10 +158,10 @@ describe('controls', () => {
   it('cannot start anything new while a tree is being prepared', () => {
     const bar = (busy: boolean) =>
       renderToStaticMarkup(
-        <FileBar busy={busy} onNew={() => {}} onOpen={() => {}} onSave={() => {}} onAdd={() => {}} />,
+        <FileBar busy={busy} onNew={() => {}} onOpen={() => {}} onSave={() => {}} onSavePlain={() => {}} onAdd={() => {}} />,
       )
 
-    for (const text of [strings.newTree, strings.openFile, strings.saveFile, strings.addPerson]) {
+    for (const text of [strings.newTree, strings.openFile, strings.saveFile, strings.savePlain, strings.addPerson]) {
       expect(bar(false)).toContain(`<button type="button" aria-disabled="false">${text}</button>`)
       // Not really disabled, which would take the focus away from the button.
       expect(bar(true)).toContain(`<button type="button" aria-disabled="true">${text}</button>`)
@@ -181,6 +181,8 @@ describe('controls', () => {
         onNew: () => started.push('new'),
         onOpen: () => started.push('open'),
         onSave: () => started.push('save'),
+        onSavePlain: () => started.push('savePlain'),
+        onChangePassword: () => started.push('changePassword'),
         onAdd: () => started.push('add'),
       }))
     renderToStaticMarkup(<Probe />)
@@ -206,7 +208,7 @@ describe('controls', () => {
       expect(field).toMatch(/ name="[^"]+"/)
       if (!field.startsWith('<select')) expect(field).toContain('spellCheck="false"')
     }
-    for (const text of [strings.form.dateHint, strings.form.notEncrypted, strings.form.submit, strings.form.cancel]) {
+    for (const text of [strings.form.dateHint, strings.form.submit, strings.form.cancel]) {
       expect(html).toContain(text)
     }
   })

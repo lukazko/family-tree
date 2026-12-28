@@ -1,3 +1,4 @@
+import type { PasswordKey } from '../io/crypto'
 import { readFamilyFile, type FileError } from '../io/readFile'
 import { addPerson, type AddProblem, type PersonInput } from '../model/addPerson'
 import { addRelative, type Relation, type RelativeProblem } from '../model/addRelative'
@@ -23,8 +24,8 @@ export type OpenError = FileError | { code: 'layout' }
 export type Opened = { ok: true; data: FamilyData; tree: TreeLayout } | { ok: false; error: OpenError }
 
 /** The file is read, checked and laid out as a whole before anything on the screen changes. */
-export async function openFamily(file: Blob, layout = layoutTree): Promise<Opened> {
-  const read = await readFamilyFile(file)
+export async function openFamily(file: Blob, layout = layoutTree, password?: PasswordKey): Promise<Opened> {
+  const read = await readFamilyFile(file, password)
   if (!read.ok) return read
   const state = await loadTree(read.data, layout)
   if (state.status !== 'ready') return { ok: false, error: { code: 'layout' } }

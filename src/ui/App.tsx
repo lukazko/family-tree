@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { saveFamilyFile } from '../io/saveFile'
+import { importPassword, type PasswordKey } from '../io/crypto'
+import { saveEncryptedFile, saveFamilyFile } from '../io/saveFile'
 import type { PersonInput } from '../model/addPerson'
 import type { Relation } from '../model/addRelative'
 import {
@@ -11,11 +12,14 @@ import {
   type RelationChangeProblem,
 } from '../model/editRelations'
 import { fullName, truncate } from '../model/format'
+import { layoutTree } from '../model/layout'
 import { updatePerson } from '../model/updatePerson'
 import type { FamilyData } from '../model/types'
 import { FileBar } from './FileBar'
 import { LoadError } from './LoadError'
 import { MarriageForm } from './MarriageForm'
+import type { PasswordFailure, PasswordTask } from './password'
+import { PasswordDialog } from './PasswordDialog'
 import { PersonForm, type FormError, type FormTask } from './PersonForm'
 import type { PersonActions } from './PersonPanel'
 import { dissolveQuestion, removeParentQuestion, shortName } from './relationTexts'
@@ -45,6 +49,7 @@ import {
   openFamily,
   relateInTree,
   type AddError,
+  type Opened,
   type OpenError,
 } from './treeState'
 import { warnBeforeUnload } from './unload'
@@ -54,6 +59,7 @@ export function App() {
   const [error, setError] = useState<OpenError | null>(null)
   const [form, setForm] = useState<{ task: FormTask; opener: HTMLElement } | null>(null)
   const [marriage, setMarriage] = useState<{ id: string; unionId: string; opener: HTMLElement } | null>(null)
+  const [asked, setAsked] = useState<{ task: PasswordTask; opener?: HTMLElement } | null>(null)
   const [working, setWorking] = useState(false)
   const [exclusive] = useState(oneAtATime)
   const busy = working || shown.state.status === 'loading'
@@ -88,15 +94,51 @@ export function App() {
 
   const mayReplace = () => mayDiscard(latest.current.unsaved, () => window.confirm(strings.discardChanges))
 
-  const open = (file: File) =>
+  // The last step of opening a file, with or without a password.
+  const show = (opened: Opened, fileName: string, passwordKey?: PasswordKey) => {
+    if (!opened.ok) return setError(opened.error)
+    // Asked only now, a faulty file must not throw anything away.
+    if (!mayReplace()) return
+    setShown((previous) => openedShown(previous, opened.data, opened.tree, fileName, passwordKey))
+  }
+
+  const open = (file: File, opener?: HTMLElement) =>
     run(async () => {
       setError(null)
       const result = await openFamily(file)
-      if (!result.ok) return setError(result.error)
-      // Asked only now, a faulty file must not throw anything away.
-      if (!mayReplace()) return
-      setShown((previous) => openedShown(previous, result.data, result.tree, file.name))
+      if (!result.ok && result.error.code === 'passwordNeeded') return setAsked({ task: { kind: 'open', file }, opener })
+      show(result, file.name)
     })
+
+  const unlock = async (file: File, password: string) => {
+    let failure: PasswordFailure | undefined
+    await run(async () => {
+      const passwordKey = await importPassword(password)
+      const result = await openFamily(file, layoutTree, passwordKey)
+      if (!result.ok && result.error.code === 'wrongPassword') {
+        failure = 'wrongPassword'
+        return
+      }
+      setAsked(null)
+      show(result, file.name, passwordKey)
+    })
+    return failure
+  }
+
+  /** The password is remembered only once a file has been saved with it. */
+  const saveWithNewPassword = async (password: string) => {
+    let failure: PasswordFailure | undefined
+    await run(async () => {
+      const passwordKey = await importPassword(password)
+      if (!(await saveEncryptedFile(shown.data, passwordKey, shown.fileName))) {
+        failure = 'saveFailed'
+        return
+      }
+      setShown((previous) => savedShown(previous, passwordKey))
+      setAsked(null)
+    })
+    return failure
+  }
 
   const add = async (input: PersonInput, fresh: boolean) => {
     let failure: AddError | undefined
@@ -241,10 +283,20 @@ export function App() {
   const married = marriage && shown.data.unions.find((union) => union.id === marriage.unionId)
 
   // Through the lock: while a change is being prepared, `shown` still holds the old data.
-  const save = () =>
+  const save = (opener: HTMLElement) => {
+    const { passwordKey } = shown
+    if (!passwordKey) return setAsked({ task: { kind: 'set' }, opener })
+    void run(async () => {
+      if (!(await saveEncryptedFile(shown.data, passwordKey, shown.fileName))) return window.alert(strings.saveFailed)
+      setShown((previous) => savedShown(previous))
+    })
+  }
+
+  const savePlain = () =>
     void exclusive(async () => {
+      if (!window.confirm(strings.confirmSavePlain)) return
       saveFamilyFile(shown.data, shown.fileName)
-      setShown(savedShown)
+      setShown((previous) => savedShown(previous))
     })
 
   return (
@@ -261,8 +313,10 @@ export function App() {
         onNew={(opener) => {
           if (mayReplace()) setForm({ task: { kind: 'add', fresh: true }, opener })
         }}
-        onOpen={(file) => void open(file)}
+        onOpen={(file, opener) => void open(file, opener)}
         onSave={save}
+        onSavePlain={savePlain}
+        onChangePassword={shown.passwordKey && ((opener) => setAsked({ task: { kind: 'change' }, opener }))}
         onAdd={(opener) => setForm({ task: { kind: 'add', fresh: false }, opener })}
       />
       <TreeContent
@@ -275,6 +329,17 @@ export function App() {
         actions={actions}
       />
       {error && <LoadError error={error} onClose={() => setError(null)} />}
+      {asked && (
+        <PasswordDialog
+          task={asked.task}
+          busy={working}
+          opener={asked.opener}
+          onSubmit={(password) =>
+            asked.task.kind === 'open' ? unlock(asked.task.file, password) : saveWithNewPassword(password)
+          }
+          onCancel={() => setAsked(null)}
+        />
+      )}
       {form && (
         <PersonForm
           task={form.task}

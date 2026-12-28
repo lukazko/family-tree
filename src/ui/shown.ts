@@ -1,4 +1,5 @@
 // What the page shows and whether it is saved, as pure changes of one object.
+import type { PasswordKey } from '../io/crypto'
 import { sampleFamily } from '../model/sampleFamily'
 import type { TreeLayout } from '../model/layout'
 import type { FamilyData } from '../model/types'
@@ -21,6 +22,8 @@ export interface Shown {
   origin: 'sample' | 'new' | 'file'
   /** Set for an opened file. */
   fileName?: string
+  /** The remembered password of this tree. It lives only here, so it is gone with the tree. */
+  passwordKey?: PasswordKey
   state: TreeState
   unsaved: boolean
   /** The person added last. */
@@ -41,8 +44,15 @@ export const initialShown: Shown = {
   unsaved: false,
 }
 
-export function openedShown({ id }: Shown, data: FamilyData, tree: TreeLayout, fileName: string): Shown {
-  return { id: id + 1, data, origin: 'file', fileName, state: { status: 'ready', tree }, unsaved: false }
+/** `passwordKey` is that of the file, if it was encrypted. */
+export function openedShown(
+  { id }: Shown,
+  data: FamilyData,
+  tree: TreeLayout,
+  fileName: string,
+  passwordKey?: PasswordKey,
+): Shown {
+  return { id: id + 1, data, origin: 'file', fileName, passwordKey, state: { status: 'ready', tree }, unsaved: false }
 }
 
 /** `fresh` means that the person is the first one of a new tree, which replaces the shown one. */
@@ -97,7 +107,12 @@ export const marriedShown = (previous: Shown, data: FamilyData, id: string, head
   kept: { id, heading, still: true },
 })
 
-export const savedShown = (previous: Shown): Shown => ({ ...previous, unsaved: false })
+/** Without `passwordKey`, as after saving an unencrypted file, the remembered one stays. */
+export const savedShown = (previous: Shown, passwordKey = previous.passwordKey): Shown => ({
+  ...previous,
+  passwordKey,
+  unsaved: false,
+})
 
 export function sourceText({ origin, fileName, added, edited, kept }: Shown): string {
   if (origin === 'file') return strings.openedFile(fileName!)
