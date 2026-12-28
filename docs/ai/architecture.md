@@ -80,6 +80,7 @@ Ovládací prvky jsou v `PersonPanel` u rodiče, dítěte, partnera a skupiny ro
 ## Propojení existujících osob
 Formulář příbuzného (`ui/PersonForm.tsx`) přepíná mezi novou osobou a osobou ze stromu (`ui/LinkFields.tsx`, seznam `ui/personChoices.ts`).
 
+- `model/unions.ts`: společné pomocné funkce pro partnerství (nové id, prázdné partnerství, zařazení k dětem bez druhého rodiče); používají je `addRelative`, `linkRelative` a `editRelations`.
 - `model/linkRelative.ts`: vrátí buď nová data, nebo kód důvodu s dotčenými osobami; výsledek projde `checkRelations` a `fitsInFile`. Stejná funkce slouží pro okamžité zobrazení důvodu i pro provedení, takže se neliší.
 - `ui/linking.ts` z ní skládá, co formulář ukazuje (důvod, druhý rodič, noví partneři, datum, dané „S kým“); větu důvodu tvoří `linkReason` v `ui/relationTexts.ts`.
 - `relationOptions` popisuje, co jde pro **novou** osobu. Pro existující platí jen `twoParents` (rodič) a dva partneři (tlačítko „Přidat partnera“); ostatní posoudí `linkRelative` pro zvolenou osobu.
