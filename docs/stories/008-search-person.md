@@ -1,6 +1,6 @@
 # Story 008 – Vyhledávání osoby a vycentrování stromu
 
-**Stav:** čeká na uživatele
+**Stav:** hotovo
 **Větev:** `story/008-search-person`
 **Implementátor / recenzent:** developer-b / developer-a
 
@@ -220,4 +220,4 @@ Spusťte `npm run dev` a otevřete http://localhost:5173.
 8. Okno hodně snižte a napište `vzorn`: seznam končí u spodního okraje, roluje se uvnitř a strom se nehne.
 
 ## Rozhodnutí uživatele
-(schváleno / vráceno + připomínky, datum)
+Schváleno k zařazení do `main` (2026-12-28).
