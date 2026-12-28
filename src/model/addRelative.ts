@@ -13,7 +13,8 @@ export type Relation =
   | { kind: 'parent'; type: ParentType; married: string }
   | { kind: 'partner'; married: string }
   /** `unionId` is null for an unknown other parent and undefined when nothing has been chosen. */
-  | { kind: 'child'; type: ParentType; unionId: string | null | undefined }
+  /** `married` only for an existing child whose second parent becomes a new partner. */
+  | { kind: 'child'; type: ParentType; unionId: string | null | undefined; married?: string }
 
 /** Set when the new parent joins the one parent there already is. */
 export interface SecondParent {
