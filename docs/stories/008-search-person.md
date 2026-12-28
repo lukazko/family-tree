@@ -1,0 +1,125 @@
+# Story 008 – Vyhledávání osoby a vycentrování stromu
+
+**Stav:** rozpracováno
+**Větev:** `story/008-search-person`
+**Implementátor / recenzent:** developer-b / developer-a
+
+## Příběh
+Jako uživatel chci najít osobu napsáním části jejího jména a nechat si ji ukázat uprostřed stromu, abych ji ve velkém rodokmenu nemusel hledat posouváním a přibližováním.
+
+## Rozsah
+V přískoku:
+- pole „Hledat osobu“ nad stromem se seznamem nalezených osob,
+- hledání podle jména a příjmení bez ohledu na velikost písmen a diakritiku,
+- po výběru osoby otevření jejího detailu a vycentrování stromu na její kartu,
+- ovládání myší i klávesnicí.
+
+**Není v přískoku:**
+- hledání podle data, místa, povolání nebo poznámek a filtry,
+- tolerance překlepů, zdrobnělin a variant jmen,
+- klávesová zkratka pro skok do pole (Ctrl+F zůstává prohlížeči),
+- zvýraznění všech nalezených karet ve stromu,
+- hledání ve výběru „Osoba ze stromu“ ve formuláři vazby (story 015),
+- animace posunu,
+- redesign vzhledu (016), mobilní zobrazení (010).
+
+## Pravidla chování
+Body B1 a B2 rozhodl uživatel 2026-12-28 podle doporučených možností.
+
+**Pole a seznam**
+- Pole s viditelným popiskem „Hledat osobu“ je v liště s tlačítky „Přiblížit“, „Oddálit“ a „Zobrazit celý strom“. Vzhled odpovídá současnému.
+- Seznam se ukazuje a mění rovnou při psaní. Leží nad stránkou, takže nezmění velikost plochy stromu a nepohne stromem.
+- Prázdné pole nebo jen mezery: žádný seznam.
+- Text se rozdělí na slova; osoba vyhovuje, když její jméno a příjmení obsahuje každé z nich (kdekoli, v libovolném pořadí).
+- Osoby bez jména i příjmení hledáním najít nejdou (text „Neznámé jméno“ se neprohledává).
+- Položka má stejný tvar jako ve výběru „Osoba ze stromu“: jméno, roky života, místo narození, je-li známé; zcela shodné položky se rozliší pořadovým číslem. Řazení česky podle příjmení a jména.
+- Ukáže se nejvýše 20 položek. Je-li jich víc, pod nimi je text „Nalezeno N osob, zobrazeno prvních 20. Upřesněte hledání.“
+- Nevyhovuje-li nikdo, je místo seznamu text „Žádná osoba neodpovídá.“
+
+**Výběr**
+- Klik na položku, nebo šipky nahoru a dolů a Enter. Po napsání textu je zvýrazněná první položka, takže stačí Enter.
+- Výběr zavře seznam, otevře detail osoby (fokus na jeho nadpis, rámeček kolem karty jako dosud) a posune strom tak, aby karta byla uprostřed části plochy, kterou nezakrývá panel. Posune se i tehdy, když už karta vidět byla.
+- Měřítko (B1): je-li menší než základní (1 : 1), zvětší se na základní; je-li větší, zůstane.
+- Napsaný text v poli zůstane; po návratu do pole (nebo dalším psaní) se seznam znovu ukáže.
+
+**Zavření**
+- Esc v poli zavře seznam, druhý Esc pole vyprázdní. Otevřený detail při tom zůstane.
+- Seznam se zavře i při přechodu fokusu nebo kliknutí jinam.
+
+**Změny dat**
+- Výsledky vždy odpovídají aktuálním datům (po úpravě, přidání a smazání osoby).
+- Po otevření jiného souboru nebo založení nového rodokmenu je pole prázdné.
+
+## Akceptační kritéria
+- AC1: Nad stromem je pole s popiskem „Hledat osobu“, dosažitelné klávesou Tab; při psaní se rovnou ukazuje seznam nalezených osob a ani pole, ani seznam nepohnou stromem.
+- AC2: Hledání nerozlišuje velikost písmen ani diakritiku a slova berou v libovolném pořadí („SARKA“, „smyslena sar“ najdou Šárku Smyšlenou).
+- AC3: Prohledává se jen jméno a příjmení; místo, povolání, poznámky ani text „Neznámé jméno“ nic nenajdou.
+- AC4: Položka obsahuje jméno, roky života a místo narození, jsou-li známé, shodné položky mají pořadové číslo a seznam je seřazený podle příjmení a jména.
+- AC5: Při více než 20 shodách je vidět 20 položek a celkový počet s výzvou k upřesnění; bez shody je vidět „Žádná osoba neodpovídá.“; u prázdného pole není nic.
+- AC6: Osobu lze vybrat klikem i jen klávesnicí (šipky a Enter, samotný Enter vybere první); výběr zavře seznam, otevře detail této osoby s fokusem na nadpisu a text v poli ponechá.
+- AC7: Po výběru je karta osoby s rámečkem uprostřed nezakryté části plochy, i když byla předtím mimo plochu, pod místem panelu nebo už vidět jinde.
+- AC8: Po výběru je měřítko aspoň 1 : 1 (z „celého stromu“ se přiblíží); větší měřítko nastavené uživatelem se nezmění.
+- AC9: Esc v poli nejdřív zavře seznam, podruhé vyprázdní pole, otevřený detail přitom nezavře; kliknutí nebo Tab jinam seznam zavře.
+- AC10: Po úpravě, přidání a smazání osoby hledání odpovídá novým datům; po otevření souboru nebo „Nový rodokmen“ je pole prázdné a osoby z předchozího stromu nenajde.
+- AC11: Jména se značkami HTML se v seznamu ukazují jako text a dlouhé jméno nerozbije rozložení stránky.
+- AC12: Hledaný text se nikam neodesílá ani neukládá a prohlížeč ho nenabízí k automatickému doplnění; hledání neoznačí strom jako neuložený.
+
+## Testovací scénáře
+Výchozí stav: aplikace s ukázkovým stromem.
+
+1. Zvolit „Zobrazit celý strom“, do „Hledat osobu“ napsat `vzorny karel` → v seznamu je Karel Vzorný s roky a místem Vzorov; strom se zatím nehnul. Enter → otevře se detail Karla, jeho karta s rámečkem je uprostřed volné části a jméno je čitelné.
+2. Napsat `SARKA` a kliknout na Šárku Smyšlenou → totéž pro ni; v poli zůstane `SARKA`.
+3. Přiblížit několikrát (víc než základní velikost), posunout strom pryč a vyhledat `karel` → karta je uprostřed, přiblížení se nezměnilo.
+4. Napsat `vzorn` → 20 položek a text s celkovým počtem. Šipkami dolů dojít na další položku a potvrdit Enter → otevře se právě ona.
+5. Napsat `xyz` → „Žádná osoba neodpovídá.“ Smazat text → seznam i hlášení zmizí.
+6. Napsat `vzorov` (místo) a `kovar` (povolání) → nic se nenajde. Napsat `neznam` → nic se nenajde.
+7. Napsat `zkouska` → Ota a Aneta s příjmením `<b>Zkouška</b>` zobrazeným doslova.
+8. Napsat `alzbeta` → dlouhé jméno se v seznamu zalomí nebo zkrátí, stránka se nerozšíří.
+9. S otevřeným detailem napsat `eva`, stisknout Esc (seznam zmizí), znovu Esc (pole je prázdné) → detail je stále otevřený.
+10. Dvakrát přidat osobu „Test Dvojník“ a vyhledat `dvojnik` → dvě položky s čísly (1) a (2), každá otevře svou kartu. Jednu smazat a vyhledat znovu → zůstane jedna.
+11. Upravit jméno vyhledané osoby → staré jméno ji už nenajde, nové ano.
+12. Založit „Nový rodokmen“ → pole je prázdné; `karel` nic nenajde. Po zavření nebo obnovení stránky pole nenabízí dřívější hledání.
+13. Projít hledání jen klávesnicí: Tab do pole, psaní, šipky, Enter, Esc v detailu → fokus skončí na ploše stromu jako dosud.
+14. Zúžit okno (např. na polovinu) a vyhledat osobu → lišta se zalomí, seznam je celý v okně a karta je ve volné části vedle panelu co nejvíc uprostřed.
+
+## Technický návrh (stručně)
+- `src/model/search.ts` (nový): čistá funkce `findPersons(data, query)`; normalizace `normalize('NFD')`, odstranění `\p{M}`, malá písmena.
+- `src/ui/personChoices.ts`: sdílet popis položky, řazení a číslování shodných (číslování přes všechny osoby, ať se číslo při psaní nemění).
+- `src/ui/PersonSearch.tsx` (nový): pole a seznam (vzor combobox/listbox), bez nové závislosti.
+- `src/model/viewport.ts`: čistá funkce pro vycentrování karty s nejmenším měřítkem 1.
+- `src/ui/TreeView.tsx`: umístění do lišty; výběr = `flushSync` výběru jako v `open`, pak vycentrování do šířky bez panelu. Klik na příbuzného v panelu a klik na kartu se chovají jako dosud.
+- `src/ui/strings.ts`, `styles.css`: texty a vzhled.
+- Datový model a formát souboru beze změny. Po implementaci doplnit `architecture.md`, `backlog.md`, `decisions.md`.
+- Rizika: seznam nesmí být v toku stránky (změnil by plochu stromu); klávesy v poli nesmí ovládat strom; jméno ze souboru může mít megabajty (zkracovat zobrazení, normalizaci nepočítat znovu při každém stisku).
+
+## Bezpečnostní poznámky
+- Jména a místa se vykreslují jen jako text.
+- Hledaný text žije jen v paměti: nepatří do URL, `localStorage` ani logu. Pole není ve `<form>`, nemá `name`, má `autoComplete="off"` a vypnutou kontrolu pravopisu.
+- Testy a příklady jen se smyšlenými daty.
+
+## Body k rozhodnutí
+- **B1 – Měřítko po výběru osoby.** Na „celém stromu“ jsou karty velkého rodokmenu tak malé, že se jméno nedá přečíst.
+  - a) Přiblížit na základní velikost, jen když je strom menší; větší přiblížení ponechat. **Doporučeno:** nalezená osoba je vždy čitelná a nastavení uživatele se nepřepíše bez důvodu.
+  - b) Měřítko neměnit, jen posunout. Žádné nečekané přiblížení, ale po nalezení je často nutné ještě přiblížit.
+  - c) Vždy nastavit základní velikost. Předvídatelné, ale zruší vlastní přiblížení.
+  - Rozhodnutí uživatele: **a)** (2026-12-28)
+- **B2 – Co se prohledává.**
+  - a) Jen jméno a příjmení. **Doporučeno:** odpovídá názvu „vyhledávání osoby“, u každého výsledku je zřejmé, proč se našel.
+  - b) Také místo narození a úmrtí, povolání a poznámky. Najde víc, ale výsledky bez ukázky shody matou a položka by ji musela zobrazovat (větší story).
+  - Rozhodnutí uživatele: **a)** (2026-12-28)
+
+## Implementační poznámky
+(vyplní vývojář)
+
+## Recenze
+(verdikt a výhrady, po kolech)
+
+## Výsledek testování
+| AC | Verdikt | Důkaz |
+|---|---|---|
+
+## Návod pro uživatelský test
+(doplní se před předáním uživateli)
+
+## Rozhodnutí uživatele
+(schváleno / vráceno + připomínky, datum)
