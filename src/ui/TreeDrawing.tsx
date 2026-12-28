@@ -1,7 +1,7 @@
 import { memo, useId } from 'react'
 import { fullName, lifeYears, nameLines } from '../model/format'
 import { CARD_HEIGHT, CARD_WIDTH, type Link, type TreeLayout } from '../model/layout'
-import type { Person } from '../model/types'
+import type { Person, Union } from '../model/types'
 import { cardLine } from './cardText'
 import { linkPath } from './linkPath'
 import { strings } from './strings'
@@ -52,7 +52,7 @@ function PersonCard({ person, x, y, clipId }: { person: Person; x: number; y: nu
   )
 }
 
-/** Two wedding rings in the middle of the line that joins two partners. */
+/** Two wedding rings in the middle of the line that joins two married partners. */
 function Rings({ points: [from, to] }: Pick<Link, 'points'>) {
   const x = (from.x + to.x) / 2
   return (
@@ -63,9 +63,17 @@ function Rings({ points: [from, to] }: Pick<Link, 'points'>) {
   )
 }
 
-export const TreeDrawing = memo(function TreeDrawing({ tree, persons }: { tree: TreeLayout; persons: Person[] }) {
+interface Props {
+  tree: TreeLayout
+  persons: Person[]
+  /** The layout does not change with the date of a marriage, so the rings are decided by these. */
+  unions: Union[]
+}
+
+export const TreeDrawing = memo(function TreeDrawing({ tree, persons, unions }: Props) {
   const clipId = useId()
   const byId = new Map(persons.map((person) => [person.id, person]))
+  const married = new Set(unions.filter((union) => union.married).map((union) => union.id))
   return (
     <>
       <clipPath id={clipId}>
@@ -74,7 +82,9 @@ export const TreeDrawing = memo(function TreeDrawing({ tree, persons }: { tree: 
       {tree.links.map((link) => (
         <path key={link.key} className={link.adopted ? 'link link-adopted' : 'link'} d={linkPath(link.points)} />
       ))}
-      {tree.links.map((link) => link.childId === undefined && <Rings key={link.key} points={link.points} />)}
+      {tree.links.map(
+        (link) => link.childId === undefined && married.has(link.unionId) && <Rings key={link.key} points={link.points} />,
+      )}
       {tree.cards.map(({ personId, x, y }) => (
         <PersonCard key={personId} person={byId.get(personId)!} x={x} y={y} clipId={clipId} />
       ))}

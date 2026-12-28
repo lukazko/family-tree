@@ -304,7 +304,7 @@ export function TreeView({ tree, data, added, removed, kept, actions, addButton 
             )}
             {shown && (
               <g transform={`translate(${shown.x} ${shown.y}) scale(${shown.scale})`}>
-                <TreeDrawing tree={tree} persons={data.persons} />
+                <TreeDrawing tree={tree} persons={data.persons} unions={data.unions} />
                 {selected && (
                   <rect
                     className="selection"

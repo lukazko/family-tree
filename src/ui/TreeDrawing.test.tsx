@@ -1,17 +1,24 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { layoutTree } from '../model/layout'
+import { setMarriageDate } from '../model/editRelations'
+import { layoutTree, type TreeLayout } from '../model/layout'
 import { sampleFamily } from '../model/sampleFamily'
+import type { FamilyData } from '../model/types'
 import { TreeDrawing } from './TreeDrawing'
 
+let tree: TreeLayout
 let html: string
-beforeAll(async () => {
-  const tree = await layoutTree(sampleFamily)
-  html = renderToStaticMarkup(
+const draw = ({ persons, unions }: FamilyData) =>
+  renderToStaticMarkup(
     <svg>
-      <TreeDrawing tree={tree} persons={sampleFamily.persons} />
+      <TreeDrawing tree={tree} persons={persons} unions={unions} />
     </svg>,
   )
+const rings = (markup: string) => markup.match(/class="rings"/g)?.length ?? 0
+
+beforeAll(async () => {
+  tree = await layoutTree(sampleFamily)
+  html = draw(sampleFamily)
 })
 
 describe('TreeDrawing', () => {
@@ -53,8 +60,20 @@ describe('TreeDrawing', () => {
     expect(html).toContain('card card-unknown')
   })
 
-  it('puts rings on the lines of couples only', () => {
+  it('puts rings on the lines of married couples only', () => {
     const couples = sampleFamily.unions.filter((union) => union.partners.length === 2)
-    expect(html.match(/class="rings"/g)).toHaveLength(couples.length)
+    const married = couples.filter((union) => union.married)
+    expect(married.length).toBeLessThan(couples.length)
+    expect(rings(html)).toBe(married.length)
+  })
+
+  it('follows the date of a marriage with the same layout', () => {
+    const union = sampleFamily.unions.find(({ partners, married }) => partners.length === 2 && !married)!
+    const dated = setMarriageDate(sampleFamily, union.id, '', '1999')
+    if (!dated.ok) throw new Error(dated.error)
+    expect(rings(draw(dated.data))).toBe(rings(html) + 1)
+    const cleared = setMarriageDate(dated.data, union.id, '1999', '')
+    if (!cleared.ok) throw new Error(cleared.error)
+    expect(rings(draw(cleared.data))).toBe(rings(html))
   })
 })

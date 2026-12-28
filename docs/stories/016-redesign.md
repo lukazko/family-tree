@@ -177,7 +177,7 @@ Vyzkoušet: ikonky a zelená na hlavní obrazovce; v detailu osoby s partnerem a
 
 ### Nový vzhled stromu (R4)
 - Karty, čáry a podklad podle varianty A: `ui/TreeDrawing.tsx`, `ui/linkPath.ts` (zaoblená kolena), `ui/cardText.ts` (zkracování), `ui/dotGrid.ts` (tečky, posouvají se a škálují se stromem). Rozvržení, rozměry karet a legenda beze změny.
-- Odchylky od návrhu: značka pohlaví je o něco menší a jméno o 2 px níž, aby se nepřekrývaly; příjmení se zkracuje dřív (asi 15 znaků), protože patkové písmo je širší; okraj karty drží 1 px i při oddálení, aby byl „celý strom“ čitelný; kroužky jsou i u partnerů bez data sňatku.
+- Odchylky od návrhu: značka pohlaví je o něco menší a jméno o 2 px níž, aby se nepřekrývaly; příjmení se zkracuje dřív (asi 15 znaků), protože patkové písmo je širší; okraj karty drží 1 px i při oddálení, aby byl „celý strom“ čitelný.
 - AC5 platí ve znění R4: pohlaví se pozná podle značky v rohu, tvar karty je stejný.
 - Ověřeno v headless Edge: ukázka, zkušební strom s dlouhými a chybějícími jmény a adopcí, 200 osob (posun a přiblížení stejně plynulé jako před změnou, medián snímku 16,8 ms), konzole bez hlášení. Ve Firefoxu neověřeno.
 
@@ -187,12 +187,17 @@ Vyzkoušet: „Zobrazit celý strom“ a přiblížit; posun a kolečko (tečky 
 - R5: tlačítko je samostatná komponenta `ui/AddPersonButton.tsx`; `App` ho předává přes `TreeContent` do druhé lišty, takže je tam (nedostupné) i během přípravy stromu. Oddělovač v prvním řádku zmizel; nenápadné tlačítko se nově stylově pozná podle toho, že za ním následuje poznámka o šifrování.
 - Seznam hledání je nejvýš o 14rem užší než okno, protože pole už není první v liště.
 - R6: ikonky „Zavřít detail“, „Upravit“, „Smazat“, „Změnit na…“, „Upravit sňatek“ a tři „Přidat…“ (stejná jako „Přidat osobu“).
-- R7: snubní kroužky jen na čáře dvojice s vyplněným datem sňatku (`married`, stačí i rok nebo přibližné datum); ostatní dvojice mají jen obyčejnou čáru.
 - Testy se upravily jen ve značkách a v pořadí a počtu tlačítek podle přesunu; testy čtoucí text detailu nově vypouštějí SVG.
 - V okně 1280 × 720 se legenda stromu nově zalomí na vlastní řádek a plocha stromu je o něj nižší.
 - Ověřeno v headless Edge (1280 × 720 a 800 × 600): pořadí Tab, žádná osamocená čára, seznam hledání v okně, návrat fokusu po Escape z formuláře, panel 352 px bez vodorovného posuvníku, konzole bez hlášení.
 
 Vyzkoušet: „Přidat osobu“ vlevo v druhém řádku, otevřít a zavřít formulář; hledání v užším okně; ikonky v detailu.
+
+### Snubní kroužky jen u sňatku (R7)
+- `ui/TreeDrawing.tsx` dostává i `unions` a kroužky kreslí jen na čáru partnerství s neprázdným `married`. Datum sňatku nemění rozvržení (`marriedShown` nechává původní strom), proto se o kroužcích nerozhoduje v `model/layout.ts`; nová data po úpravě sňatku strom jen překreslí.
+- Legenda o kroužcích nic netvrdí („Plná čára: partneři a jejich děti“ platí pro obě dvojice), zůstává beze změny.
+
+Vyzkoušet: v detailu osoby s partnerem bez data otevřít „Upravit sňatek“, vyplnit datum a uložit (kroužky se objeví), datum smazat (kroužky zmizí).
 
 ## Recenze
 ### 1. kolo (developer-b, 2026-12-28): SCHVÁLENO
@@ -281,3 +286,4 @@ Lint bez varování, typecheck, 682 testů (52 souborů) a build prošly. Posouz
 - Závada od testera (AC8): detail má 330 px místo 352 px, protože `font-size: 15px` na `:root` zmenšil `rem`. Dialogy a pole hledání jsou ze stejné příčiny užší než v návrhu.
 - R5: „Přidat osobu“ se přesune na první místo druhého řádku lišty, před hledání, a je od něj oddělené svislou čárou. Má přednost před AC4; seznam hledání nesmí vyjet z okna ani v 800 × 600 (AC13).
 - R6: ikonky dostanou i tlačítka v detailu osoby (stejný styl jako R1, popisky zůstávají; bubliny se jmény příbuzných jen křížek).
+- R7: snubní kroužky jen na čáře dvojice s vyplněným datem sňatku (`married`, stačí i rok nebo přibližné datum); ostatní dvojice mají jen obyčejnou čáru.
