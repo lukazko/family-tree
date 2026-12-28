@@ -113,12 +113,36 @@ describe('errorMessage', () => {
 })
 
 describe('file controls', () => {
-  it('offers both buttons and warns that the file is not encrypted', () => {
-    const html = renderToStaticMarkup(<FileBar busy={false} onNew={() => {}} onOpen={() => {}} onSave={() => {}} onAdd={() => {}} />)
+  it('offers the buttons and says that saving encrypts', () => {
+    const html = renderToStaticMarkup(
+      <FileBar busy={false} onNew={() => {}} onOpen={() => {}} onSave={() => {}} onSavePlain={() => {}} onAdd={() => {}} />,
+    )
 
-    for (const text of [strings.openFile, strings.saveFile, strings.notEncrypted]) expect(html).toContain(text)
+    for (const text of [strings.openFile, strings.saveFile, strings.savePlain, strings.encryptedNotice]) {
+      expect(html).toContain(text)
+    }
     expect(html).toContain('type="file"')
-    expect(renderToStaticMarkup(<App />)).toContain(strings.notEncrypted)
+    expect(html).toContain('accept=".rodokmen,.json,application/json"')
+    expect(renderToStaticMarkup(<App />)).toContain(strings.encryptedNotice)
+  })
+
+  it('offers changing the password only when one is remembered', () => {
+    const bar = (onChangePassword?: () => void) =>
+      renderToStaticMarkup(
+        <FileBar
+          busy={false}
+          onNew={() => {}}
+          onOpen={() => {}}
+          onSave={() => {}}
+          onSavePlain={() => {}}
+          onChangePassword={onChangePassword}
+          onAdd={() => {}}
+        />,
+      )
+
+    expect(bar()).not.toContain(strings.changePassword)
+    expect(bar(() => {})).toContain(strings.changePassword)
+    expect(renderToStaticMarkup(<App />)).not.toContain(strings.changePassword)
   })
 
   it('announces a fault and shows values from the file only as text', () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { OVERHEAD_BYTES } from './crypto'
 import { MAX_BYTES, readFamilyFile } from './readFile'
 
 const family = '{"version":1,"persons":[{"id":"a","firstName":"Žofie"}],"unions":[]}'
@@ -42,11 +43,12 @@ describe('readFamilyFile', () => {
 
   it('rejects a file over 5 MB without reading it', async () => {
     const huge = {
-      size: MAX_BYTES + 1,
+      size: MAX_BYTES + OVERHEAD_BYTES + 1,
       arrayBuffer: () => Promise.reject(new Error('must not be read')),
     } as unknown as Blob
 
     expect(await codeOf(huge)).toBe('tooLarge')
+    expect(await codeOf(new Blob([family.padEnd(MAX_BYTES + 1)]))).toBe('tooLarge')
     expect(await codeOf(new Blob([family.padEnd(MAX_BYTES - 1)]))).toBe('ok')
   })
 

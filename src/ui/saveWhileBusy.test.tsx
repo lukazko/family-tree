@@ -3,20 +3,22 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { saveFamilyFile } from '../io/saveFile'
 import { App } from './App'
+import { strings } from './strings'
 
 const bar = vi.hoisted(() => ({}) as { open: (file: File) => void; save: () => void })
 
 vi.mock('../io/saveFile', () => ({ saveFamilyFile: vi.fn() }))
 vi.mock('./FileBar', () => ({
-  FileBar: (props: { onOpen: (file: File) => void; onSave: () => void }) => {
+  FileBar: (props: { onOpen: (file: File) => void; onSavePlain: () => void }) => {
     bar.open = props.onOpen
-    bar.save = props.onSave
+    bar.save = props.onSavePlain
     return null
   },
 }))
 
 describe('saving while another task runs', () => {
   it('saves nothing before the task is done, even without a new render', async () => {
+    vi.stubGlobal('window', { confirm: () => true })
     renderToStaticMarkup(<App />)
     // A server render never updates, so only the lock can know that a file is being opened.
     bar.open(new File(['not json'], 'a.json'))
@@ -27,5 +29,19 @@ describe('saving while another task runs', () => {
       bar.save()
       expect(saveFamilyFile).toHaveBeenCalledTimes(1)
     })
+    vi.unstubAllGlobals()
+  })
+
+  it('saves nothing unencrypted when the warning is refused', async () => {
+    const confirm = vi.fn(() => false)
+    vi.stubGlobal('window', { confirm })
+    vi.mocked(saveFamilyFile).mockClear()
+    renderToStaticMarkup(<App />)
+
+    bar.save()
+
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledWith(strings.confirmSavePlain))
+    expect(saveFamilyFile).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
   })
 })

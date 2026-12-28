@@ -7,8 +7,12 @@ import { warnBeforeUnload } from './unload'
 interface Props {
   title: string
   /** Something typed would be lost by leaving. */
-  filled: boolean
-  discardQuestion: string
+  filled?: boolean
+  discardQuestion?: string
+  /** No `form` element, so that there is nothing the browser could submit. Used for passwords. */
+  noForm?: boolean
+  /** What is being done while `busy`. */
+  busyText?: string
   submitLabel: string
   /** The change is being prepared. */
   busy: boolean
@@ -22,7 +26,8 @@ interface Props {
 }
 
 export function FormDialog(props: Props) {
-  const { title, filled, discardQuestion, submitLabel, busy, opener, error, onSubmit, onCancel, children } = props
+  const { title, filled = false, discardQuestion = '', submitLabel, busy, opener, error } = props
+  const { noForm, busyText = strings.loading, onSubmit, onCancel, children } = props
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -41,7 +46,16 @@ export function FormDialog(props: Props) {
     if (!busy && mayDiscard(filled, () => window.confirm(discardQuestion))) onCancel()
   }
 
+  const confirm = () => {
+    if (!busy) onSubmit()
+  }
+
   const onKeyDown = (event: KeyboardEvent) => {
+    // Without a form, Enter in a field has to be handled here.
+    if (noForm && event.key === 'Enter' && isTextField(event.target)) {
+      event.preventDefault()
+      if (!event.repeat && !event.nativeEvent.isComposing) confirm()
+    }
     if (event.key !== 'Escape') return
     // Otherwise the browser closes the dialog itself, on a repeated Escape even without asking.
     event.preventDefault()
@@ -50,8 +64,30 @@ export function FormDialog(props: Props) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (!busy) onSubmit()
+    confirm()
   }
+
+  const content = (
+    <>
+      <h2 id={titleId}>{title}</h2>
+      {children}
+      {error && (
+        <p key={error.key} id={error.id} className="form-error" role="alert">
+          {error.text}
+        </p>
+      )}
+      {busy && <p role="status">{busyText}</p>}
+      {/* aria-disabled: a really disabled button would lose the focus, and Escape with it. */}
+      <div className="form-buttons">
+        <button type={noForm ? 'button' : 'submit'} aria-disabled={busy} onClick={noForm ? confirm : undefined}>
+          {submitLabel}
+        </button>
+        <button type="button" aria-disabled={busy} onClick={cancel}>
+          {strings.form.cancel}
+        </button>
+      </div>
+    </>
+  )
 
   return (
     <dialog
@@ -70,25 +106,16 @@ export function FormDialog(props: Props) {
         if (element?.isConnected && !element.open) element.showModal()
       }}
     >
-      <form onSubmit={submit} autoComplete="off">
-        <h2 id={titleId}>{title}</h2>
-        {children}
-        {error && (
-          <p key={error.key} id={error.id} className="form-error" role="alert">
-            {error.text}
-          </p>
-        )}
-        {busy && <p role="status">{strings.loading}</p>}
-        {/* aria-disabled: a really disabled button would lose the focus, and Escape with it. */}
-        <div className="form-buttons">
-          <button type="submit" aria-disabled={busy}>
-            {submitLabel}
-          </button>
-          <button type="button" aria-disabled={busy} onClick={cancel}>
-            {strings.form.cancel}
-          </button>
-        </div>
-      </form>
+      {noForm ? (
+        <div className="fields">{content}</div>
+      ) : (
+        <form onSubmit={submit} autoComplete="off">
+          {content}
+        </form>
+      )}
     </dialog>
   )
 }
+
+const isTextField = (target: EventTarget) =>
+  target instanceof HTMLInputElement && (target.type === 'password' || target.type === 'text')

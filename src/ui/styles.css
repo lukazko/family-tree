@@ -364,14 +364,25 @@ button {
 }
 
 .person-form form,
+.person-form .fields,
 .person-form label {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
-.person-form form {
+.person-form form,
+.person-form .fields {
   gap: 0.5rem;
+}
+
+.person-form .check {
+  flex-direction: row;
+  align-items: center;
+}
+
+.person-form .check input {
+  width: auto;
 }
 
 .person-form h2,

@@ -6,13 +6,18 @@ interface Props {
   /** While a tree is being prepared, nothing that would replace, change or save it can be started. */
   busy: boolean
   onNew: (opener: HTMLElement) => void
-  onOpen: (file: File) => void
-  onSave: () => void
+  /** `opener` is the button the focus returns to from a password dialog. */
+  onOpen: (file: File, opener?: HTMLElement) => void
+  onSave: (opener: HTMLElement) => void
+  onSavePlain: () => void
+  /** Only while a password is remembered. */
+  onChangePassword?: (opener: HTMLElement) => void
   onAdd: (opener: HTMLElement) => void
 }
 
-export function FileBar({ busy, onNew, onOpen, onSave, onAdd }: Props) {
+export function FileBar({ busy, onNew, onOpen, onSave, onSavePlain, onChangePassword, onAdd }: Props) {
   const field = useRef<HTMLInputElement>(null)
+  const openButton = useRef<HTMLButtonElement>(null)
   const unlessBusy = (start: () => void) => {
     if (!busy) start()
   }
@@ -23,7 +28,12 @@ export function FileBar({ busy, onNew, onOpen, onSave, onAdd }: Props) {
       <button type="button" aria-disabled={busy} onClick={(event) => unlessBusy(() => onNew(event.currentTarget))}>
         {strings.newTree}
       </button>
-      <button type="button" aria-disabled={busy} onClick={() => unlessBusy(() => field.current!.click())}>
+      <button
+        ref={openButton}
+        type="button"
+        aria-disabled={busy}
+        onClick={() => unlessBusy(() => field.current!.click())}
+      >
         {strings.openFile}
       </button>
       <input
@@ -32,19 +42,31 @@ export function FileBar({ busy, onNew, onOpen, onSave, onAdd }: Props) {
         name="file"
         className="file-field"
         type="file"
-        accept=".json,application/json"
+        accept=".rodokmen,.json,application/json"
         onChange={(event) => {
           const file = takeFile(event.currentTarget)
-          if (file) onOpen(file)
+          if (file) onOpen(file, openButton.current ?? undefined)
         }}
       />
-      <button type="button" aria-disabled={busy} onClick={() => unlessBusy(onSave)}>
+      <button type="button" aria-disabled={busy} onClick={(event) => unlessBusy(() => onSave(event.currentTarget))}>
         {strings.saveFile}
+      </button>
+      {onChangePassword && (
+        <button
+          type="button"
+          aria-disabled={busy}
+          onClick={(event) => unlessBusy(() => onChangePassword(event.currentTarget))}
+        >
+          {strings.changePassword}
+        </button>
+      )}
+      <button type="button" aria-disabled={busy} onClick={() => unlessBusy(onSavePlain)}>
+        {strings.savePlain}
       </button>
       <button type="button" aria-disabled={busy} onClick={(event) => unlessBusy(() => onAdd(event.currentTarget))}>
         {strings.addPerson}
       </button>
-      <p>{strings.notEncrypted}</p>
+      <p>{strings.encryptedNotice}</p>
     </div>
   )
 }

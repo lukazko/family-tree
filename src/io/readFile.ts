@@ -1,27 +1,51 @@
 // Reads a family from a file the user has chosen. Nothing leaves the browser and nothing is logged:
 // the errors of the decoder and of JSON.parse may quote the data.
 import { MAX_BYTES, parseFamily, type ParseError, type ParseResult } from '../model/parse'
+import { decrypt, headerError, isEncrypted, OVERHEAD_BYTES, type HeaderError, type PasswordKey } from './crypto'
 import { findDuplicateKey } from './duplicateKey'
 
 export { MAX_BYTES }
 
-export type FileError =
-  | ParseError
-  | { code: 'tooLarge' | 'unreadable' | 'notUtf8' | 'notJson' }
-  | { code: 'duplicateField'; field: string }
+type PlainError =
+  | 'tooLarge'
+  | 'unreadable'
+  | 'notUtf8'
+  | 'notJson'
+  | HeaderError
+  /** Encrypted and no password was given. */
+  | 'passwordNeeded'
+  /** Or a changed file. */
+  | 'wrongPassword'
+
+export type FileError = ParseError | { code: PlainError } | { code: 'duplicateField'; field: string }
 
 export type ReadResult = ParseResult | { ok: false; error: FileError }
 
-const failed = (code: 'tooLarge' | 'unreadable' | 'notUtf8' | 'notJson'): ReadResult => ({ ok: false, error: { code } })
+const failed = (code: PlainError): ReadResult => ({ ok: false, error: { code } })
 
-export async function readFamilyFile(file: Blob): Promise<ReadResult> {
-  if (file.size > MAX_BYTES) return failed('tooLarge')
+/** `password` is used only for an encrypted file. */
+export async function readFamilyFile(file: Blob, password?: PasswordKey): Promise<ReadResult> {
+  // The limit is that of the family itself, the encryption around it does not count.
+  if (file.size > MAX_BYTES + OVERHEAD_BYTES) return failed('tooLarge')
 
-  let bytes: ArrayBuffer
+  let bytes: Uint8Array<ArrayBuffer>
   try {
-    bytes = await file.arrayBuffer()
+    bytes = new Uint8Array(await file.arrayBuffer())
   } catch {
     return failed('unreadable')
+  }
+
+  if (isEncrypted(bytes)) {
+    const fault = headerError(bytes)
+    if (fault) return failed(fault)
+    if (!password) return failed('passwordNeeded')
+    try {
+      bytes = await decrypt(bytes, password)
+    } catch {
+      return failed('wrongPassword')
+    }
+  } else if (bytes.length > MAX_BYTES) {
+    return failed('tooLarge')
   }
 
   let text: string

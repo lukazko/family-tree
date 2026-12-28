@@ -262,7 +262,6 @@ export function PersonForm({ task, busy, opener, onSubmit, onCancel }: Props) {
             {strings.notes}
             <textarea rows={3} {...PRIVATE} {...bind('notes')} />
           </label>
-          <p className="hint">{text.notEncrypted}</p>
         </>
       )}
     </FormDialog>
