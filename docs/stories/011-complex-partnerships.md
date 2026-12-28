@@ -1,6 +1,8 @@
 # Story 011 – Rozvržení zvládne složité partnerské vztahy
 
-**Stav:** plánováno po story 017 (rozhodnutí uživatele, 2026-12-28; dříve odloženo mimo MVP); body R1–R5 nerozhodnuty. Analýza vznikla před story 004 a před vývojem se musí přepracovat.
+**Stav:** plánováno po story 017 (rozhodnutí uživatele, 2026-12-28; dříve odloženo mimo MVP); body k rozhodnutí nerozhodnuty. Analýza vznikla před story 004 a před vývojem se musí přepracovat.
+
+**Zúžený rozsah (rozhodnutí uživatele, 2026-12-28; má přednost před textem níže):** jen tři a více partnerů jedné osoby. Kruh partnerů, stejná dvojice zapsaná dvakrát a vztah s rodičem i s jeho dítětem se neřeší a zůstávají nepodporované. Body R2 a R3 tím odpadají.
 **Větev:** `story/011-complex-partnerships`
 **Implementátor / recenzent:** developer-b / developer-a
 
