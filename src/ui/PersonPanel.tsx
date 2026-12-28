@@ -4,6 +4,7 @@ import { hasParentsOfType, otherType } from '../model/editRelations'
 import { formatDate, fullName, lifeYears, truncate } from '../model/format'
 import { relativesOf } from '../model/relatives'
 import type { FamilyData, LifeEvent, Person } from '../model/types'
+import { Icon, type IconName } from './Icon'
 import { reasonText } from './reasonText'
 import { strings } from './strings'
 
@@ -53,6 +54,7 @@ interface ActionProps {
   reason?: string
   onClick: (button: HTMLElement) => void
   children: string
+  icon?: IconName
   /** The label is only a symbol, so the name is also shown in a tooltip. */
   symbol?: boolean
   /** The name of the person, drawn in one bubble with the button. */
@@ -60,7 +62,7 @@ interface ActionProps {
 }
 
 // A button that changes an existing relationship.
-function RelationButton({ busy, name, reason, onClick, children, symbol, inBubbleWith }: ActionProps) {
+function RelationButton({ busy, name, reason, onClick, children, icon, symbol, inBubbleWith }: ActionProps) {
   const reasonId = useId()
   const unavailable = busy || Boolean(reason)
   const button = (
@@ -76,6 +78,7 @@ function RelationButton({ busy, name, reason, onClick, children, symbol, inBubbl
         if (!unavailable) onClick(event.currentTarget)
       }}
     >
+      {icon && <Icon name={icon} />}
       {children}
     </button>
   )
@@ -146,6 +149,7 @@ function AddRelative({ data, id, actions, kind }: AddProps) {
           if (!unavailable) actions.onAddRelative(id, kind, event.currentTarget)
         }}
       >
+        <Icon name="addPerson" />
         {labels[kind]}
       </button>
       {reason && (
@@ -191,6 +195,7 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
     <aside ref={ref} className="person-panel" aria-labelledby={headingId} tabIndex={-1}>
       <div className="person-panel-bar">
         <button type="button" onClick={onClose}>
+          <Icon name="close" />
           {strings.closeDetail}
         </button>
       </div>
@@ -208,6 +213,7 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
               if (!actions.busy) actions.onEdit(person.id, event.currentTarget)
             }}
           >
+            <Icon name="edit" />
             {strings.editPerson}
           </button>
           <button
@@ -218,6 +224,7 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
               if (!actions.busy) actions.onDelete(person.id)
             }}
           >
+            <Icon name="delete" />
             {strings.deletePerson}
           </button>
         </div>
@@ -257,6 +264,7 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
                 <RelationButton
                   busy={busy}
                   name={`${text.changeType[target]}: ${group.parents.map(short).join(', ')}`}
+                  icon="changeType"
                   reason={hasParentsOfType(data, person.id, target) ? text.hasParents[target] : undefined}
                   onClick={() => actions.onChangeChildType(person.id, group.unionId)}
                 >
@@ -312,6 +320,7 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
                 <RelationButton
                   busy={busy}
                   name={text.editMarriageLabel(partner ? short(partner) : strings.unknownParent)}
+                  icon="marriage"
                   onClick={(button) => actions.onEditMarriage(person.id, unionId, button)}
                 >
                   {text.editMarriage}

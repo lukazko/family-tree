@@ -14,6 +14,7 @@ const render = (id: string) =>
 const text = (id: string) =>
   render(id)
     .replace(/<!-- -->/g, '')
+    .replace(/<svg.*?<\/svg>/g, '')
     // The buttons of the actions are the same for everybody.
     .replace(/<div class="person-actions">.*?<\/div>/, '')
     .replace(/<div class="section-actions">.*?<\/div>/g, '')

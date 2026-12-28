@@ -29,7 +29,7 @@ const add = async (family: FamilyData, id: string, firstName: string, relation: 
 const detail = (data: FamilyData, id: string) =>
   renderToStaticMarkup(
     <PersonPanel data={data} selection={{ id }} onSelect={() => {}} onClose={() => {}} actions={noActions} />,
-  ).replace(/<!-- -->/g, '')
+  ).replace(/<!-- -->/g, '').replace(/<svg.*?<\/svg>/g, '')
 
 const form = (data: FamilyData, id: string, relation: RelativeKind) =>
   renderToStaticMarkup(

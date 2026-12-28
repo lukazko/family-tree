@@ -145,9 +145,13 @@ button.danger {
   color: var(--ink);
 }
 
-/* The buttons of the two bars have an icon before the label. */
+/* The buttons of the two bars and of the detail have an icon before the label. */
 .file-bar > button,
-.toolbar > button {
+.toolbar > button,
+.person-panel-bar button,
+.person-actions button,
+.section-actions button,
+.relation-action:not([data-symbol]) {
   display: inline-flex;
   align-items: center;
   gap: 6px;

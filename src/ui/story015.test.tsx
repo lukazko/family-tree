@@ -25,7 +25,7 @@ const example = async () => {
 }
 
 const render = (element: Parameters<typeof renderToStaticMarkup>[0]) =>
-  renderToStaticMarkup(element).replace(/<!-- -->/g, '')
+  renderToStaticMarkup(element).replace(/<!-- -->/g, '').replace(/<svg.*?<\/svg>/g, '')
 
 const detail = (data: FamilyData, id: string) =>
   render(<PersonPanel data={data} selection={{ id }} onSelect={() => {}} onClose={() => {}} actions={noActions} />)
