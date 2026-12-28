@@ -187,6 +187,7 @@ Vyzkoušet: „Zobrazit celý strom“ a přiblížit; posun a kolečko (tečky 
 - R5: tlačítko je samostatná komponenta `ui/AddPersonButton.tsx`; `App` ho předává přes `TreeContent` do druhé lišty, takže je tam (nedostupné) i během přípravy stromu. Oddělovač v prvním řádku zmizel; nenápadné tlačítko se nově stylově pozná podle toho, že za ním následuje poznámka o šifrování.
 - Seznam hledání je nejvýš o 14rem užší než okno, protože pole už není první v liště.
 - R6: ikonky „Zavřít detail“, „Upravit“, „Smazat“, „Změnit na…“, „Upravit sňatek“ a tři „Přidat…“ (stejná jako „Přidat osobu“).
+- R7: snubní kroužky jen na čáře dvojice s vyplněným datem sňatku (`married`, stačí i rok nebo přibližné datum); ostatní dvojice mají jen obyčejnou čáru.
 - Testy se upravily jen ve značkách a v pořadí a počtu tlačítek podle přesunu; testy čtoucí text detailu nově vypouštějí SVG.
 - V okně 1280 × 720 se legenda stromu nově zalomí na vlastní řádek a plocha stromu je o něj nižší.
 - Ověřeno v headless Edge (1280 × 720 a 800 × 600): pořadí Tab, žádná osamocená čára, seznam hledání v okně, návrat fokusu po Escape z formuláře, panel 352 px bez vodorovného posuvníku, konzole bez hlášení.
