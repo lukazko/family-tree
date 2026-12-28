@@ -38,4 +38,23 @@ describe('TreeDrawing', () => {
   it('dashes the adoptive lines only', () => {
     expect(html.match(/link link-adopted/g)).toHaveLength(2)
   })
+
+  it('sets the last name apart from the first one', () => {
+    expect(html).toContain('class="card-first" x="78" y="24">Josef</text>')
+    expect(html).toContain('class="card-last" x="78" y="43">Vzorný</text>')
+  })
+
+  it('treats a single last name as a last name', () => {
+    expect(html).toContain('class="card-last" x="78" y="37">Příkladný</text>')
+  })
+
+  it('marks every card with the sex', () => {
+    expect(html.match(/class="card-sex"/g)).toHaveLength(sampleFamily.persons.length)
+    expect(html).toContain('card card-unknown')
+  })
+
+  it('puts rings on the lines of couples only', () => {
+    const couples = sampleFamily.unions.filter((union) => union.partners.length === 2)
+    expect(html.match(/class="rings"/g)).toHaveLength(couples.length)
+  })
 })

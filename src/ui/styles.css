@@ -2,7 +2,7 @@
 :root {
   --paper: #f5f3ec;
   --surface: #fcfbf7;
-  --canvas: #fffefa;
+  --canvas: #fdfcf6;
   --ink: #29261f;
   --muted: #5f5a4e;
   --rule: #ded9cb;
@@ -14,13 +14,13 @@
   --focus: #2563b0;
   --error: #9e1b32;
   --error-soft: #fbedee;
-  --line: #6b6455;
-  --male-fill: #e4ecf3;
-  --male-stroke: #35597d;
-  --female-fill: #faefd6;
-  --female-stroke: #8a5f12;
-  --unknown-fill: #eceae3;
-  --unknown-stroke: #6b665a;
+  --line: #6a6d5f;
+  --dot: #dcdecb;
+  --card: #fffefb;
+  --card-edge: #cfd0bf;
+  --male: #35597d;
+  --female: #8a5f12;
+  --unknown: #6b665a;
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Cambria, Georgia, serif;
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --radius: 8px;
@@ -394,39 +394,70 @@ input[type='radio'] {
   inset: 0;
 }
 
+.paper-dot {
+  fill: var(--dot);
+}
+
 .link {
   fill: none;
   stroke: var(--line);
   stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   /* Lines and dashes stay visible when the whole tree is shown small. */
   vector-effect: non-scaling-stroke;
 }
 
+/* Round ends would close the gaps between the dashes. */
 .link-adopted {
   stroke-dasharray: 5 4;
+  stroke-linecap: butt;
 }
 
-.card-shape {
+.rings {
+  fill: none;
+  stroke: var(--accent);
   stroke-width: 1.5px;
 }
 
-.card-shadow {
-  fill: rgb(60 50 30 / 10%);
+/* A sheet of paper: two shifted shapes as its shadow, a stripe and a mark in the colour of the sex. */
+.card {
+  --sex: var(--unknown);
+  cursor: pointer;
 }
 
-.card-M .card-shape {
-  fill: var(--male-fill);
-  stroke: var(--male-stroke);
+.card-M {
+  --sex: var(--male);
 }
 
-.card-F .card-shape {
-  fill: var(--female-fill);
-  stroke: var(--female-stroke);
+.card-F {
+  --sex: var(--female);
 }
 
-.card-unknown .card-shape {
-  fill: var(--unknown-fill);
-  stroke: var(--unknown-stroke);
+.card-shadow-far {
+  fill: rgb(45 50 25 / 7%);
+}
+
+.card-shadow-near {
+  fill: rgb(45 50 25 / 10%);
+}
+
+.card-shape {
+  fill: var(--card);
+  stroke: var(--card-edge);
+  vector-effect: non-scaling-stroke;
+}
+
+.card-stripe {
+  fill: var(--sex);
+}
+
+.card-sex {
+  fill: none;
+  stroke: var(--sex);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .card text {
@@ -434,18 +465,20 @@ input[type='radio'] {
   text-anchor: middle;
 }
 
-.card-name {
-  font-size: 15px;
-  font-weight: 600;
+.card-first {
+  font-size: 13px;
+}
+
+.card-last {
+  font-family: var(--serif);
+  font-size: 16.5px;
+  font-weight: 700;
 }
 
 .card .card-years {
   fill: var(--muted);
-  font-size: 14px;
-}
-
-.card {
-  cursor: pointer;
+  font-size: 12px;
+  letter-spacing: 0.06em;
 }
 
 /* A thick frame outside the card: recognisable without colour and also on the whole tree. */
