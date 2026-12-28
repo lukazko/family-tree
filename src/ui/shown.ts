@@ -123,4 +123,4 @@ export function sourceText({ origin, fileName, added, edited, kept }: Shown): st
 }
 
 /** Whether work may be thrown away: without any there is nothing to ask about. */
-export const mayDiscard = (atStake: boolean, ask: () => boolean) => !atStake || ask()
+export const mayDiscard = <T,>(atStake: boolean, ask: () => T): true | T => !atStake || ask()

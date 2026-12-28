@@ -1,5 +1,16 @@
 // The frame of a modal form: keeps the page out of reach and does not let what was typed get lost.
-import { useEffect, useId, useLayoutEffect, useRef, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
+import { AskContext } from './askContext'
+import { discardFormPrompt } from './questions'
 import { mayDiscard } from './shown'
 import { strings } from './strings'
 import { warnBeforeUnload } from './unload'
@@ -30,6 +41,9 @@ export function FormDialog(props: Props) {
   const { noForm, busyText = strings.loading, onSubmit, onCancel, children } = props
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  const ask = useContext(AskContext)
+  // While the question about discarding lies over the form.
+  const asking = useRef(false)
 
   // A modal dialog keeps the page under it out of reach. Layout effect: closed while still in the page.
   useLayoutEffect(() => {
@@ -42,8 +56,18 @@ export function FormDialog(props: Props) {
 
   useEffect(() => (filled ? warnBeforeUnload(window) : undefined), [filled])
 
-  const cancel = () => {
-    if (!busy && mayDiscard(filled, () => window.confirm(discardQuestion))) onCancel()
+  const reopen = () => {
+    const element = dialog.current
+    if (element?.isConnected && !element.open) element.showModal()
+  }
+
+  const cancel = async () => {
+    if (busy || asking.current) return
+    asking.current = true
+    const discard = await mayDiscard(filled, () => ask(discardFormPrompt(discardQuestion)))
+    asking.current = false
+    if (discard) onCancel()
+    else reopen()
   }
 
   const confirm = () => {
@@ -59,7 +83,7 @@ export function FormDialog(props: Props) {
     if (event.key !== 'Escape') return
     // Otherwise the browser closes the dialog itself, on a repeated Escape even without asking.
     event.preventDefault()
-    if (!event.repeat) cancel()
+    if (!event.repeat) void cancel()
   }
 
   const submit = (event: FormEvent) => {
@@ -79,10 +103,15 @@ export function FormDialog(props: Props) {
       {busy && <p role="status">{busyText}</p>}
       {/* aria-disabled: a really disabled button would lose the focus, and Escape with it. */}
       <div className="form-buttons">
-        <button type={noForm ? 'button' : 'submit'} aria-disabled={busy} onClick={noForm ? confirm : undefined}>
+        <button
+          type={noForm ? 'button' : 'submit'}
+          className="primary"
+          aria-disabled={busy}
+          onClick={noForm ? confirm : undefined}
+        >
           {submitLabel}
         </button>
-        <button type="button" aria-disabled={busy} onClick={cancel}>
+        <button type="button" aria-disabled={busy} onClick={() => void cancel()}>
           {strings.form.cancel}
         </button>
       </div>
@@ -98,12 +127,12 @@ export function FormDialog(props: Props) {
       onKeyDown={onKeyDown}
       onCancel={(event) => {
         event.preventDefault()
-        cancel()
+        void cancel()
       }}
-      // Closed by the browser although the form is still wanted.
+      // Closed by the browser although the form is still wanted. Not over an open question, which
+      // would end up under the form; it is reopened after the answer.
       onClose={() => {
-        const element = dialog.current
-        if (element?.isConnected && !element.open) element.showModal()
+        if (!asking.current) reopen()
       }}
     >
       {noForm ? (

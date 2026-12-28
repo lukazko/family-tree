@@ -15,6 +15,7 @@ import { fullName, truncate } from '../model/format'
 import { layoutTree } from '../model/layout'
 import { updatePerson } from '../model/updatePerson'
 import type { FamilyData } from '../model/types'
+import { AskContext } from './askContext'
 import { FileBar } from './FileBar'
 import { LoadError } from './LoadError'
 import { MarriageForm } from './MarriageForm'
@@ -22,6 +23,15 @@ import type { PasswordFailure, PasswordTask } from './password'
 import { PasswordDialog } from './PasswordDialog'
 import { PersonForm, type FormError, type FormTask } from './PersonForm'
 import type { PersonActions } from './PersonPanel'
+import type { Prompt } from './prompts'
+import { QuestionDialog } from './QuestionDialog'
+import {
+  deletePrompt,
+  discardChangesPrompt,
+  dissolvePrompt,
+  removeParentPrompt,
+  savePlainPrompt,
+} from './questions'
 import { dissolveQuestion, removeParentQuestion, shortName } from './relationTexts'
 import {
   addedShown,
@@ -52,6 +62,7 @@ import {
   type Opened,
   type OpenError,
 } from './treeState'
+import { useDialogs } from './useDialogs'
 import { warnBeforeUnload } from './unload'
 
 export function App() {
@@ -62,6 +73,7 @@ export function App() {
   const [asked, setAsked] = useState<{ task: PasswordTask; opener?: HTMLElement } | null>(null)
   const [working, setWorking] = useState(false)
   const [exclusive] = useState(oneAtATime)
+  const { prompt, ask, notify } = useDialogs()
   const busy = working || shown.state.status === 'loading'
 
   // What is shown after an await, which may differ from what was shown before it.
@@ -82,23 +94,30 @@ export function App() {
 
   useEffect(() => (shown.unsaved ? warnBeforeUnload(window) : undefined), [shown.unsaved])
 
-  const run = (task: () => Promise<void>) =>
+  const whileWorking = async (task: () => Promise<void>) => {
+    setWorking(true)
+    try {
+      await task()
+    } finally {
+      setWorking(false)
+    }
+  }
+  const run = (task: () => Promise<void>) => exclusive(() => whileWorking(task))
+
+  // The question and the confirmed action run under one lock, so nothing else starts in between.
+  const confirmed = (question: Prompt, action: () => Promise<void> | void) =>
     exclusive(async () => {
-      setWorking(true)
-      try {
-        await task()
-      } finally {
-        setWorking(false)
-      }
+      if (await ask(question)) await action()
     })
 
-  const mayReplace = () => mayDiscard(latest.current.unsaved, () => window.confirm(strings.discardChanges))
+  const mayReplace = async (opener?: HTMLElement) =>
+    mayDiscard(latest.current.unsaved, () => ask(discardChangesPrompt(), opener))
 
   // The last step of opening a file, with or without a password.
-  const show = (opened: Opened, fileName: string, passwordKey?: PasswordKey) => {
+  const show = async (opened: Opened, fileName: string, opener?: HTMLElement, passwordKey?: PasswordKey) => {
     if (!opened.ok) return setError(opened.error)
     // Asked only now, a faulty file must not throw anything away.
-    if (!mayReplace()) return
+    if (!(await mayReplace(opener))) return
     setShown((previous) => openedShown(previous, opened.data, opened.tree, fileName, passwordKey))
   }
 
@@ -107,10 +126,10 @@ export function App() {
       setError(null)
       const result = await openFamily(file)
       if (!result.ok && result.error.code === 'passwordNeeded') return setAsked({ task: { kind: 'open', file }, opener })
-      show(result, file.name)
+      await show(result, file.name, opener)
     })
 
-  const unlock = async (file: File, password: string) => {
+  const unlock = async (file: File, password: string, opener?: HTMLElement) => {
     let failure: PasswordFailure | undefined
     await run(async () => {
       const passwordKey = await importPassword(password)
@@ -120,7 +139,7 @@ export function App() {
         return
       }
       setAsked(null)
-      show(result, file.name, passwordKey)
+      await show(result, file.name, opener, passwordKey)
     })
     return failure
   }
@@ -206,23 +225,27 @@ export function App() {
   const remove = (id: string) => {
     if (busy) return
     const { data } = latest.current
-    if (data.persons.length === 1) return window.alert(strings.lastPerson)
+    if (data.persons.length === 1) return notify(strings.lastPerson)
     const person = data.persons.find((other) => other.id === id)!
     // A name from a file may be megabytes long.
-    if (!window.confirm(strings.confirmDelete(truncate(fullName(person, strings.unknownName), 80)))) return
-    void run(async () => {
-      const deleted = await deleteFromTree(latest.current.data, id)
-      if (!deleted.ok) return window.alert(deleted.error === 'layout' ? strings.deleteFailed : strings.lastPerson)
-      setShown((previous) => deletedShown(previous, deleted.data, deleted.tree))
-      setError(null)
-    })
+    const name = truncate(fullName(person, strings.unknownName), 80)
+    void confirmed(deletePrompt(name), () =>
+      whileWorking(async () => {
+        const { data } = latest.current
+        if (!data.persons.some((other) => other.id === id)) return
+        const deleted = await deleteFromTree(data, id)
+        if (!deleted.ok) return notify(deleted.error === 'layout' ? strings.deleteFailed : strings.lastPerson)
+        setShown((previous) => deletedShown(previous, deleted.data, deleted.tree))
+        setError(null)
+      }),
+    )
   }
 
   // `id` is the person whose detail is open.
-  const relate = (id: string, change: (data: FamilyData) => RelationChange) =>
-    void run(async () => {
+  const applyChange = (id: string, change: (data: FamilyData) => RelationChange) =>
+    whileWorking(async () => {
       const related = await relateInTree(change(latest.current.data))
-      if (!related.ok) return window.alert(strings.relations.errors[related.error])
+      if (!related.ok) return notify(strings.relations.errors[related.error])
       setShown((previous) => relatedShown(previous, related.data, related.tree, id))
       setError(null)
     })
@@ -267,16 +290,25 @@ export function App() {
       setForm({ task: { kind: 'relative', relation, person: personOf(id), data: shown.data }, opener }),
     onDelete: remove,
     onRemoveParent: (id, unionId, childId, parentId) => {
-      if (busy || !window.confirm(removeParentQuestion(latest.current.data, unionId, childId, parentId))) return
-      relate(id, (data) => removeParent(data, unionId, childId, parentId))
+      if (busy) return
+      const question = removeParentQuestion(latest.current.data, unionId, childId, parentId)
+      void confirmed(removeParentPrompt(question), async () => {
+        const union = latest.current.data.unions.find((other) => other.id === unionId)
+        if (!union?.partners.includes(parentId) || !union.children.some((child) => child.id === childId)) return
+        await applyChange(id, (data) => removeParent(data, unionId, childId, parentId))
+      })
     },
     onDissolve: (id, unionId) => {
-      if (busy || !window.confirm(dissolveQuestion(latest.current.data, unionId, id))) return
-      relate(id, (data) => dissolvePartnership(data, unionId))
+      if (busy) return
+      const question = dissolveQuestion(latest.current.data, unionId, id)
+      void confirmed(dissolvePrompt(question), async () => {
+        if (!latest.current.data.unions.some((union) => union.id === unionId)) return
+        await applyChange(id, (data) => dissolvePartnership(data, unionId))
+      })
     },
     onEditMarriage: (id, unionId, opener) => setMarriage({ id, unionId, opener }),
     onChangeChildType: (id, unionId) => {
-      if (!busy) relate(id, (data) => changeChildType(data, unionId, id))
+      if (!busy) void exclusive(() => applyChange(id, (data) => changeChildType(data, unionId, id)))
     },
   }
   // Gone once saving an empty date has removed the union.
@@ -287,78 +319,86 @@ export function App() {
     const { passwordKey } = shown
     if (!passwordKey) return setAsked({ task: { kind: 'set' }, opener })
     void run(async () => {
-      if (!(await saveEncryptedFile(shown.data, passwordKey, shown.fileName))) return window.alert(strings.saveFailed)
+      if (!(await saveEncryptedFile(shown.data, passwordKey, shown.fileName))) return notify(strings.saveFailed)
       setShown((previous) => savedShown(previous))
     })
   }
 
+  // Nothing may be awaited between the answer and the download, which needs the click.
   const savePlain = () =>
-    void exclusive(async () => {
-      if (!window.confirm(strings.confirmSavePlain)) return
-      saveFamilyFile(shown.data, shown.fileName)
+    void confirmed(savePlainPrompt(), () => {
+      const { data, fileName } = latest.current
+      saveFamilyFile(data, fileName)
       setShown((previous) => savedShown(previous))
     })
 
   return (
-    <main>
-      <header>
-        <h1>{strings.appTitle}</h1>
-        <p>{sourceText(shown)}</p>
-        <p className="unsaved" role="status">
-          {shown.unsaved && strings.unsaved}
-        </p>
-      </header>
-      <FileBar
-        busy={busy}
-        onNew={(opener) => {
-          if (mayReplace()) setForm({ task: { kind: 'add', fresh: true }, opener })
-        }}
-        onOpen={(file, opener) => void open(file, opener)}
-        onSave={save}
-        onSavePlain={savePlain}
-        onChangePassword={shown.passwordKey && ((opener) => setAsked({ task: { kind: 'change' }, opener }))}
-        onAdd={(opener) => setForm({ task: { kind: 'add', fresh: false }, opener })}
-      />
-      <TreeContent
-        key={shown.id}
-        state={shown.state}
-        data={shown.data}
-        added={shown.added}
-        removed={shown.removed}
-        kept={shown.kept}
-        actions={actions}
-      />
-      {error && <LoadError error={error} onClose={() => setError(null)} />}
-      {asked && (
-        <PasswordDialog
-          task={asked.task}
-          busy={working}
-          opener={asked.opener}
-          onSubmit={(password) =>
-            asked.task.kind === 'open' ? unlock(asked.task.file, password) : saveWithNewPassword(password)
+    <AskContext value={ask}>
+      <main>
+        <header>
+          <h1>{strings.appTitle}</h1>
+          <p>{sourceText(shown)}</p>
+          <p className="unsaved" role="status">
+            {shown.unsaved && strings.unsaved}
+          </p>
+        </header>
+        <FileBar
+          busy={busy}
+          onNew={(opener) =>
+            void exclusive(async () => {
+              if (await mayReplace(opener)) setForm({ task: { kind: 'add', fresh: true }, opener })
+            })
           }
-          onCancel={() => setAsked(null)}
+          onOpen={(file, opener) => void open(file, opener)}
+          onSave={save}
+          onSavePlain={savePlain}
+          onChangePassword={shown.passwordKey && ((opener) => setAsked({ task: { kind: 'change' }, opener }))}
+          onAdd={(opener) => setForm({ task: { kind: 'add', fresh: false }, opener })}
         />
-      )}
-      {form && (
-        <PersonForm
-          task={form.task}
-          busy={working}
-          opener={form.opener}
-          onSubmit={(input, initial, relation, existingId) => submit(form.task, input, initial, relation, existingId)}
-          onCancel={() => setForm(null)}
+        <TreeContent
+          key={shown.id}
+          state={shown.state}
+          data={shown.data}
+          added={shown.added}
+          removed={shown.removed}
+          kept={shown.kept}
+          actions={actions}
         />
-      )}
-      {marriage && married && (
-        <MarriageForm
-          names={married.partners.map((partner) => shortName(shown.data, partner)).join(', ')}
-          married={married.married}
-          busy={working}
-          opener={marriage.opener}
-          onSubmit={(input, initial) => marry(marriage.id, marriage.unionId, input, initial)}
-          onCancel={() => setMarriage(null)}
-        />
-      )}
-    </main>
+        {error && <LoadError error={error} onClose={() => setError(null)} />}
+        {asked && (
+          <PasswordDialog
+            task={asked.task}
+            busy={working}
+            opener={asked.opener}
+            onSubmit={(password) =>
+              asked.task.kind === 'open'
+                ? unlock(asked.task.file, password, asked.opener)
+                : saveWithNewPassword(password)
+            }
+            onCancel={() => setAsked(null)}
+          />
+        )}
+        {form && (
+          <PersonForm
+            task={form.task}
+            busy={working}
+            opener={form.opener}
+            onSubmit={(input, initial, relation, existingId) => submit(form.task, input, initial, relation, existingId)}
+            onCancel={() => setForm(null)}
+          />
+        )}
+        {marriage && married && (
+          <MarriageForm
+            names={married.partners.map((partner) => shortName(shown.data, partner)).join(', ')}
+            married={married.married}
+            busy={working}
+            opener={marriage.opener}
+            onSubmit={(input, initial) => marry(marriage.id, marriage.unionId, input, initial)}
+            onCancel={() => setMarriage(null)}
+          />
+        )}
+        {prompt && <QuestionDialog key={prompt.key} prompt={prompt} />}
+      </main>
+    </AskContext>
   )
 }
