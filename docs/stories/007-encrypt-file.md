@@ -201,7 +201,25 @@ Automatickými testy (ne ručně): AC7 se zašifrovaným neplatným obsahem, AC1
 **Kontroly:** `lint`, `typecheck`, `test` (47 souborů, 629 testů) a `build` prošly; build hlásí jen dřívější upozornění na velikost balíčku.
 
 ## Recenze
-(verdikt a výhrady, po kolech)
+### Kolo 1 (developer-b, 2026-12-28): SCHVÁLENO
+`lint`, `typecheck` a `test` (47 souborů, 629 testů) prošly i při recenzi; `build` jsem neopakoval.
+
+**Ověřeno bez výhrad**
+- Formát a kryptografie: nová sůl i IV při každém uložení, celá hlavička jako AAD, meze iterací se kontrolují před odvozením klíče, limit 5 MB + 58 bajtů odpovídá zápisu.
+- Ztráta dat: stahuje se až po zkušebním rozšifrování; klíč zaniká s výměnou stromu a mění se jen po úspěšném stažení nebo otevření; během šifrování drží zámek a modální dialog; při chybě zůstanou změny neuložené.
+- Únik hesla: nikde se neloguje, neukládá ani neposílá; text žije jen v dialogu.
+- Dialog bez `<form>`: Enter (i držený), Esc, dvojí potvrzení a návrat fokusu jsou podle kódu v pořádku.
+- Propojení v `App` (`open` → `unlock` → `show`, `save`, `savePlain`) nekryjí automatické testy; čtením kódu jsem chybu nenašel, v prohlížeči je třeba projít scénáře 1–7, 9 a 11.
+- Odstranění upozornění ve formuláři osoby bez náhrady je správné: text by už nebyl pravdivý a AC11 ho dovoluje jen u „Uložit bez šifrování“.
+
+**Blokující výhrady:** žádné.
+
+**Nepovinné**
+1. `src/ui/PasswordDialog.tsx:50`: při „Zobrazit heslo“ je pole `type="text"`; mobilní Safari v něm může slova automaticky opravovat. Doplnit `autoCorrect="off"`.
+2. `src/ui/App.tsx:286-293`: uložení se zapamatovaným heslem trvá kvůli odvození klíče a nic neukazuje, že se pracuje (tlačítka jen dostanou `aria-disabled`). AC14 mluví o dialozích, proto jen drobnost; šlo by ukázat „Soubor se šifruje…“ v `role="status"`.
+3. AC6, „uříznutý soubor … bez dotazu na heslo“: platí jen pro soubor kratší než 58 bajtů (jako ve scénáři 8). Delší uříznutý soubor se od poškozeného bez hesla poznat nedá, zeptá se a ohlásí „Špatné heslo, nebo je soubor poškozený.“. Upřesnit znění AC, ať to tester nebere jako závadu.
+4. `docs/ai/architecture.md:21-24`: číslování zásad je 5, 8, 6, 7; nová zásada patří na konec.
+5. `docs/ai/decisions.md`: záznam má jen rozhodnutí uživatele. Doplnit stručně i technická (PBKDF2 místo Argon2id kvůli závislosti a CSP, binární hlavička, neexportovatelný klíč v paměti).
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
