@@ -48,6 +48,8 @@ Při úpravě se uložené datum ukáže obráceně (`inputDate`: `1915-04-02` �
 - Po smazání osoby: zmizí z partnerů i dětí; partnerství s druhým partnerem a dětmi zůstane bez `married`; partnerství bez partnera, nebo s jedním partnerem a bez dětí, zanikne. Ostatní partnerství se nemění. Jedna osoba tak může mít víc partnerství bez druhého rodiče.
 - Odebrání vazby jednoho rodiče z dvojice: dítě se z partnerství přesune (se stejným typem) do prvního partnerství, v němž je druhý rodič sám a dítě v něm ještě není; není-li takové, vznikne nové. Dvojice zůstane i s `married` a bez dětí.
 - Odebrání vazby jediného rodiče: dítě z partnerství zmizí; bez dalších dětí partnerství zanikne i s `married`.
+- Propojení existujících osob jako rodiče a dítěte: dítě, které rodiče zvoleného typu nemá, se zařadí do partnerství zvoleného v „S kým“, jinak k ostatním dětem rodiče bez druhého rodiče (z detailu dítěte vždy tak). Má-li jednoho, přesune se jen toto dítě do partnerství obou rodičů; není-li, stane se jím partnerství prvního rodiče (bylo-li dítě jeho jediné, i s `married`), nebo vznikne nové. Vyprázdněné partnerství s `married` zůstane, bez něj zanikne.
+- Propojení partnerů vytvoří nové partnerství bez dětí.
 - Zrušit lze jen partnerství bez dětí. Změna typu dítěte platí vůči celému partnerství. Smazání data u partnerství jednoho rodiče bez dětí partnerství odstraní.
 
 ## Platný soubor

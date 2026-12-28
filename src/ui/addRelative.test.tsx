@@ -69,13 +69,13 @@ describe('the scenarios of the example file', () => {
     expect(html).toContain(strings.tooManyPartners)
     expect(button(html, strings.addChild)).toContain('aria-disabled="false"')
     // A child of Bedřich needs a choice between the two.
-    expect(form(data, 'p1', 'child').match(/type="radio"[^>]*checked=""/g)).toHaveLength(1)
+    expect(form(data, 'p1', 'child').match(/type="radio"[^>]*checked=""/g)).toHaveLength(2)
   })
 
   it('chooses the only partner of a parent in advance (AC25)', async () => {
     const html = form(await example(), 'p1', 'child')
 
-    expect(html.match(/type="radio"[^>]*checked=""/g)).toHaveLength(2)
+    expect(html.match(/type="radio"[^>]*checked=""/g)).toHaveLength(3)
     expect(html).toContain('Květa Zkušební')
     expect(html).not.toContain('nevlastní')
   })

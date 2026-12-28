@@ -22,10 +22,8 @@ export const strings = {
   },
   parentHasTwoPartners: (name: string) => `Rodič ${name} už má dva partnery. ${tooManyPartners}`,
   relations: {
-    remove: 'Odebrat vazbu',
     removeParentLabel: (name: string) => `Odebrat vazbu s rodičem ${name}`,
     removeChildLabel: (name: string) => `Odebrat vazbu s dítětem ${name}`,
-    dissolve: 'Zrušit partnerství',
     dissolveLabel: (name: string) => `Zrušit partnerství: ${name}`,
     editMarriage: 'Upravit sňatek',
     editMarriageLabel: (name: string) => `Upravit sňatek: ${name}`,
@@ -40,7 +38,6 @@ export const strings = {
     confirmDissolve: (first: string, second: string) =>
       `Zrušit partnerství osob „${first}“ a „${second}“? Obě osoby zůstanou ve stromu.`,
     dateDeleted: 'Smaže se i datum sňatku.',
-    noWayBack: 'Vazbu mezi stávajícími osobami zatím nelze znovu vytvořit.',
     marriageTitle: (names: string) => `Upravit sňatek (${names})`,
     errors: {
       children: 'Partnerství nelze zrušit: mají společné děti.',
@@ -48,6 +45,42 @@ export const strings = {
       tooLarge: 'Změnu nelze provést: uložený soubor by byl větší než 5 MB a nešel by otevřít.',
       unsupported: 'Změnu nelze provést: takový vztah aplikace neumí zobrazit.',
       layout: 'Změnu nelze provést: strom se nepodařilo zobrazit.',
+    },
+  },
+  link: {
+    source: 'Koho přidat',
+    newPerson: 'Nová osoba',
+    existing: 'Osoba ze stromu',
+    person: 'Osoba',
+    choose: 'vyberte osobu',
+    nobodyElse: 'Ve stromu není žádná další osoba.',
+    newUnavailable: 'Novou osobu jako rodiče přidat nelze.',
+    secondParent: (parent: string, beside: string, child: string) =>
+      `${parent} bude druhým rodičem dítěte ${child} vedle osoby ${beside}.`,
+    newCouple: (first: string, second: string) => `Osoby ${first} a ${second} se tím stanou partnery.`,
+    onlyFirstParent: (child: string, parent: string) =>
+      `${child} už má jednoho rodiče (${parent}), druhý rodič se přidá vedle něj.`,
+    reasons: {
+      alreadyPartners: (first: string, second: string) => `Osoby ${first} a ${second} už partnery jsou.`,
+      thirdPartner: (name: string) => `${name} už má dva partnery. ${tooManyPartners}`,
+      partnerRing: 'Aplikace neumí zobrazit partnery spojené do kruhu.',
+      partnerDescendant:
+        'Aplikace neumí zobrazit vztah, ve kterém je jeden z partnerů potomkem druhého, i přes další partnerství.',
+      alreadyChild: (child: string, parent: string) => `${child} už je dítětem osoby ${parent}.`,
+      alreadyParent: (parent: string, child: string) => `${parent} už je rodičem osoby ${child}.`,
+      twoParents: {
+        biological: (child: string) => `${child} už má dva biologické rodiče.`,
+        adopted: (child: string) => `${child} už má dva adoptivní rodiče.`,
+      },
+      ownAncestor: (descendant: string, ancestor: string) =>
+        `${descendant} je potomkem osoby ${ancestor}. Nikdo nemůže být svým vlastním předkem.`,
+    },
+    errors: {
+      noPersonChosen: 'Vazbu nelze přidat: vyberte osobu.',
+      noPartnerChosen: 'Vazbu nelze přidat: vyberte, s kým dítě je.',
+      tooLarge: 'Vazbu nelze přidat: uložený soubor by byl větší než 5 MB a nešel by otevřít.',
+      unsupported: 'Vazbu nelze přidat: takový vztah aplikace neumí zobrazit.',
+      layout: 'Vazbu nelze přidat: strom se nepodařilo zobrazit.',
     },
   },
   openedFile: (name: string) => `Otevřený soubor: ${name}`,
@@ -171,7 +204,9 @@ export const strings = {
   adoptiveParents: 'adoptivní',
   siblings: 'Sourozenci',
   halfSibling: 'polorodý sourozenec',
-  partnerships: 'Partneři a děti',
+  partners: 'Partneři',
+  children: 'Děti',
+  otherParent: (name: string) => `Druhý rodič: ${name}`,
   unknownParent: 'Druhý rodič neuveden',
   married: 'sňatek',
   adoption: 'adopce',

@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
+## 2026-12-28 – Propojení existujících osob
+- **Kontext:** story 015.
+- **Rozhodnutí (uživatel):** druhého rodiče dostane jen vybrané dítě; vazby se přidávají a odebírají přímo v sekcích detailu („×“ u osoby).
+- **Rozhodnutí (implementace):** jedna funkce `linkRelative` pro zobrazení důvodu i provedení; seznam osob je běžný `<select>` (hledání až ve story 008). Nová osoba dostává dál druhého rodiče pro všechny děti partnerství (story 006), existující jen pro vybrané dítě.
+- **Důsledky:** omezení „vazbu nelze znovu vytvořit“ ze story 014 končí. U velkého stromu je seznam dlouhý.
+
 ## 2026-12-26 – Rušení a úprava existujících vazeb
 - **Kontext:** story 014.
 - **Rozhodnutí (uživatel):** nejdřív opravy existujících vazeb, propojení existujících osob až ve story 015; po odebrání jednoho rodiče druhý zůstává; partnerství se společným dítětem zrušit nejde.

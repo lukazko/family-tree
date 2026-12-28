@@ -5,6 +5,7 @@ import { normalizeDate, optional } from './addPerson'
 import { checkRelations } from './rules'
 import { fitsInFile } from './serialize'
 import type { FamilyData, Union } from './types'
+import { freshUnionId, meaningless } from './unions'
 
 export type RelationChangeProblem = 'children' | 'parentsOfType' | 'tooLarge' | 'unsupported'
 
@@ -15,10 +16,6 @@ const unionOf = (family: FamilyData, unionId: string) => family.unions.find((uni
 // `replacement` takes the place of the union; without one the union disappears.
 const replaced = (family: FamilyData, old: Union, replacement?: Union): Union[] =>
   family.unions.flatMap((union) => (union === old ? (replacement ?? []) : union))
-
-// One parent without a child is no relation at all; a date from a file keeps it worth showing.
-const meaningless = ({ partners, children, married }: Union) =>
-  partners.length === 1 && children.length === 0 && !married
 
 function checked(family: FamilyData, unions: Union[]): RelationChange {
   const data: FamilyData = { ...family, unions }
@@ -63,9 +60,7 @@ export function removeParent(
       unions.map((other) => (other === alone ? { ...alone, children: [...alone.children, child] } : other)),
     )
   }
-  let id = newId()
-  while (family.unions.some((other) => other.id === id)) id = newId()
-  return checked(family, [...unions, { id, partners: [second], children: [child] }])
+  return checked(family, [...unions, { id: freshUnionId(family.unions, newId), partners: [second], children: [child] }])
 }
 
 /** Ends a partnership without common children; both persons stay. */

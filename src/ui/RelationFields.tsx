@@ -16,11 +16,13 @@ interface RadioProps {
   checked: boolean
   /** Why it cannot be chosen. It stays reachable by keyboard. */
   reason?: string
+  /** The id of an explanation written elsewhere, shared by the choices it rules out. */
+  ruledOutBy?: string
   onSelect: () => void
   ref?: Ref<HTMLInputElement>
 }
 
-function Radio({ group, label, checked, reason, onSelect, ref }: RadioProps) {
+export function Radio({ group, label, checked, reason, ruledOutBy, onSelect, ref }: RadioProps) {
   const id = useId()
   const reasonId = useId()
   return (
@@ -31,10 +33,10 @@ function Radio({ group, label, checked, reason, onSelect, ref }: RadioProps) {
         id={id}
         name={group}
         checked={checked}
-        aria-disabled={reason ? true : undefined}
-        aria-describedby={reason ? reasonId : undefined}
+        aria-disabled={reason || ruledOutBy ? true : undefined}
+        aria-describedby={reason ? reasonId : ruledOutBy}
         onChange={() => {
-          if (!reason) onSelect()
+          if (!reason && !ruledOutBy) onSelect()
         }}
       />
       <label htmlFor={id}>{label}</label>
@@ -53,14 +55,26 @@ interface Props {
   onChange: (relation: Relation) => void
   /** The first choice of the other parent of a child, to be focused when none is made. */
   firstChoice: Ref<HTMLInputElement>
+  /** Set when a person of the tree is being linked instead of a new one added. */
+  existing?: Existing
 }
 
-export function RelationFields({ options, relation, onChange, firstChoice }: Props) {
+export interface Existing {
+  /** A couple comes into being and its date of marriage is not known. */
+  offersDate: boolean
+  /** Children without a second parent of either of the two future partners. */
+  singleChildren: Person[]
+  /** The chosen child and its only parent of the type, beside whom the second one can only be. */
+  joins?: { child: Person; parent: Person }
+}
+
+export function RelationFields({ options, relation, onChange, firstChoice, existing }: Props) {
   const group = useId()
+  const onlyId = useId()
   const marriedId = useId()
   const hintId = useId()
 
-  const married = relation.kind !== 'child' && (
+  const married = (
     <div className="married">
       <label htmlFor={marriedId}>{text.marriedDate}</label>
       <input
@@ -70,7 +84,7 @@ export function RelationFields({ options, relation, onChange, firstChoice }: Pro
         autoComplete="off"
         spellCheck={false}
         aria-describedby={hintId}
-        value={relation.married}
+        value={relation.married ?? ''}
         onChange={(event) => onChange({ ...relation, married: event.target.value })}
       />
       <span id={hintId} className="hint">
@@ -80,11 +94,11 @@ export function RelationFields({ options, relation, onChange, firstChoice }: Pro
   )
 
   if (relation.kind === 'partner') {
-    const { singleChildren } = options.partner
+    const singleChildren = existing ? existing.singleChildren : options.partner.singleChildren
     return (
       <>
         {singleChildren.length > 0 && <p>{text.singleChildren(singleChildren.map(name).join(', '))}</p>}
-        {married}
+        {(!existing || existing.offersDate) && married}
       </>
     )
   }
@@ -107,11 +121,12 @@ export function RelationFields({ options, relation, onChange, firstChoice }: Pro
 
   if (relation.kind === 'parent') {
     const option = options.parent[relation.type]
-    const second = option.allowed ? option.second : undefined
+    const second = !existing && option.allowed ? option.second : undefined
     const reasons = Object.fromEntries(
       TYPES.flatMap((type) => {
         const other = options.parent[type]
-        return other.allowed ? [] : [[type, reasonText(other, type)]]
+        if (other.allowed || (existing && other.reason !== 'twoParents')) return []
+        return [[type, reasonText(other, type)]]
       }),
     )
     return (
@@ -128,36 +143,52 @@ export function RelationFields({ options, relation, onChange, firstChoice }: Pro
             </ul>
           </div>
         )}
-        {second && !second.married && married}
+        {(existing ? existing.offersDate : second && !second.married) && married}
       </>
     )
   }
 
   const { partners } = options.child
-  const choices = [
-    ...partners.map(({ unionId, partner }) => ({ unionId: unionId as string | null, label: name(partner) })),
-    { unionId: null, label: strings.unknownParent },
+  const joins = existing?.joins
+  // The only parent of the child need not be a partner yet; then there is no union to choose.
+  const stranger = joins && !partners.some(({ partner }) => partner.id === joins.parent.id) ? joins.parent : undefined
+  const choices: { unionId: string | null; person?: Person }[] = [
+    ...partners.map(({ unionId, partner }) => ({ unionId, person: partner })),
+    ...(stranger ? [{ unionId: null, person: stranger }] : []),
+    { unionId: null },
   ]
   return (
     <>
-      {partners.length === 0 ? (
+      {partners.length === 0 && !joins ? (
         <p>{strings.unknownParent}</p>
       ) : (
         <fieldset>
           <legend>{text.withWhom}</legend>
-          {choices.map(({ unionId, label }, index) => (
-            <Radio
-              key={index}
-              ref={index === 0 ? firstChoice : undefined}
-              group={`${group}-with`}
-              label={label}
-              checked={relation.unionId === unionId}
-              onSelect={() => onChange({ ...relation, unionId })}
-            />
-          ))}
+          {choices.map(({ unionId, person }, index) => {
+            const given = joins !== undefined && person?.id === joins.parent.id
+            return (
+              <Radio
+                key={index}
+                ref={index === 0 ? firstChoice : undefined}
+                group={`${group}-with`}
+                label={person ? name(person) : strings.unknownParent}
+                checked={joins ? given : relation.unionId === unionId}
+                ruledOutBy={joins && !given ? onlyId : undefined}
+                onSelect={() => {
+                  if (!joins) onChange({ ...relation, unionId })
+                }}
+              />
+            )
+          })}
+          {joins && (
+            <p id={onlyId} className="hint">
+              {strings.link.onlyFirstParent(name(joins.child), name(joins.parent))}
+            </p>
+          )}
         </fieldset>
       )}
       {types(text.childType, text.childTypes)}
+      {existing?.offersDate && married}
     </>
   )
 }

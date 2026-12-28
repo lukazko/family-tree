@@ -16,6 +16,7 @@ const text = (id: string) =>
     .replace(/<!-- -->/g, '')
     // The buttons of the actions are the same for everybody.
     .replace(/<div class="person-actions">.*?<\/div>/, '')
+    .replace(/<div class="section-actions">.*?<\/div>/g, '')
     // Nor are those for changing relationships here.
     .replace(/<button[^>]*class="relation-action"[^>]*>[^<]*<\/button>(<p [^>]*class="hint">[^<]*<\/p>)?/g, '')
     .replace(/<(\/?(h\d|p|div|dt|dd|li|ul|dl|section|aside|button))\b[^>]*>/g, '\n')
@@ -48,14 +49,17 @@ describe('PersonPanel', () => {
       'Božena Vzorná 1917 – 1999',
       'Františka Příkladná 1920 – 2007',
       'Václav Vzorný 1924 – 1995',
-      'Partneři a děti',
+      'Partneři',
       'Marie Vzorná 1915 – 1946',
       'sňatek 1936',
+      'Anna Vzorná 1921 – 2003',
+      'sňatek 1948',
+      'Děti',
+      'Druhý rodič: Marie Vzorná',
       'Jan Vzorný 1937 – 2012',
       'Eliška Ukázková * 1940',
       'Vojtěch Vzorný 1943 – 2020',
-      'Anna Vzorná 1921 – 2003',
-      'sňatek 1948',
+      'Druhý rodič: Anna Vzorná',
       'Tomáš Vzorný * 1949',
       'Hana Vzorná * 1952',
     ])
@@ -68,16 +72,18 @@ describe('PersonPanel', () => {
   })
 
   it('names an unknown parent (AC9)', () => {
-    expect(text('bozena').join('|')).toContain('Partneři a děti|Druhý rodič neuveden|Alois Vzorný 1938 – 2001')
+    expect(text('bozena').join('|')).toContain('Partneři|Děti|Druhý rodič neuveden|Alois Vzorný 1938 – 2001')
   })
 
   it('leaves out everything that is empty (AC10)', () => {
     expect(text('nodates')).toEqual([
       'Zavřít detail',
       'Sam Vymyšlený',
-      'Partneři a děti',
+      'Rodiče',
+      'Partneři',
       'Viktor Vzorný * 1978',
       'sňatek 2006',
+      'Děti',
     ])
   })
 

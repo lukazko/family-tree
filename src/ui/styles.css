@@ -247,7 +247,13 @@ button {
   margin-bottom: 0.5rem;
 }
 
-.person-actions p {
+.section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.section-actions p {
   flex-basis: 100%;
 }
 
@@ -262,8 +268,23 @@ button {
   margin-bottom: 0.25rem;
 }
 
-.partnership-actions p {
+.partnership-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+/* The reason why the partnership cannot be ended, under the name, its button and the date. */
+.partnership-name p {
+  order: 1;
   flex-basis: 100%;
+}
+
+.relation-action[data-symbol] {
+  min-width: 1.75rem;
+  padding: 0 0.4rem;
 }
 
 .partnership {
@@ -271,7 +292,8 @@ button {
 }
 
 .relation-action[aria-disabled='true'],
-.person-actions button[aria-disabled='true'] {
+.person-actions button[aria-disabled='true'],
+.section-actions button[aria-disabled='true'] {
   opacity: 0.5;
 }
 

@@ -130,14 +130,13 @@ describe('the questions before a removal', () => {
       [
         text.confirmRemove('Bedřich Zkušební', 'Radka Zkušební'),
         stays('Radka Zkušební', 'Květa Zkušební'),
-        text.noWayBack,
       ].join(' '),
     )
     expect(removeParentQuestion(data, 'u2', 'p6', 'p3')).toContain(
       text.childLeaves('Matyáš Zkušební', 'Radka Zkušební'),
     )
     expect(dissolveQuestion(data, 'u3', 'p7')).toBe(
-      [text.confirmDissolve(strings.unknownName, '<b>Zkouška</b> Zkušební'), text.noWayBack].join(' '),
+      text.confirmDissolve(strings.unknownName, '<b>Zkouška</b> Zkušební'),
     )
   })
 

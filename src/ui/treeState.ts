@@ -4,6 +4,7 @@ import { addRelative, type Relation, type RelativeProblem } from '../model/addRe
 import { deletePerson } from '../model/deletePerson'
 import type { RelationChange, RelationChangeProblem } from '../model/editRelations'
 import { layoutTree, type TreeLayout } from '../model/layout'
+import { linkRelative, type LinkProblem } from '../model/linkRelative'
 import type { FamilyData } from '../model/types'
 
 export type TreeState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; tree: TreeLayout }
@@ -59,6 +60,24 @@ export async function addRelativeToTree(
   const state = await loadTree(addition.data, layout)
   if (state.status !== 'ready') return { ok: false, error: 'layout' }
   return { ok: true, data: addition.data, tree: state.tree }
+}
+
+export type Linked =
+  | { ok: true; data: FamilyData; tree: TreeLayout }
+  | { ok: false; error: LinkProblem['code'] | 'layout' }
+
+export async function linkRelativeInTree(
+  family: FamilyData,
+  id: string,
+  otherId: string,
+  relation: Relation,
+  layout = layoutTree,
+): Promise<Linked> {
+  const link = linkRelative(family, id, otherId, relation)
+  if (!link.ok) return { ok: false, error: link.error.code }
+  const state = await loadTree(link.data, layout)
+  if (state.status !== 'ready') return { ok: false, error: 'layout' }
+  return { ok: true, data: link.data, tree: state.tree }
 }
 
 export type Deleted =
