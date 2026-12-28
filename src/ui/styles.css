@@ -1,7 +1,36 @@
+/* Only fonts of the user's computer; nothing is downloaded. Light appearance only. */
 :root {
-  font-family: system-ui, sans-serif;
-  color: #1f2a22;
-  background: #fafaf7;
+  --paper: #f5f3ec;
+  --surface: #fcfbf7;
+  --canvas: #fffefa;
+  --ink: #29261f;
+  --muted: #5f5a4e;
+  --rule: #ded9cb;
+  --control: #8a8472;
+  --hover: #efece2;
+  --accent: #a8492a;
+  --accent-dark: #8a3a20;
+  --accent-soft: #f6e5dc;
+  --focus: #2563b0;
+  --error: #9e1b32;
+  --error-soft: #fbedee;
+  --line: #6b6455;
+  --male-fill: #e4ecf3;
+  --male-stroke: #35597d;
+  --female-fill: #faefd6;
+  --female-stroke: #8a5f12;
+  --unknown-fill: #eceae3;
+  --unknown-stroke: #6b665a;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Cambria, Georgia, serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius: 8px;
+  --shadow: 0 1px 2px rgb(60 50 30 / 10%), 0 4px 14px rgb(60 50 30 / 7%);
+  color-scheme: light;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--paper);
 }
 
 body {
@@ -31,6 +60,136 @@ header p {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+header p {
+  color: var(--muted);
+}
+
+/* The element is always there for screen readers, the pill only with a text in it. */
+header .unsaved:not(:empty) {
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* "Preparing the tree" and "the tree cannot be shown". */
+main > [role='status'] {
+  color: var(--muted);
+}
+
+main > [role='alert'] {
+  color: var(--error);
+  font-weight: 600;
+}
+
+/* Four kinds of buttons: ordinary, primary, dangerous and quiet. */
+button {
+  font: inherit;
+  padding: 5px 13px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button:hover:not([aria-disabled='true']) {
+  background: var(--hover);
+}
+
+/* The file bar is told apart by position: "Uložit soubor" follows the hidden file field. */
+button.primary,
+.file-bar .file-field + button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+button.primary:hover:not([aria-disabled='true']),
+.file-bar .file-field + button:hover:not([aria-disabled='true']) {
+  background: var(--accent-dark);
+}
+
+button.danger {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+/* "Uložit bez šifrování", the last button of the file actions. */
+.file-bar button:has(+ .separator) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+input[type='text'],
+input[type='password'],
+select,
+textarea {
+  box-sizing: border-box;
+  padding: 5px 10px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  background-color: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+/* The arrow is drawn by gradients: the policy would block an image in a data: address. */
+select {
+  appearance: none;
+  padding-right: 28px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    right 15px center,
+    right 10px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.separator {
+  align-self: center;
+  width: 1px;
+  height: 24px;
+  margin: 0 4px;
+  background: var(--control);
+}
+
 .file-bar {
   display: flex;
   flex-wrap: wrap;
@@ -40,8 +199,8 @@ header p {
 
 .file-bar p {
   margin: 0;
-  color: #4a554d;
-  font-size: 0.9rem;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 /* The button next to it opens the dialog of this field. */
@@ -63,8 +222,11 @@ header p {
   max-height: 40vh;
   overflow: auto;
   padding: 0.75rem 1rem;
-  border: 2px solid #a1001f;
-  background: #fff0f0;
+  border: 1px solid var(--error);
+  border-left-width: 6px;
+  border-radius: var(--radius);
+  background: var(--error-soft);
+  box-shadow: var(--shadow);
   overflow-wrap: anywhere;
 }
 
@@ -93,11 +255,8 @@ header p {
 }
 
 .search input {
-  box-sizing: border-box;
   width: 14rem;
   max-width: 100%;
-  font: inherit;
-  padding: 0.2rem 0.4rem;
 }
 
 /* Over the page, so that the results do not resize the stage and move the tree. */
@@ -117,8 +276,10 @@ header p {
 
 .search-popup ul,
 .search-popup p:not(:empty) {
-  border: 1px solid #3d4a41;
-  background: #fafaf7;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .search-popup ul {
@@ -127,7 +288,7 @@ header p {
   overflow-y: auto;
   overscroll-behavior: contain;
   margin: 0;
-  padding: 0;
+  padding: 4px;
   list-style: none;
 }
 
@@ -142,22 +303,18 @@ header p {
 }
 
 .search-popup li {
+  border-radius: 6px;
   cursor: pointer;
 }
 
 .search-popup li:hover {
-  background: #e6ebe7;
+  background: var(--hover);
 }
 
 .search-popup li[aria-selected='true'] {
-  outline: 3px solid #1a6fd4;
+  outline: 3px solid var(--focus);
   outline-offset: -3px;
-  background: #d9e6f5;
-}
-
-button {
-  font: inherit;
-  padding: 0.25rem 0.75rem;
+  background: var(--accent-soft);
 }
 
 .legend {
@@ -167,6 +324,8 @@ button {
   margin: 0 0 0 auto;
   padding: 0;
   list-style: none;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .legend li {
@@ -187,8 +346,10 @@ button {
   flex: 1;
   min-height: 240px;
   overflow: hidden;
-  border: 1px solid #8a938c;
-  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--canvas);
+  box-shadow: var(--shadow);
   cursor: grab;
   user-select: none;
 }
@@ -198,7 +359,7 @@ button {
 }
 
 .stage:focus {
-  outline: 3px solid #1a6fd4;
+  outline: 3px solid var(--focus);
   outline-offset: 1px;
 }
 
@@ -210,7 +371,7 @@ button {
 
 .link {
   fill: none;
-  stroke: #3d4a41;
+  stroke: var(--line);
   stroke-width: 1.5px;
   /* Lines and dashes stay visible when the whole tree is shown small. */
   vector-effect: non-scaling-stroke;
@@ -221,26 +382,30 @@ button {
 }
 
 .card-shape {
-  stroke-width: 2px;
+  stroke-width: 1.5px;
+}
+
+.card-shadow {
+  fill: rgb(60 50 30 / 10%);
 }
 
 .card-M .card-shape {
-  fill: #d9e6f5;
-  stroke: #24456b;
+  fill: var(--male-fill);
+  stroke: var(--male-stroke);
 }
 
 .card-F .card-shape {
-  fill: #fdf1dd;
-  stroke: #8a5313;
+  fill: var(--female-fill);
+  stroke: var(--female-stroke);
 }
 
 .card-unknown .card-shape {
-  fill: #e6e6e6;
-  stroke: #555;
+  fill: var(--unknown-fill);
+  stroke: var(--unknown-stroke);
 }
 
 .card text {
-  fill: #1f2a22;
+  fill: var(--ink);
   text-anchor: middle;
 }
 
@@ -249,10 +414,10 @@ button {
   font-weight: 600;
 }
 
-.card-years {
+.card .card-years {
+  fill: var(--muted);
   font-size: 14px;
 }
-
 
 .card {
   cursor: pointer;
@@ -261,7 +426,7 @@ button {
 /* A thick frame outside the card: recognisable without colour and also on the whole tree. */
 .selection {
   fill: none;
-  stroke: #b0005a;
+  stroke: var(--accent);
   stroke-width: 4px;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
@@ -277,8 +442,10 @@ button {
   flex-direction: column;
   box-sizing: border-box;
   width: min(22rem, 60%);
-  border-left: 2px solid #3d4a41;
-  background: #fafaf7;
+  border-left: 1px solid var(--control);
+  border-radius: 0 11px 11px 0;
+  background: var(--surface);
+  box-shadow: -6px 0 18px rgb(60 50 30 / 9%);
   overflow-wrap: anywhere;
 }
 
@@ -286,7 +453,7 @@ button {
   display: flex;
   justify-content: flex-end;
   padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid #8a938c;
+  border-bottom: 1px solid var(--rule);
 }
 
 .person-panel-body {
@@ -295,21 +462,28 @@ button {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0.5rem 0.75rem 0.75rem;
+  padding: 14px 18px 18px;
+}
+
+/* Inside the panel, which would cut off a frame around it. */
+.person-panel-body:focus-visible {
+  outline-offset: -3px;
 }
 
 .person-panel h2,
 .person-panel h3 {
-  margin: 0 0 0.5rem;
-  font-size: 1.1rem;
+  margin: 0 0 8px;
+  font-size: 17px;
 }
 
 .person-panel h2 {
-  font-size: 1.3rem;
+  margin-bottom: 10px;
+  font-size: 23px;
+  line-height: 1.25;
 }
 
 .person-panel h2:focus {
-  outline: 3px solid #1a6fd4;
+  outline: 3px solid var(--focus);
 }
 
 .person-actions {
@@ -330,7 +504,8 @@ button {
 }
 
 .relation-action {
-  font-size: 0.85rem;
+  padding: 2px 9px;
+  font-size: 13px;
 }
 
 .partnership-actions {
@@ -363,14 +538,10 @@ button {
   margin-bottom: 0.75rem;
 }
 
-.relation-action[aria-disabled='true'],
-.person-actions button[aria-disabled='true'],
-.section-actions button[aria-disabled='true'] {
-  opacity: 0.5;
-}
-
 .person-panel section {
-  margin-top: 1rem;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
 }
 
 .person-panel dl,
@@ -382,11 +553,18 @@ button {
   margin-bottom: 0.35rem;
 }
 
+.person-panel dl > div {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+
 .person-panel dt,
 .relative-note,
 .relative-years {
-  color: #4a554d;
-  font-size: 0.9rem;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .person-panel dd {
@@ -406,6 +584,8 @@ button {
 
 .relative {
   max-width: 100%;
+  padding: 3px 10px;
+  background: var(--canvas);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -414,25 +594,56 @@ button {
   padding-left: 1rem;
 }
 
-.unsaved {
-  color: #a1001f;
-  font-weight: 600;
-}
-
-.person-form {
+.person-form,
+.question {
   box-sizing: border-box;
   width: min(28rem, 100% - 2rem);
   max-height: calc(100% - 2rem);
   overflow: auto;
   overscroll-behavior: contain;
-  border: 2px solid #3d4a41;
-  background: #fafaf7;
+  border: 1px solid var(--control);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 18px 50px rgb(30 25 15 / 30%);
   color: inherit;
   overflow-wrap: anywhere;
 }
 
-.person-form::backdrop {
-  background: rgb(0 0 0 / 40%);
+.person-form {
+  padding: 22px 24px;
+}
+
+.person-form::backdrop,
+.question::backdrop {
+  background: rgb(45 40 30 / 45%);
+}
+
+.question {
+  padding: 0;
+}
+
+.question-body {
+  padding: 22px 24px;
+}
+
+.question h2,
+.question p {
+  margin: 0 0 14px;
+}
+
+.question h2 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.question .form-buttons {
+  margin-top: 18px;
+}
+
+/* Also after a click with the mouse, the focused button decides what Enter does. */
+.question button:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .person-form form,
@@ -445,7 +656,16 @@ button {
 
 .person-form form,
 .person-form .fields {
-  gap: 0.5rem;
+  gap: 0.6rem;
+}
+
+.person-form label {
+  font-weight: 600;
+}
+
+.person-form fieldset label,
+.person-form .check {
+  font-weight: 400;
 }
 
 .person-form .check {
@@ -463,7 +683,8 @@ button {
 }
 
 .person-form h2 {
-  font-size: 1.3rem;
+  font-size: 22px;
+  line-height: 1.25;
 }
 
 .person-form fieldset {
@@ -471,7 +692,15 @@ button {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin: 0;
-  border: 1px solid #8a938c;
+  padding: 4px 14px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.person-form legend {
+  padding: 0 6px;
+  font-family: var(--serif);
+  font-weight: 600;
 }
 
 .person-form fieldset label {
@@ -521,7 +750,6 @@ button {
 .person-form textarea {
   box-sizing: border-box;
   width: 100%;
-  font: inherit;
 }
 
 .person-form textarea {
@@ -529,22 +757,18 @@ button {
 }
 
 .hint {
-  color: #4a554d;
-  font-size: 0.9rem;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .form-error {
-  color: #a1001f;
+  color: var(--error);
   font-weight: 600;
 }
 
 .form-buttons {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.5rem;
-}
-
-.file-bar button[aria-disabled='true'],
-.form-buttons button[aria-disabled='true'] {
-  opacity: 0.5;
 }

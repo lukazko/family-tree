@@ -231,7 +231,8 @@ export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
   }
   // Escape works from the tree and from the panel, which are siblings.
   const onEscape = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Escape' || !selection) return
+    // A held Escape that has just closed a question must not go on and close the detail.
+    if (event.key !== 'Escape' || event.repeat || !selection) return
     event.preventDefault()
     close()
   }
@@ -240,6 +241,7 @@ export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
     <>
       <div className="toolbar">
         <PersonSearch data={data} onSelect={goTo} />
+        <span className="separator" aria-hidden="true" />
         <button type="button" onClick={() => zoom(zoomIn.factor)}>
           {strings.zoomIn}
         </button>
@@ -277,6 +279,7 @@ export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
                     className="selection"
                     x={selected.x - FRAME_GAP}
                     y={selected.y - FRAME_GAP}
+                    rx={10}
                     width={CARD_WIDTH + 2 * FRAME_GAP}
                     height={CARD_HEIGHT + 2 * FRAME_GAP}
                   />

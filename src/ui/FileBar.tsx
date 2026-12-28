@@ -63,6 +63,7 @@ export function FileBar({ busy, onNew, onOpen, onSave, onSavePlain, onChangePass
       <button type="button" aria-disabled={busy} onClick={() => unlessBusy(onSavePlain)}>
         {strings.savePlain}
       </button>
+      <span className="separator" aria-hidden="true" />
       <button type="button" aria-disabled={busy} onClick={(event) => unlessBusy(() => onAdd(event.currentTarget))}>
         {strings.addPerson}
       </button>

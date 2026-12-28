@@ -8,13 +8,13 @@ const MAX_LINE_LENGTH = 17
 const CUT = 14
 
 // The shape, not only the colour, tells the sexes apart.
-function CardShape({ sex }: { sex: Person['sex'] }) {
+function CardShape({ sex, className }: { sex: Person['sex']; className: string }) {
   if (sex) {
-    return <rect className="card-shape" width={CARD_WIDTH} height={CARD_HEIGHT} rx={sex === 'F' ? 24 : 2} />
+    return <rect className={className} width={CARD_WIDTH} height={CARD_HEIGHT} rx={sex === 'F' ? 24 : 4} />
   }
   const [right, bottom] = [CARD_WIDTH, CARD_HEIGHT]
   const corners = `${CUT},0 ${right - CUT},0 ${right},${CUT} ${right},${bottom - CUT} ${right - CUT},${bottom} ${CUT},${bottom} 0,${bottom - CUT} 0,${CUT}`
-  return <polygon className="card-shape" points={corners} />
+  return <polygon className={className} points={corners} />
 }
 
 function PersonCard({ person, x, y, clipId }: { person: Person; x: number; y: number; clipId: string }) {
@@ -23,7 +23,11 @@ function PersonCard({ person, x, y, clipId }: { person: Person; x: number; y: nu
   return (
     <g className={`card card-${person.sex ?? 'unknown'}`} data-person={person.id} transform={`translate(${x} ${y})`}>
       <title>{fullName(person, strings.unknownName)}</title>
-      <CardShape sex={person.sex} />
+      {/* A second shape instead of a CSS filter, which would slow down moving a large tree. */}
+      <g transform="translate(2 3)">
+        <CardShape sex={person.sex} className="card-shadow" />
+      </g>
+      <CardShape sex={person.sex} className="card-shape" />
       <g clipPath={`url(#${clipId})`}>
         {names.map((line, i) => (
           <text key={i} className="card-name" x={CARD_WIDTH / 2} y={firstLine + i * 18}>

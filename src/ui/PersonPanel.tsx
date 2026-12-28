@@ -200,6 +200,7 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
           </button>
           <button
             type="button"
+            className="danger"
             aria-disabled={actions.busy}
             onClick={() => {
               if (!actions.busy) actions.onDelete(person.id)
