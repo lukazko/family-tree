@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fitView, MAX_SCALE, nearestToCentre, pan, reveal, zoomAt } from './viewport'
+import { centerOn, fitView, MAX_SCALE, nearestToCentre, pan, reveal, zoomAt } from './viewport'
 
 const content = { width: 4000, height: 1000 }
 const container = { width: 1032, height: 600 }
@@ -105,5 +105,35 @@ describe('nearestToCentre', () => {
   it('works when nothing is on screen and with no boxes', () => {
     expect(nearestToCentre(boxes, size, { x: -5000, y: 0, scale: 1 }, area)!.id).toBe('c')
     expect(nearestToCentre([], size, { x: 0, y: 0, scale: 1 }, area)).toBeUndefined()
+  })
+})
+
+describe('centerOn', () => {
+  const box = { x: 1000, y: 400, width: 200, height: 100 }
+  const area = { width: 600, height: 400 }
+  // Where the centre of the box ends up on the screen.
+  const centre = (view: { x: number; y: number; scale: number }) => [
+    (box.x + box.width / 2) * view.scale + view.x,
+    (box.y + box.height / 2) * view.scale + view.y,
+  ]
+
+  it('zooms in to the basic scale from a smaller one (AC7, AC8)', () => {
+    const view = centerOn({ x: 5, y: 5, scale: 0.2 }, box, area)
+
+    expect(view.scale).toBe(1)
+    expect(centre(view)).toEqual([300, 200])
+  })
+
+  it('keeps a larger scale (AC7, AC8)', () => {
+    const view = centerOn({ x: -9999, y: 9999, scale: 1.6 }, box, area)
+
+    expect(view.scale).toBe(1.6)
+    expect(centre(view)).toEqual([300, 200])
+  })
+
+  it('moves also a box which is already wholly visible (AC7)', () => {
+    const view = centerOn({ x: -1000, y: -400, scale: 1 }, box, area)
+
+    expect(centre(view)).toEqual([300, 200])
   })
 })
