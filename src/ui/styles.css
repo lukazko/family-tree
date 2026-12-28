@@ -145,6 +145,25 @@ button.danger {
   color: var(--ink);
 }
 
+/* The buttons of the two bars have an icon before the label. */
+.file-bar > button,
+.toolbar > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 button[aria-disabled='true'] {
   opacity: 0.5;
   cursor: default;

@@ -159,7 +159,7 @@ describe('controls', () => {
     const bar = (busy: boolean) =>
       renderToStaticMarkup(
         <FileBar busy={busy} onNew={() => {}} onOpen={() => {}} onSave={() => {}} onSavePlain={() => {}} onAdd={() => {}} />,
-      )
+      ).replace(/<svg.*?<\/svg>/g, '')
 
     for (const text of [strings.newTree, strings.openFile, strings.saveFile, strings.savePlain, strings.addPerson]) {
       expect(bar(false)).toContain(`<button type="button" aria-disabled="false">${text}</button>`)
@@ -167,7 +167,7 @@ describe('controls', () => {
       expect(bar(true)).toContain(`<button type="button" aria-disabled="true">${text}</button>`)
     }
     // At the start the sample is being prepared.
-    const app = renderToStaticMarkup(<App />)
+    const app = renderToStaticMarkup(<App />).replace(/<svg.*?<\/svg>/g, '')
     expect(app).toContain(`aria-disabled="true">${strings.addPerson}`)
     expect(app).not.toContain(strings.unsaved)
   })

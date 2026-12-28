@@ -10,6 +10,7 @@ import { flushSync } from 'react-dom'
 import { CARD_HEIGHT, CARD_WIDTH, type TreeLayout } from '../model/layout'
 import type { FamilyData } from '../model/types'
 import { centerOn, fitView, keepOneVisible, nearestToCentre, pan, reveal, zoomAt, type Size, type View } from '../model/viewport'
+import { Icon } from './Icon'
 import { clickTarget, keyAction, movePress, startPress, wheelFactor, zoomIn, zoomOut, type Press } from './input'
 import { PersonPanel, type PersonActions, type Selection } from './PersonPanel'
 import { PersonSearch } from './PersonSearch'
@@ -243,12 +244,15 @@ export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
         <PersonSearch data={data} onSelect={goTo} />
         <span className="separator" aria-hidden="true" />
         <button type="button" onClick={() => zoom(zoomIn.factor)}>
+          <Icon name="zoomIn" />
           {strings.zoomIn}
         </button>
         <button type="button" onClick={() => zoom(zoomOut.factor)}>
+          <Icon name="zoomOut" />
           {strings.zoomOut}
         </button>
         <button type="button" onClick={fit}>
+          <Icon name="fit" />
           {strings.fit}
         </button>
         <ul className="legend">

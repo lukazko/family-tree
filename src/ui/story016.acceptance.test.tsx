@@ -20,7 +20,7 @@ const render = (withPassword: boolean) =>
 
 // The buttons, the hidden file field and the separator, in the order of the page.
 const parts = (html: string) =>
-  [...html.matchAll(/<button[^>]*>([^<]*)<\/button>|<input[^>]*class="file-field"|<span class="separator"/g)].map(
+  [...html.matchAll(/<button[^>]*>(?:<svg.*?<\/svg>)?([^<]*)<\/button>|<input[^>]*class="file-field"|<span class="separator"/g)].map(
     ([match, label]) => label ?? (match.startsWith('<input') ? '[field]' : '[separator]'),
   )
 
@@ -38,5 +38,17 @@ describe('the file bar', () => {
       '[separator]',
       strings.addPerson,
     ])
+  })
+})
+
+// R1: the icons are decoration only, the label of the button stays its name.
+describe('the icons of the file bar', () => {
+  it('are one in every button and hidden from a screen reader', () => {
+    const buttons = [...render(true).matchAll(/<button[^>]*>(.*?)<\/button>/g)]
+
+    expect(buttons).toHaveLength(6)
+    for (const [, content] of buttons) {
+      expect(content).toMatch(/^<svg class="icon"[^>]*aria-hidden="true"[^>]*>.*<\/svg>[^<]+$/)
+    }
   })
 })
