@@ -146,6 +146,10 @@ Lint, typecheck, testy (49 souborů, 652 testů) i build prošly. Recenze je ze 
 
 **Pro testera (jen v prohlížeči):** tažení posuvníku seznamu bez ztráty fokusu, klik na položku, nehybnost stromu, poloha karty v úzkém okně.
 
+### Kolo 2 (developer-a) – SCHVÁLENO
+
+Zkontrolovány jen opravy po kole 1 (`git diff e150209..HEAD`): všechny čtyři výhrady jsou vyřešené a nové žádné nejsou. Lint, typecheck, testy (49 souborů, 652 testů) i build prošly (build jen hlásí velikost balíku nad 500 kB). V prohlížeči nic ověřeno nebylo; okraj seznamu a rolování na zvýrazněnou položku ověří tester.
+
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
 |---|---|---|
