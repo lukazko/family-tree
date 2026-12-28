@@ -1,6 +1,6 @@
 # Story 016 – Redesign, část 1: vizuální základ
 
-**Stav:** plánováno (čeká na rozhodnutí uživatele o vzhledu)
+**Stav:** rozpracováno
 **Větev:** `story/016-redesign`
 **Implementátor / recenzent:** developer-a / developer-b
 **Návrh vzhledu:** [`docs/design/016-mockup.html`](../design/016-mockup.html) (otevřít dvojklikem v prohlížeči)
@@ -16,27 +16,52 @@ V přískoku je nový vzhled všeho, co aplikace dnes ukazuje:
 - detail osoby (údaje, příbuzní, tlačítka, důvody nedostupnosti),
 - formuláře osoby, příbuzného, propojení a sňatku, dialogy hesla,
 - chybové hlášení, chyby ve formulářích, stavy „Strom se připravuje…“, „Strom se nepodařilo zobrazit.“, „Žádná osoba neodpovídá.“,
-- ikona aplikace, pokud se podle B2 změní barva.
+- ikona aplikace (přebarví se na cihlovou),
+- vlastní dialogy místo všech oken `confirm` a `alert` prohlížeče (viz „Dotazy a upozornění“).
 
 Samostatnou úvodní obrazovku ani prázdný strom aplikace nemá (po spuštění je vidět ukázka, nový rodokmen začíná formulářem první osoby), takže se nepřidávají.
 
 **Není v přískoku:**
 - přeskupení ovládání (jedna horní lišta, nabídka „Soubor“, přiblížení v rohu plochy), nové ovládací funkce a gesta,
-- vlastní potvrzovací dialogy místo oken prohlížeče (viz B7),
-- tmavý režim (viz B5),
+- varování při zavření nebo obnovení záložky (`beforeunload`): kreslí a ovládá ho dál prohlížeč,
+- okno pro výběr souboru,
+- tmavý režim,
 - mobilní zobrazení a tisk (010),
-- změny textů, chování, dat, formátu souboru a rozvržení stromu (rozměr karet a mezery zůstávají),
+- změny textů dotazů a hlášení, dat, formátu souboru a rozvržení stromu (rozměr karet a mezery zůstávají); nové jsou jen titulky a popisky tlačítek dialogů,
+- jiné změny chování než ty, které plynou z vlastních dialogů,
 - rodné příjmení (017).
 
 ## Pravidla vzhledu
-Platí doporučené varianty z bodů k rozhodnutí; po rozhodnutí uživatele se upraví.
-- Teplý papírový podklad, světlé plochy panelu a dialogů, tmavý teplý text, cihlová barva pro hlavní akci a vybranou osobu, jemné stíny a zaoblené rohy. Barvy podle palety v návrhu.
-- Nadpisy (název aplikace, jméno v detailu, sekce, titulky dialogů) patkovým systémovým písmem, ostatní text bezpatkovým systémovým.
-- Tlačítka mají čtyři podoby: hlavní („Uložit soubor“, potvrzení v dialogu), běžné, mazací („Smazat“) a nenápadné („Uložit bez šifrování“).
+- Teplý papírový podklad (hladký, bez vzoru), světlé plochy panelu a dialogů, tmavý teplý text, cihlová barva pro hlavní akci, vybranou osobu a ikonu, jemné stíny a zaoblené rohy. Barvy podle palety v návrhu. Jen světlý vzhled.
+- Karty osob mají jemně tónovanou výplň a barevný obrys podle pohlaví (modrá, okrová, šedá).
+- Nadpisy (název aplikace, jméno v detailu, sekce, titulky dialogů) patkovým systémovým písmem, ostatní text včetně karet bezpatkovým systémovým.
+- Tlačítka mají čtyři podoby: hlavní („Uložit soubor“, potvrzení ve formuláři), běžné, mazací („Smazat“) a nenápadné („Uložit bez šifrování“). Chyby a mazání jsou tmavě červené.
 - Návrh určuje barvy, písmo a styl. Přesné rozměry a odsazení se mohou od obrázku mírně lišit.
 
+## Dotazy a upozornění
+Dialog má titulek, **celý dosavadní text beze změny** a tlačítka. V dotazu je první potvrzovací tlačítko a druhé bezpečné („Zrušit“, viz B8).
+
+| Kdy | Titulek | Potvrzovací tlačítko |
+|---|---|---|
+| Otevření souboru nebo „Nový rodokmen“ s neuloženými změnami | Zahodit změny? | Zahodit (mazací) |
+| Zavření vyplněného formuláře osoby, příbuzného, propojení nebo sňatku | Zahodit rozepsané? | Zahodit (mazací) |
+| Smazání osoby | Smazat osobu? | Smazat (mazací) |
+| Odebrání vazby rodič–dítě | Odebrat vazbu? | Odebrat (mazací) |
+| Zrušení partnerství | Zrušit partnerství? | Zrušit partnerství (mazací) |
+| Uložení bez šifrování | Uložit bez šifrování? | Uložit bez šifrování (běžné) |
+
+Upozornění (jediná osoba nejde smazat, smazání nebo změna vazby se nepovedla, soubor se nepodařilo zašifrovat) má titulek „Upozornění“ a jediné tlačítko „Zavřít“.
+
+Chování:
+- **Fokus po otevření:** v dotazu vždy na bezpečném tlačítku (i u uložení bez šifrování), v upozornění na „Zavřít“. Na rozdíl od okna prohlížeče tedy samotný Enter nic nepotvrdí.
+- **Escape** = bezpečná volba. Totéž platí, kdyby dialog zavřel sám prohlížeč. Klik vedle dialogu nedělá nic, Tab neopustí dialog.
+- **Náhodné potvrzení:** opakování podržené klávesy (Enter, mezerník, Escape) dialog nepotvrdí ani nezavře; dvojklik na tlačítko, které dialog vyvolalo, nic nepotvrdí.
+- **Návrat fokusu:** po bezpečné volbě na prvek, odkud se dialog vyvolal (tlačítko, u formuláře pole nebo tlačítko, kde fokus byl; po heslu k souboru „Otevřít soubor“). Po potvrzení tam, kam jde dnes po provedení akce (např. po smazání nebo zrušení partnerství), jinak na tlačítko, které akci spustilo.
+- **Nad formulářem:** dotaz na zahození leží nad formulářem. „Zrušit“ i Escape vrátí formulář se vším rozepsaným, „Zahodit“ zavře dotaz i formulář.
+- **Souběh:** je otevřený nejvýš jeden dotaz nebo upozornění a dokud se neodpoví, nespustí se žádná jiná akce. Během přípravy změny nebo ukládání se další dotaz neotevře. Tlačítka dialogu jsou použitelná, i když na odpověď čeká rozpracovaná akce (otevírání souboru).
+
 ## Akceptační kritéria
-- AC1: Všechny obrazovky a prvky z oddílu Rozsah mají barvy, zaoblení a styl podle schváleného návrhu; žádné tlačítko, textové pole ani výběr nemá výchozí vzhled prohlížeče. Výjimkou jsou okna prohlížeče (potvrzovací dotazy, výběr souboru), rozbalený seznam výběru a přepínače a zaškrtávací pole, která mohou jen převzít barvu zvýraznění.
+- AC1: Všechny obrazovky a prvky z oddílu Rozsah mají barvy, zaoblení a styl podle schváleného návrhu; žádné tlačítko, textové pole ani výběr nemá výchozí vzhled prohlížeče a žádný dotaz ani upozornění aplikace se neukáže oknem prohlížeče. Výjimkou jsou výběr souboru, varování při zavření záložky, rozbalený seznam výběru a přepínače a zaškrtávací pole, která mohou jen převzít barvu zvýraznění.
 - AC2: Nadpisy jsou patkovým a ostatní text bezpatkovým písmem z počítače uživatele; aplikace nestahuje žádné písmo ani obrázek odjinud.
 - AC3: Hlavní, běžné, mazací a nenápadné tlačítko jsou na pohled rozlišitelné; nedostupné tlačítko je viditelně ztlumené, nejde jím nic spustit, dá se na něj dostat klávesnicí a jeho důvod je napsaný vedle.
 - AC4: Tlačítka v obou lištách zůstávají všechna viditelná, se stejnými popisky a ve stejném pořadí; akce se souborem jsou viditelně oddělené od „Přidat osobu“ a od ovládání stromu.
@@ -44,86 +69,86 @@ Platí doporučené varianty z bodů k rozhodnutí; po rozhodnutí uživatele se
 - AC6: Poloha karet a průběh čar ve stromu jsou stejné jako dosud; adopce je přerušovaná a legenda barvou i stylem odpovídá čarám.
 - AC7: Vybraná osoba má výrazný rámeček, který je vidět i při „Zobrazit celý strom“ a nezaměnitelný s obrysem karty.
 - AC8: Detail osoby má zřetelně oddělené sekce a čitelné údaje, obsah a pořadí jsou stejné jako dosud, dlouhý obsah se posouvá uvnitř panelu a panel zůstává stejně široký.
-- AC9: Všechny dialogy mají jednotný vzhled (titulek, popsaná pole, hlavní a vedlejší tlačítko, chyba u tlačítek), v okně 800 × 600 se vejdou na obrazovku a delší obsah se posouvá uvnitř dialogu.
+- AC9: Všechny dialogy (formuláře, hesla, dotazy, upozornění) mají jednotný vzhled (titulek, popsaná pole, tlačítka, chyba u tlačítek), v okně 800 × 600 se vejdou na obrazovku a delší obsah se posouvá uvnitř dialogu.
 - AC10: Chybové hlášení, chyby ve formulářích, „Neuložené změny“ a seznam hledání jsou zřetelné a poznají se i textem nebo tvarem, nejen barvou; zobrazení hlášení ani seznamu nepohne stromem.
-- AC11: Vše jde ovládat klávesnicí jako dosud (stejné pořadí Tab a klávesy) a prvek s fokusem, včetně plochy stromu a položky v seznamu hledání, má vždy dobře viditelný rámeček.
+- AC11: Vše jde ovládat klávesnicí jako dosud (stejné pořadí Tab a klávesy na stránce a ve formulářích; dialogy dotazů a upozornění podle AC16) a prvek s fokusem, včetně plochy stromu a položky v seznamu hledání, má vždy dobře viditelný rámeček.
 - AC12: Text má proti svému podkladu kontrast aspoň 4,5 : 1; obrysy tlačítek a polí, rámeček fokusu, rámeček výběru a čáry stromu aspoň 3 : 1. Netýká se nedostupných (ztlumených) prvků.
 - AC13: V oknech 1280 × 720 a 800 × 600 nemá stránka posuvník, prvky se nepřekrývají a žádné tlačítko není uříznuté, a to i s otevřeným detailem a dlouhým názvem souboru.
-- AC14: Chování, texty a uložený soubor se nemění; všechny automatické testy projdou beze změny očekávaných výsledků a v sestavené aplikaci konzole nehlásí porušení CSP.
+- AC14: Texty dotazů, hlášení a ostatních částí aplikace, data a uložený soubor se nemění. Chování se mění jen v dotazech a upozorněních podle AC15 a AC16; varování při zavření záložky funguje jako dosud. Automatické testy projdou; upravit se smí jen způsob, jakým nahrazují potvrzovací okno, a s tím spojené čekání na odpověď, ne očekávané texty a výsledky. V sestavené aplikaci konzole nehlásí porušení CSP.
+- AC15: Ve všech případech z oddílu „Dotazy a upozornění“ se ukáže dialog aplikace s uvedeným titulkem, dosavadním textem a tlačítky; potvrzení provede akci právě jednou, bezpečná volba nezmění nic (data, „Neuložené změny“, formulář) a nic nestáhne.
+- AC16: Dialogy dotazů a upozornění splňují všechny body „Chování“ (výchozí fokus, Escape, podržená klávesa a dvojklik, návrat fokusu, dotaz nad formulářem, jen jeden najednou).
 
 ## Testovací scénáře
 Výchozí stav: sestavená aplikace (`npm run build`, `npm run preview`) s ukázkovým stromem. Schválený návrh otevřený vedle.
 
-1. Porovnat hlavní obrazovku s návrhem (hlavička, lišty, strom, karty) → barvy, písma a druhy tlačítek odpovídají.
+1. Porovnat hlavní obrazovku s návrhem (hlavička, lišty, strom, karty, ikona záložky) → barvy, písma a druhy tlačítek odpovídají.
 2. Otevřít detail osoby s rodiči, partnerem a dětmi → sekce jsou oddělené, „Smazat“ je odlišené, nedostupná tlačítka mají důvod; dlouhý detail se posouvá jen v panelu.
 3. „Zobrazit celý strom“ a vybrat osobu → rámeček je vidět; muž, žena a neuvedeno se liší tvarem (zkontrolovat i ve stupních šedi); adopce je přerušovaná.
 4. Jen klávesnicí projít Tabem celou stránku, otevřít detail, formulář a zavřít je → fokus je vždy vidět, pořadí odpovídá dnešnímu, šipky, plus, minus, 0 a Enter na ploše fungují.
 5. Postupně otevřít: přidat osobu, upravit, přidat rodiče (nová i existující osoba), upravit sňatek, nastavit heslo, změnit heslo, otevřít zašifrovaný soubor → jednotný vzhled.
 6. Chybové stavy: prázdné jméno ve formuláři, neshodná hesla, špatné heslo, neplatný soubor z `examples/` → chyba je výrazná a srozumitelná, hlášení nepohne stromem a jde zavřít.
 7. Hledat `vzorn`, poté `xyz` → seznam se zvýrazněnou položkou a zprávy vypadají podle návrhu, strom se nehne.
-8. Zmenšit okno na 800 × 600, otevřít detail a formulář osoby → žádný posuvník stránky, nic uříznutého, dialog se posouvá uvnitř.
-9. Otevřít soubor s velmi dlouhým jménem a jménem se značkami HTML → nerozbije rozložení, značky jsou vidět jako text.
+8. Zmenšit okno na 800 × 600, otevřít detail, formulář osoby a dotaz na smazání → žádný posuvník stránky, nic uříznutého, dialog se posouvá uvnitř.
+9. Otevřít soubor s velmi dlouhým jménem a jménem se značkami HTML, zkusit takovou osobu smazat → rozložení i dialog drží, značky jsou vidět jako text.
 10. Uložit soubor, otevřít ho znovu → stejná data. V nástrojích prohlížeče: konzole bez chyb CSP, v síti jen soubory aplikace.
+11. „Smazat“ → dialog, fokus na bezpečném tlačítku. Enter → nic se nesmaže, fokus zpět na „Smazat“. Znovu a Escape, totéž. Znovu a potvrdit → osoba zmizí, „Neuložené změny“.
+12. Na „Smazat“ podržet Enter několik sekund; na „Smazat“ a „Uložit bez šifrování“ dvojkliknout → nic se nesmaže ani nestáhne.
+13. Rozepsat formulář (přidat i upravit osobu, sňatek), stisknout Escape → dotaz nad formulářem. Escape znovu, poté podržený Escape → formulář zůstane s rozepsaným textem a fokusem. „Zahodit“ → zavře se obojí. Nevyplněný formulář se zavře bez dotazu.
+14. S neuloženou změnou: „Nový rodokmen“ a „Otevřít soubor“ (nešifrovaný i zašifrovaný s heslem) → dotaz; bezpečná volba ponechá původní strom a vrátí fokus na tlačítko, „Zahodit“ pokračuje. Vadný soubor → hlášení bez dotazu.
+15. „Uložit bez šifrování“ → zrušení nic nestáhne, potvrzení stáhne právě jeden soubor s aktuálními daty.
+16. Odebrat vazbu s rodičem a zrušit partnerství (zrušit i potvrdit) → text dotazu jako dosud, po potvrzení změna a fokus jako dosud.
+17. Smazat jedinou osobu nového rodokmenu (pokud to tlačítko dovolí) → upozornění, „Zavřít“, Enter i Escape ho zavřou a osoba zůstane. Hlášení při selhání šifrování nebo rozvržení ověří automatický test.
+18. S neuloženou změnou při otevřeném dotazu zavřít záložku → objeví se varování prohlížeče; po „Zůstat“ je dotaz dál otevřený a funkční.
+19. Zopakovat scénáře 11–13 v Chrome i Firefoxu (liší se v zacházení s Escape).
 
 ## Technický návrh (stručně)
-- Hlavně `src/ui/styles.css`: barvy a písma jako proměnné v `:root`.
+- `src/ui/styles.css`: barvy a písma jako proměnné v `:root`.
 - Drobné úpravy značek: třídy pro druhy tlačítek (`FileBar`, `PersonPanel`, `FormDialog`, `LoadError`, `TreeView`), oddělovač skupin v liště; případně `TreeDrawing` (zaoblení, papírový stín druhým tvarem) a `public/favicon.svg`.
-- Bez nových závislostí, bez změn v `model` a `io`.
+- Nová komponenta dialogu dotazu a upozornění a rozhraní typu `ask(...): Promise<boolean>` / `notify(...)`, které jde v testech nahradit (testy nemají DOM a serverové vykreslení dialog neodklikne).
+- `App.tsx`: nahradit 5× `window.confirm` a 5× `window.alert` (mazání, odebrání, zrušení, obě uložení, zahození změn). `mayDiscard` v `shown.ts` a `FormDialog.tsx` přejdou na asynchronní odpověď.
+- `saveWhileBusy.test.tsx` stubuje `window.confirm` a musí se upravit; texty dotazů v testech zůstávají.
+- Nové titulky a popisky do `strings.ts`. Bez nových závislostí, bez změn v `model` a `io`.
 
-**Rizika:**
+**Rizika asynchronního potvrzení:**
+- **Zámek:** dotaz a navazující akce musí běžet pod jedním zámkem (`run`/`exclusive`). Dnes `onRemoveParent`, `onDissolve` a `remove` dotaz kladou před zámkem a `relate` si ho bere samo; vnořené volání by zámek potichu odmítl.
+- **Zastaralý stav:** po odpovědi číst `latest.current`, ne hodnoty z doby dotazu (`remove` čte `data` před dotazem, `savePlain` používá `shown` z vykreslení). Ověřit, že osoba nebo svazek stále existují.
+- **busy:** otevírání souboru se ptá uvnitř `run`, takže `busy` je zapnuté; dialog na něm nesmí záviset, jinak se nedá odpovědět.
+- **Uživatelská aktivace:** stažení souboru spustit hned v návaznosti na klik na potvrzení, bez dalších čekání. Otevření výběru souboru (`field.click()`) musí zůstat přímo v kliknutí; dotaz na zahození se proto dál klade až po výběru a kontrole souboru.
+- **Dvojí spuštění:** odpověď vyřídit jen jednou (klik a současně `close`/`cancel`).
+- **Vnořené dialogy:** události Escape, `cancel` a `close` z dotazu nesmí doběhnout do `FormDialog` (bublání v React stromu), jeho `onClose` nesmí formulář znovu otevřít nad dotaz. Chrome může při opakovaném Escape zavřít dialog i přes `preventDefault`.
+- **Fokus:** po hesle k souboru zaniká dialog hesla i s polem, které mělo fokus, takže návrat na „Otevřít soubor“ je nutné předat. „Nový rodokmen“ po potvrzení otevírá formulář; zavíraný dotaz mu nesmí vzít fokus. Fokus po smazání a zrušení partnerství nesmí přebít obnova fokusu dialogu.
+
+**Rizika vzhledu:**
 - Testy čtou vykreslené HTML: zachovat `<h1>Rodokmen</h1>` bez atributů, třídy `person-actions`, `section-actions`, `relation-action` (včetně pořadí atributů `class`, `aria-label`, `aria-disabled`), `hint`, `link link-adopted`; v `TreeDrawing` nepřidávat další `<title>`.
 - Neměnit `CARD_WIDTH`, `CARD_HEIGHT` ani mezery rozvržení. Písmo na kartách nechat bezpatkové stejné velikosti, aby se jména vešla.
 - Vyšší lišty zmenší plochu stromu; hlídat hlavně 800 × 600. Hledání zůstává první ve své liště, jinak seznam vyjede z okna.
 - Stín přes CSS `filter` na stovce karet může zpomalit posun; nepoužívat.
 - Plocha stromu a panel: měřítko a „celý strom“ počítají se šířkou panelu a okrajem plochy, změnu okraje ověřit klikem vedle karet a přiblížením kolečkem.
-- Po přískoku doplnit do `conventions.md` paletu a druhy tlačítek.
+
+Po přískoku doplnit do `conventions.md` paletu a druhy tlačítek a v `architecture.md` nahradit zmínky o `window.confirm`.
 
 ## Bezpečnostní poznámky
 - CSP se nemění. Styly jen v CSS souboru, žádné atributy `style` v HTML, žádná písma, obrázky ani ikony z cizích zdrojů (ani jako `data:`, politika je zablokuje).
-- Data ze souboru dál jen jako text; nepřenášet je do CSS (`content`, proměnné).
-- Pole hesla zůstávají beze změny (bez `<form>` a `name`, stejné atributy).
+- Data ze souboru dál jen jako text, i jména v dialozích (žádné `innerHTML`); nepřenášet je do CSS (`content`, proměnné). Zkracování dlouhých jmen v dotazech zůstává.
+- Varování před nešifrovaným uložením zůstává se stejným textem, fokus je na bezpečné volbě a nic se nestáhne bez výslovného potvrzení.
+- Dotaz na zahození chrání neuložená data: jakýkoli jiný způsob zavření než potvrzovací tlačítko znamená nezahazovat.
+- Pole hesla zůstávají beze změny (bez `<form>` a `name`, stejné atributy). Heslo ani klíč se nepředávají dialogu dotazu.
 - Soubor návrhu v `docs/design/` je samostatná ukázka se smyšlenými jmény, do aplikace se nesestavuje.
 
 ## Body k rozhodnutí
-Varianty jsou nakreslené v návrhu pod stejným označením.
+Varianty B1–B7 jsou nakreslené v návrhu pod stejným označením. Rozhodnutí uživatele ze dne 2026-12-28.
 
-**B1. Jak barevné mají být karty osob?**
-- A: jemně tónovaná výplň a barevný obrys (modrá, okrová, šedá). Pohlaví je vidět na první pohled i na malém stromu.
-- B: bílé karty, barevný jen obrys. Čistší, ale na zmenšeném stromu hůř rozlišitelné.
-- C: bez barev, jen tvar. Nejklidnější, pohlaví se pozná nejhůř.
-- Doporučení: A. Rozhodnutí: –
+| Bod | Otázka | Rozhodnutí |
+|---|---|---|
+| B1 | Barevnost karet | A: tónovaná výplň a barevný obrys |
+| B2 | Barva zvýraznění | A: cihlová |
+| B3 | Patkové písmo | A: jen v nadpisech |
+| B4 | Přesun ovládacích prvků | A: ne, jen seskupit a odlišit |
+| B5 | Tmavý režim | A: ne |
+| B6 | Síla „papírového“ dojmu | A: hladké plochy a jemné stíny |
+| B7 | Potvrzovací dotazy prohlížeče | B: nahradit vlastními dialogy už v tomto přískoku |
 
-**B2. Jaká má být barva zvýraznění (hlavní tlačítko, vybraná osoba, ikona)?**
-- A: cihlová, nejblíž vzhledu produktů Claude a „papíru“.
-- B: zelená jako dnešní ikona. Spojení se stromem, méně výrazný posun vzhledu.
-- C: modrá. Neutrální, ale splývá s barvou fokusu a mužských karet.
-- Doporučení: A. Chyby a mazání zůstávají tmavě červené ve všech variantách. Rozhodnutí: –
-
-**B3. Kde použít patkové (knižní) písmo?**
-- A: jen v nadpisech; karty a text bezpatkové.
-- B: i na kartách. Víc „kronika“, ale jména jsou širší a část se jich zkrátí dřív.
-- C: nikde. Střízlivější, méně papírové.
-- Doporučení: A. Rozhodnutí: –
-
-**B4. Mají se v této části přesouvat ovládací prvky?**
-- A: ne, lišty zůstanou, jen se tlačítka seskupí a odliší. Přesuny přijdou v další části.
-- B: ano, jedna horní lišta a přiblížení v rohu plochy. Víc místa pro strom, ale plovoucí tlačítka mohou zakrýt karty a přískok bude větší.
-- Doporučení: A. Rozhodnutí: –
-
-**B5. Chcete tmavý režim?**
-- A: ne, jen světlý vzhled.
-- B: ano, podle nastavení počítače. Asi dvojnásobek práce s barvami a kontrolou; lépe jako samostatná story.
-- Doporučení: A (případně později zvlášť). Rozhodnutí: –
-
-**B6. Jak silný má být „papírový“ dojem?**
-- A: teplé hladké plochy a jemné stíny.
-- B: navíc tečkovaný podklad stromu. Výraznější charakter, ale víc rušivý a při posunu stromu se tečky nehýbou.
-- Doporučení: A. Rozhodnutí: –
-
-**B7. Potvrzovací dotazy (smazat osobu, zahodit změny…) kreslí prohlížeč a nejde je nastylovat. Co s nimi?**
-- A: v této části je nechat, vlastní dialogy udělat v další. Vzhled nebude u dotazů jednotný.
-- B: nahradit už teď. Jednotné, ale mění se chování potvrzování (klávesnice, fokus), přískok bude výrazně větší a riskantnější.
-- Doporučení: A. Rozhodnutí: –
+**B8. Popisek tlačítka, které v dotazu nic neudělá:** „Zrušit“, podle schváleného návrhu (B7) a dnešního okna prohlížeče. Rozhodl projektový manažer, uživatel může při testu změnit.
 
 ## Implementační poznámky
 (vyplní vývojář)
