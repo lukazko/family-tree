@@ -6,7 +6,7 @@ import type { FamilyData } from '../model/types'
 import { personChoices } from './personChoices'
 import { MAX_RESULTS, PersonSearch, SearchPopup } from './PersonSearch'
 import { emptySearch, entered, left, searchKey, typed } from './searchState'
-import { editedShown, initialShown, openedShown } from './shown'
+import { addedShown, editedShown, initialShown, openedShown } from './shown'
 import { strings } from './strings'
 
 const find = (data: FamilyData, query: string) => {
@@ -99,7 +99,10 @@ describe('SearchPopup', () => {
 describe('the text of the field', () => {
   const tree = { width: 0, height: 0, cards: [], links: [] }
 
-  it('goes with an opened file and stays with an edit (AC10, AC12)', () => {
+  it('goes with an opened file or a new tree and stays with an edit (AC10, AC12)', () => {
+    const first = { data: sampleFamily, tree, id: sampleFamily.persons[0].id }
+
+    expect(addedShown(initialShown, first, true).id).not.toBe(initialShown.id)
     expect(openedShown(initialShown, sampleFamily, tree, 'a.json').id).not.toBe(initialShown.id)
     expect(editedShown(initialShown, sampleFamily).id).toBe(initialShown.id)
   })
