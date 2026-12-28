@@ -80,27 +80,27 @@ describe('accidental input', () => {
 })
 
 describe('the dialogs', () => {
-  const rows: [string, Prompt, string, string, boolean][] = [
-    ['discarding changes', discardChangesPrompt(), 'Zahodit změny?', 'Zahodit', true],
-    ['discarding a form', discardFormPrompt(strings.form.discard), 'Zahodit rozepsané?', 'Zahodit', true],
-    ['deleting', deletePrompt('Jan'), 'Smazat osobu?', 'Smazat', true],
-    ['removing a relation', removeParentPrompt('q'), 'Odebrat vazbu?', 'Odebrat', true],
-    ['ending a partnership', dissolvePrompt('q'), 'Zrušit partnerství?', 'Zrušit partnerství', true],
-    ['saving unencrypted', savePlainPrompt(), 'Uložit bez šifrování?', 'Uložit bez šifrování', false],
+  const rows: [string, Prompt, string, string, boolean, string][] = [
+    ['discarding changes', discardChangesPrompt(), 'Zahodit změny?', 'Zahodit', true, 'Zrušit'],
+    ['discarding a form', discardFormPrompt(strings.form.discard), 'Zahodit rozepsané?', 'Zahodit', true, 'Zrušit'],
+    ['deleting', deletePrompt('Jan'), 'Smazat osobu?', 'Smazat', true, 'Zrušit'],
+    ['removing a relation', removeParentPrompt('q'), 'Odebrat vazbu?', 'Odebrat', true, 'Zrušit'],
+    ['ending a partnership', dissolvePrompt('q'), 'Zrušit partnerství?', 'Zrušit partnerství', true, 'Ponechat'],
+    ['saving unencrypted', savePlainPrompt(), 'Uložit bez šifrování?', 'Uložit bez šifrování', false, 'Zrušit'],
   ]
 
   const render = (prompt: Prompt) =>
     renderToStaticMarkup(<QuestionDialog prompt={{ ...prompt, key: 1, answer: vi.fn() }} />)
   const buttons = (html: string) => [...html.matchAll(/<button([^>]*)>([^<]*)<\/button>/g)]
 
-  it.each(rows)('%s has its title and buttons', (_, prompt, title, label, danger) => {
+  it.each(rows)('%s has its title and buttons', (_, prompt, title, label, danger, safeLabel) => {
     const html = render(prompt)
-    const [confirm, cancel] = buttons(html)
+    const [confirm, safe] = buttons(html)
 
     expect(html).toContain(`>${title}</h2>`)
     expect(confirm[2]).toBe(label)
     expect(confirm[1].includes('class="danger"')).toBe(danger)
-    expect(cancel[2]).toBe(strings.form.cancel)
+    expect(safe[2]).toBe(safeLabel)
   })
 
   it('keeps the whole text of the questions', () => {

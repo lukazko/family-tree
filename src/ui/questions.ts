@@ -14,7 +14,10 @@ export const discardChangesPrompt = () => dangerous(text.discardTitle, strings.d
 export const discardFormPrompt = (question: string) => dangerous(text.discardFormTitle, question, text.discard)
 export const deletePrompt = (name: string) => dangerous(text.deleteTitle, strings.confirmDelete(name), text.delete)
 export const removeParentPrompt = (question: string) => dangerous(text.removeTitle, question, text.remove)
-export const dissolvePrompt = (question: string) => dangerous(text.dissolveTitle, question, text.dissolve)
+export const dissolvePrompt = (question: string): Prompt => ({
+  ...dangerous(text.dissolveTitle, question, text.dissolve),
+  cancel: text.keep,
+})
 
 export const savePlainPrompt = (): Prompt => ({
   title: text.savePlainTitle,

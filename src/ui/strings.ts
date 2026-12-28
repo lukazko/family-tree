@@ -97,6 +97,7 @@ export const strings = {
     remove: 'Odebrat',
     dissolveTitle: 'Zrušit partnerství?',
     dissolve: 'Zrušit partnerství',
+    keep: 'Ponechat',
     savePlainTitle: 'Uložit bez šifrování?',
     noticeTitle: 'Upozornění',
     close: 'Zavřít',

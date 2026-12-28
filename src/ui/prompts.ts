@@ -5,6 +5,8 @@ export interface Prompt {
   text: string
   /** Missing for a notice, which can only be closed. */
   confirm?: { label: string; danger?: boolean }
+  /** Label of the safe button of a question, where „Zrušit“ would be ambiguous. */
+  cancel?: string
 }
 
 export interface OpenPrompt extends Prompt {

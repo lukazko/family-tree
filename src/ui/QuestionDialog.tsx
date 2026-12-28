@@ -4,7 +4,7 @@ import { accidentalClick, heldKey, type OpenPrompt } from './prompts'
 import { strings } from './strings'
 
 export function QuestionDialog({ prompt }: { prompt: OpenPrompt }) {
-  const { title, text, confirm, returnTo, answer } = prompt
+  const { title, text, confirm, cancel = strings.form.cancel, returnTo, answer } = prompt
   const dialog = useRef<HTMLDialogElement>(null)
   const safe = useRef<HTMLButtonElement>(null)
   const openedAt = useRef(0)
@@ -79,7 +79,7 @@ export function QuestionDialog({ prompt }: { prompt: OpenPrompt }) {
             </button>
           )}
           <button ref={safe} type="button" onClick={() => answer(false)}>
-            {confirm ? strings.form.cancel : strings.dialogs.close}
+            {confirm ? cancel : strings.dialogs.close}
           </button>
         </div>
       </div>
