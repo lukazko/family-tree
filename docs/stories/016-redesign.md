@@ -268,4 +268,5 @@ Lint bez varování, typecheck, 682 testů (52 souborů) a build prošly. Posouz
 - R3: křížek pro odebrání vazby je součástí bubliny se jménem příbuzného (jedna bublina, uvnitř jméno a křížek, každý zvlášť ovladatelný myší i klávesnicí; popisky a pořadí Tab beze změny).
 - R4: vykreslený rodokmen dostane nový vzhled (moderní, svěží, nádech papíru). Uživatel vybral variantu **A „Listy papíru“** z `docs/design/016-tree-mockup.html` (2026-12-28): lístky se stínem a barevným proužkem, jméno nad patkovým příjmením, značka pohlaví v rohu (nahrazuje rozlišení tvarem v AC5), zaoblená kolena čar (AC6: polohy karet a rozměry 150 × 72 beze změny, mění se jen kreslení), snubní kroužky, tečkovaný papírový podklad (má přednost před B3 a B6). Bez CSS `filter`.
 - Závada od testera (AC8): detail má 330 px místo 352 px, protože `font-size: 15px` na `:root` zmenšil `rem`. Dialogy a pole hledání jsou ze stejné příčiny užší než v návrhu.
-- R5: tlačítko „Přidat osobu“ je na nevhodném místě; nové umístění uživatel teprve vybírá.
+- R5: „Přidat osobu“ se přesune na první místo druhého řádku lišty, před hledání, a je od něj oddělené svislou čárou. Má přednost před AC4; seznam hledání nesmí vyjet z okna ani v 800 × 600 (AC13).
+- R6: ikonky dostanou i tlačítka v detailu osoby (stejný styl jako R1, popisky zůstávají; bubliny se jmény příbuzných jen křížek).
