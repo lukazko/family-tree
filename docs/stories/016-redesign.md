@@ -39,7 +39,7 @@ Samostatnou úvodní obrazovku ani prázdný strom aplikace nemá (po spuštěn�
 - Návrh určuje barvy, písmo a styl. Přesné rozměry a odsazení se mohou od obrázku mírně lišit.
 
 ## Dotazy a upozornění
-Dialog má titulek, **celý dosavadní text beze změny** a tlačítka. V dotazu je první potvrzovací tlačítko a druhé bezpečné („Zrušit“, viz B8).
+Dialog má titulek, **celý dosavadní text beze změny** a tlačítka. V dotazu je první potvrzovací tlačítko a druhé bezpečné („Zrušit“, u zrušení partnerství „Ponechat“, viz B8).
 
 | Kdy | Titulek | Potvrzovací tlačítko |
 |---|---|---|
@@ -148,7 +148,7 @@ Varianty B1–B7 jsou nakreslené v návrhu pod stejným označením. Rozhodnut�
 | B6 | Síla „papírového“ dojmu | A: hladké plochy a jemné stíny |
 | B7 | Potvrzovací dotazy prohlížeče | B: nahradit vlastními dialogy už v tomto přískoku |
 
-**B8. Popisek tlačítka, které v dotazu nic neudělá:** „Zrušit“, podle schváleného návrhu (B7) a dnešního okna prohlížeče. Rozhodl projektový manažer, uživatel může při testu změnit.
+**B8. Popisek tlačítka, které v dotazu nic neudělá:** „Zrušit“, podle schváleného návrhu (B7) a dnešního okna prohlížeče (rozhodl projektový manažer). Výjimka: v dotazu na zrušení partnerství se jmenuje „Ponechat“ (rozhodnutí uživatele, 2026-12-28).
 
 ## Implementační poznámky
 **Co a proč**
