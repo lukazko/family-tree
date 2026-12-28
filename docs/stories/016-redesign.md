@@ -165,7 +165,30 @@ Varianty B1–B7 jsou nakreslené v návrhu pod stejným označením. Rozhodnut�
 **Jak ručně vyzkoušet:** `npm run build`, `npm run preview`, projít testovací scénáře výše.
 
 ## Recenze
-(verdikt a výhrady, po kolech)
+### 1. kolo (developer-b, 2026-12-28): SCHVÁLENO
+
+Lint bez varování, typecheck, 682 testů (52 souborů) a build prošly. Posouzen diff `main...HEAD`, v prohlížeči recenzent neověřoval.
+
+**Zkontrolováno bez výhrad**
+- Dotaz i potvrzená akce běží pod jedním zámkem, po odpovědi se čte aktuální stav a existence osoby či vazby, odpověď platí jen jednou, `busy` dialogu nebrání. Dotaz není potomkem formuláře, takže jeho události do něj nebublají. Mezi potvrzením a stažením není žádná práce, která by ztratila aktivaci z kliknutí.
+- V existujících testech se očekávání nezměnila, v `saveWhileBusy.test.tsx` jen náhrada potvrzovacího okna.
+- CSP beze změny, žádné atributy `style` ani `data:` adresy, texty v dialozích vykresluje React jen jako text.
+
+**Odchylky implementátora**
+1. Nenápadné tlačítko bez obrysu: přijato, odpovídá schválenému návrhu a popisek je rozpoznatelný podtržením. Znění AC12 je ale s návrhem v rozporu, viz bod 1 níže.
+2. Držený Escape nezavírá detail: přijato, bez toho by po zavření dotazu pokračoval do stránky.
+3. Ignorování kliknutí prvních 500 ms: přijato jako přiměřené. Týká se jen myši na potvrzovacím tlačítku, klávesnice a bezpečná volba fungují hned.
+4. Styl podle pozice v liště souboru: přijato. Pořadí je dané AC4 a závislost je popsaná v `styles.css` i `conventions.md`.
+
+**Nutné úpravy kódu:** žádné.
+
+**Nutné před testováním (dokumentace, projektový manažer nebo analytik)**
+1. `docs/stories/016-redesign.md`, AC12: doplnit výjimku pro obrys nenápadného tlačítka (kontrast se měří na jeho textu), jinak tester nemůže dát jednoznačný verdikt.
+
+**Volitelné (drobnosti)**
+1. `src/ui/styles.css`, `.file-bar button:has(+ .separator)`: má stejnou váhu jako obecný `:hover` a je později, takže nenápadné tlačítko nemá odezvu na najetí myší. Návrh: doplnit pravidlo pro `:hover`, např. ztmavit text na `--ink`.
+2. `src/ui/styles.css` a `FileBar.tsx`: selektory podle pozice nehlídá žádný test. Návrh: krátký test značek, že „Uložit soubor“ následuje za polem souboru a „Uložit bez šifrování“ je před oddělovačem.
+3. `src/ui/QuestionDialog.tsx`: podržený Enter na bezpečném tlačítku dotaz zavře, fokus se vrátí na spouštěcí tlačítko a další opakování dotaz znovu otevře. Nic se nepotvrdí a AC16 to neporušuje; jen ověřit ve scénáři 12, že to nepůsobí rušivě.
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
