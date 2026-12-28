@@ -1,6 +1,6 @@
 # Architektura a bezpečnost
 
-> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003), umí soubor otevřít a uložit jako nešifrovaný JSON (004), založit nový rodokmen a přidat osobu bez vztahů (005), osobu upravit a smazat a z detailu jí přidat rodiče, partnera nebo dítě (006), existující vazby rušit, upravit datum sňatku a typ dítěte (014) a propojit dvě osoby, které už ve stromu jsou (015). Soubor se ukládá zašifrovaný heslem (007). Aktualizuj po každém přískoku.
+> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003), umí soubor otevřít a uložit jako nešifrovaný JSON (004), založit nový rodokmen a přidat osobu bez vztahů (005), osobu upravit a smazat a z detailu jí přidat rodiče, partnera nebo dítě (006), existující vazby rušit, upravit datum sňatku a typ dítěte (014) a propojit dvě osoby, které už ve stromu jsou (015). Soubor se ukládá zašifrovaný heslem (007). Osobu lze najít podle jména a nechat si ji ukázat uprostřed stromu (008). Aktualizuj po každém přískoku.
 
 ## Cíl
 Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v souboru; aplikace ho otevře, zobrazí strom, umožní detail osoby a úpravy a uloží zpět.
@@ -31,7 +31,7 @@ config/          Vite pluginy: CSP, kontrola obsazeného portu (+ testy)
 src/
   main.tsx       připojení Reactu do stránky
   ui/            React komponenty, vyhodnocení kláves, kolečka a ukazatele (input.ts), texty (strings.ts), styly
-  model/         typy, ukázková data, formát textů, příbuzní, rozvržení, výpočet pohledu, kontrola a zápis
+  model/         typy, ukázková data, formát textů, hledání podle jména, příbuzní, rozvržení, výpočet pohledu, kontrola a zápis
                  formátu souboru, pravidla vztahů, přidání, úprava a smazání osoby, přidání
                  příbuzného, změny existujících vazeb, propojení existujících osob (bez UI)
   io/            čtení a stažení souboru, šifrování
@@ -111,5 +111,16 @@ Ukázka (`sampleFamily`) nebo data ze souboru → `loadTree` → `layoutTree` (b
 - Panel je **sourozenec** plochy stromu, ne potomek, takže kolečko, tažení a klávesy v něm strom neovládají. Překrývá jeho pravou část; „nezakrytá část“ = šířka plochy minus šířka panelu.
 - Otevření a zavření panelu strom nepřepočítá. Šířka panelu se pro „celý strom“ zapamatuje ve chvíli, kdy o něj uživatel požádá, a přepočítá se až při změně velikosti okna. Nejmenší měřítko je „celý strom“ v právě nezakryté části.
 - Rámeček vybrané karty je samostatný `rect` nad kresbou, kresba stromu se kvůli němu nepřekresluje.
+
+## Vyhledávání osoby
+`ui/PersonSearch.tsx` (pole a seznam, vzor combobox/listbox) je první položkou lišty v `TreeView`; vybranou osobu mu `TreeView` předá do `goTo`.
+
+- `model/search.ts`: `createSearch(persons)` jednou připraví jména bez diakritiky a velikosti písmen (jméno ze souboru může mít megabajty) a vrátí funkci, která pro text dá id vyhovujících, nebo `null`, není-li co hledat.
+- Položky (popis, řazení, číslování shodných) jsou `personChoices` bez vyloučené osoby, sdílené s formulářem vazby. Číslují se mezi všemi, takže se číslo při psaní nemění. Ukáže se nejvýš 20.
+- Chování pole a kláves jsou čisté funkce v `ui/searchState.ts`; seznam (`SearchPopup`) je zobrazovací komponenta, aby šly testovat bez DOM.
+- Seznam leží nad stránkou (`position: absolute`), takže nemění velikost plochy. Stisk myši v něm nebere poli fokus, jinak by zmizel dřív, než dojde klik. Výšku mu `SearchPopup` omezuje na místo v okně pod polem, aby stránka nedostala posuvník.
+- Pole není potomkem plochy ani `.workspace`, takže jeho klávesy strom neovládají a Esc nezavře detail.
+- `goTo` otevře detail jako klik na příbuzného a pohled nastaví přes `centerOn` (`model/viewport.ts`): střed karty doprostřed nezakryté části, měřítko aspoň 1.
+- Text žije jen ve stavu komponenty; s novým `id` zobrazeného stromu (otevření, nový rodokmen) zanikne.
 
 Servery `dev` (port 5173) a `preview` (4173) poslouchají jen na `localhost` a při obsazeném portu skončí chybou.

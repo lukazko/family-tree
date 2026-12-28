@@ -199,6 +199,12 @@ export const strings = {
       unsupported: 'Osobu nelze přidat: takový vztah aplikace neumí zobrazit.',
     },
   },
+  search: {
+    label: 'Hledat osobu',
+    results: 'Nalezené osoby',
+    none: 'Žádná osoba neodpovídá.',
+    more: (total: number, shown: number) => `Nalezeno ${total} osob, zobrazeno prvních ${shown}. Upřesněte hledání.`,
+  },
   loading: 'Strom se připravuje…',
   layoutError: 'Strom se nepodařilo zobrazit.',
   zoomIn: 'Přiblížit',

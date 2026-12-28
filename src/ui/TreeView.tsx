@@ -9,9 +9,10 @@ import {
 import { flushSync } from 'react-dom'
 import { CARD_HEIGHT, CARD_WIDTH, type TreeLayout } from '../model/layout'
 import type { FamilyData } from '../model/types'
-import { fitView, keepOneVisible, nearestToCentre, pan, reveal, zoomAt, type Size, type View } from '../model/viewport'
+import { centerOn, fitView, keepOneVisible, nearestToCentre, pan, reveal, zoomAt, type Size, type View } from '../model/viewport'
 import { clickTarget, keyAction, movePress, startPress, wheelFactor, zoomIn, zoomOut, type Press } from './input'
 import { PersonPanel, type PersonActions, type Selection } from './PersonPanel'
+import { PersonSearch } from './PersonSearch'
 import type { Kept } from './shown'
 import { strings } from './strings'
 import { TreeDrawing } from './TreeDrawing'
@@ -103,10 +104,20 @@ export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
     setFitInset(covered())
     setView(null)
   }
-  const open = (id: string) => {
+  const select = (id: string) => {
     // The panel has to be in the page before its width is known.
     flushSync(() => setSelection({ id }))
+  }
+  const open = (id: string) => {
+    select(id)
     revealPerson(id)
+  }
+  // A found person is brought to the middle of the free part, readable.
+  const goTo = (id: string) => {
+    select(id)
+    if (!size) return
+    const card = tree.cards.find(({ personId }) => personId === id)!
+    change((current) => centerOn(current, { ...card, ...CARD }, beside(size, covered())))
   }
   // Moves the tree only if the card of the person is not in the free part.
   const revealPerson = (id: string) => {
@@ -228,6 +239,7 @@ export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
   return (
     <>
       <div className="toolbar">
+        <PersonSearch data={data} onSelect={goTo} />
         <button type="button" onClick={() => zoom(zoomIn.factor)}>
           {strings.zoomIn}
         </button>

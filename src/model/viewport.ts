@@ -11,6 +11,8 @@ export interface Size {
 }
 
 export const MAX_SCALE = 2
+// From this scale on the names on the cards can be read.
+const READABLE_SCALE = 1
 const PADDING = 16
 
 /** The whole content, centred. Its scale is also the smallest one the user can zoom out to. */
@@ -54,6 +56,16 @@ export function reveal(view: View, box: Point & Size, area: Size): View {
   const [width, height] = [box.width * view.scale, box.height * view.scale]
   if (left >= 0 && top >= 0 && left + width <= area.width && top + height <= area.height) return view
   return pan(view, (area.width - width) / 2 - left, (area.height - height) / 2 - top)
+}
+
+/** The box (in content coordinates) in the middle of the area, at a scale which is at least the basic one. */
+export function centerOn(view: View, box: Point & Size, area: Size): View {
+  const scale = Math.max(view.scale, READABLE_SCALE)
+  return {
+    x: area.width / 2 - (box.x + box.width / 2) * scale,
+    y: area.height / 2 - (box.y + box.height / 2) * scale,
+    scale,
+  }
 }
 
 /** The box of the given size whose centre is closest to the centre of the area. */

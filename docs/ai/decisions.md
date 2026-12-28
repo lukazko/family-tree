@@ -96,6 +96,11 @@ Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – 
 - **Rozhodnutí:** multiagentní postup analytik → vývojář A/B (vzájemná recenze) → tester, zastavení po každé story, merge do `main` jen po výslovném souhlasu. Podrobnosti v `workflow.md`.
 - **Důsledky:** pomalejší, ale kontrolované; `main` je vždy uživatelem ověřený stav.
 
+## 2026-12-28 – Vyhledávání osoby
+- **Kontext:** story 008; najít osobu ve velkém stromu. Body o měřítku a prohledávaných údajích rozhodl uživatel.
+- **Rozhodnutí:** hledá se jen ve jméně a příjmení; po výběru se karta vycentruje a měřítko se zvětší na 1 : 1, je-li menší (větší zůstane). Seznam je vlastní (combobox/listbox), bez knihovny; `<datalist>` neumí hledat bez diakritiky ani rozlišit shodná jména.
+- **Důsledky:** chování seznamu (fokus, klávesy, rolování) udržuje aplikace a ověřuje se v prohlížeči.
+
 ## 2026-12-25 – Čistě klientská aplikace
 - **Kontext:** hosting na GitHub Pages, požadavek na zabezpečení dat při přenosu.
 - **Rozhodnutí:** žádný backend, data jen v lokálním souboru, šifrovaném heslem; CSP blokuje síťová spojení.
