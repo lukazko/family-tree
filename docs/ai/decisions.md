@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
+## 2026-12-28 – Šifrování souboru heslem
+- **Kontext:** story 007.
+- **Rozhodnutí (uživatel):** 007 má přednost před 012; vedle zašifrovaného uložení zůstává zvláštní tlačítko „Uložit bez šifrování“ s varováním; heslo nemá pravidla ani varování o síle; aplikace si ho pamatuje, dokud je stránka otevřená, a nikdy ho neposílá po síti; zapomenuté heslo nejde obnovit; heslo lze změnit.
+- **Důsledky:** bezpečnost zašifrovaného souboru závisí jen na délce hesla, kterou si uživatel zvolí.
+
 ## 2026-12-28 – Propojení existujících osob
 - **Kontext:** story 015.
 - **Rozhodnutí (uživatel):** druhého rodiče dostane jen vybrané dítě; vazby se přidávají a odebírají přímo v sekcích detailu („×“ u osoby).
