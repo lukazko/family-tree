@@ -62,7 +62,8 @@ export function PersonSearch({ data, onSelect }: { data: FamilyData; onSelect: (
 
   useEffect(() => {
     if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' })
-  }, [activeId])
+    // The query too: typing may keep the highlighted entry while the list is scrolled away from it.
+  }, [activeId, state.query])
 
   const choose = (id: string) => {
     setState(left)
