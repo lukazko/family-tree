@@ -131,8 +131,8 @@ button.danger {
   color: var(--error);
 }
 
-/* "Uložit bez šifrování", the last button of the file actions. */
-.file-bar button:has(+ .separator) {
+/* "Uložit bez šifrování", the last button, followed by the notice. */
+.file-bar button:has(+ p) {
   border-color: transparent;
   background: transparent;
   color: var(--muted);
@@ -140,7 +140,7 @@ button.danger {
   text-underline-offset: 3px;
 }
 
-.file-bar button:has(+ .separator):hover:not([aria-disabled='true']) {
+.file-bar button:has(+ p):hover:not([aria-disabled='true']) {
   background: var(--hover);
   color: var(--ink);
 }
@@ -270,7 +270,6 @@ input[type='radio'] {
   gap: 0.5rem;
 }
 
-/* First in the toolbar, so that the popup under it never leaves the window on the right. */
 .search {
   position: relative;
   display: flex;
@@ -292,7 +291,8 @@ input[type='radio'] {
   left: 0;
   display: flex;
   flex-direction: column;
-  width: min(28rem, 100vw - 2rem);
+  /* Narrower than the window by what precedes the field in its bar. */
+  width: min(28rem, 100vw - 14rem);
   /* The height is limited by the component. The list gives way first; in a very low window all of it scrolls. */
   overflow-y: auto;
   overscroll-behavior: contain;

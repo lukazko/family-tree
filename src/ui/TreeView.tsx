@@ -6,6 +6,7 @@ import {
   useState,
   type KeyboardEvent,
   type PointerEvent,
+  type ReactNode,
 } from 'react'
 import { flushSync } from 'react-dom'
 import { CARD_HEIGHT, CARD_WIDTH, type TreeLayout } from '../model/layout'
@@ -47,9 +48,10 @@ interface Props {
   /** Whose relationships changed: the card stays in view and their detail open. */
   kept?: Kept
   actions: PersonActions
+  addButton?: ReactNode
 }
 
-export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
+export function TreeView({ tree, data, added, removed, kept, actions, addButton }: Props) {
   const stage = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
   const press = useRef<Press | null>(null)
@@ -245,6 +247,12 @@ export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
   return (
     <>
       <div className="toolbar">
+        {addButton && (
+          <>
+            {addButton}
+            <span className="separator" aria-hidden="true" />
+          </>
+        )}
         <PersonSearch data={data} onSelect={goTo} />
         <span className="separator" aria-hidden="true" />
         <button type="button" onClick={() => zoom(zoomIn.factor)}>

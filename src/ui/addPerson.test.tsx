@@ -6,6 +6,7 @@ import { emptyInput } from '../model/addPerson'
 import { CARD_HEIGHT, CARD_WIDTH, layoutTree, type TreeLayout } from '../model/layout'
 import { sampleFamily } from '../model/sampleFamily'
 import type { FamilyData } from '../model/types'
+import { AddPersonButton } from './AddPersonButton'
 import { App } from './App'
 import { FileBar } from './FileBar'
 import { PersonForm } from './PersonForm'
@@ -158,7 +159,10 @@ describe('controls', () => {
   it('cannot start anything new while a tree is being prepared', () => {
     const bar = (busy: boolean) =>
       renderToStaticMarkup(
-        <FileBar busy={busy} onNew={() => {}} onOpen={() => {}} onSave={() => {}} onSavePlain={() => {}} onAdd={() => {}} />,
+        <>
+          <FileBar busy={busy} onNew={() => {}} onOpen={() => {}} onSave={() => {}} onSavePlain={() => {}} />
+          <AddPersonButton busy={busy} onAdd={() => {}} />
+        </>,
       ).replace(/<svg.*?<\/svg>/g, '')
 
     for (const text of [strings.newTree, strings.openFile, strings.saveFile, strings.savePlain, strings.addPerson]) {
@@ -183,9 +187,12 @@ describe('controls', () => {
         onSave: () => started.push('save'),
         onSavePlain: () => started.push('savePlain'),
         onChangePassword: () => started.push('changePassword'),
-        onAdd: () => started.push('add'),
       }))
+    let add!: ReactElement<{ onClick: (event: object) => void }>
+    const AddProbe = () => (add = AddPersonButton({ busy: true, onAdd: () => started.push('add') }))
     renderToStaticMarkup(<Probe />)
+    renderToStaticMarkup(<AddProbe />)
+    add.props.onClick({})
 
     // Opening would throw here: there is no file field to click without a DOM.
     for (const child of Children.toArray(bar.props.children)) {

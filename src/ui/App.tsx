@@ -15,6 +15,7 @@ import { fullName, truncate } from '../model/format'
 import { layoutTree } from '../model/layout'
 import { updatePerson } from '../model/updatePerson'
 import type { FamilyData } from '../model/types'
+import { AddPersonButton } from './AddPersonButton'
 import { AskContext } from './askContext'
 import { FileBar } from './FileBar'
 import { LoadError } from './LoadError'
@@ -353,7 +354,6 @@ export function App() {
           onSave={save}
           onSavePlain={savePlain}
           onChangePassword={shown.passwordKey && ((opener) => setAsked({ task: { kind: 'change' }, opener }))}
-          onAdd={(opener) => setForm({ task: { kind: 'add', fresh: false }, opener })}
         />
         <TreeContent
           key={shown.id}
@@ -363,6 +363,9 @@ export function App() {
           removed={shown.removed}
           kept={shown.kept}
           actions={actions}
+          addButton={
+            <AddPersonButton busy={busy} onAdd={(opener) => setForm({ task: { kind: 'add', fresh: false }, opener })} />
+          }
         />
         {error && <LoadError error={error} onClose={() => setError(null)} />}
         {asked && (

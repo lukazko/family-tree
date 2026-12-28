@@ -13,10 +13,9 @@ interface Props {
   onSavePlain: () => void
   /** Only while a password is remembered. */
   onChangePassword?: (opener: HTMLElement) => void
-  onAdd: (opener: HTMLElement) => void
 }
 
-export function FileBar({ busy, onNew, onOpen, onSave, onSavePlain, onChangePassword, onAdd }: Props) {
+export function FileBar({ busy, onNew, onOpen, onSave, onSavePlain, onChangePassword }: Props) {
   const field = useRef<HTMLInputElement>(null)
   const openButton = useRef<HTMLButtonElement>(null)
   const unlessBusy = (start: () => void) => {
@@ -68,11 +67,6 @@ export function FileBar({ busy, onNew, onOpen, onSave, onSavePlain, onChangePass
       <button type="button" aria-disabled={busy} onClick={() => unlessBusy(onSavePlain)}>
         <Icon name="savePlain" />
         {strings.savePlain}
-      </button>
-      <span className="separator" aria-hidden="true" />
-      <button type="button" aria-disabled={busy} onClick={(event) => unlessBusy(() => onAdd(event.currentTarget))}>
-        <Icon name="addPerson" />
-        {strings.addPerson}
       </button>
       <p>{strings.encryptedNotice}</p>
     </div>

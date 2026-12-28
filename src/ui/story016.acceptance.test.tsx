@@ -1,7 +1,8 @@
-// Story 016, AC3 and AC4: the order of the file bar, which the style sheet relies on to tell the
-// primary and the quiet button apart, and the separator between the file actions and the rest.
+// Story 016, AC3, AC4 and R5: the order of the file bar, which the style sheet relies on to tell the
+// primary and the quiet button apart, and "add a person" at the start of the second bar.
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { AddPersonButton } from './AddPersonButton'
 import { FileBar } from './FileBar'
 import { strings } from './strings'
 
@@ -14,14 +15,14 @@ const render = (withPassword: boolean) =>
       onSave={() => {}}
       onSavePlain={() => {}}
       onChangePassword={withPassword ? () => {} : undefined}
-      onAdd={() => {}}
     />,
   )
 
-// The buttons, the hidden file field and the separator, in the order of the page.
+// The buttons, the hidden file field, the separator and the notice, in the order of the page.
 const parts = (html: string) =>
-  [...html.matchAll(/<button[^>]*>(?:<svg.*?<\/svg>)?([^<]*)<\/button>|<input[^>]*class="file-field"|<span class="separator"/g)].map(
-    ([match, label]) => label ?? (match.startsWith('<input') ? '[field]' : '[separator]'),
+  [...html.matchAll(/<button[^>]*>(?:<svg.*?<\/svg>)?([^<]*)<\/button>|<input[^>]*class="file-field"|<span class="separator"|<p>/g)].map(
+    ([match, label]) =>
+      label ?? (match.startsWith('<input') ? '[field]' : match === '<p>' ? '[notice]' : '[separator]'),
   )
 
 describe('the file bar', () => {
@@ -33,20 +34,28 @@ describe('the file bar', () => {
       '[field]',
       strings.saveFile,
       ...(withPassword ? [strings.changePassword] : []),
-      // The style of the quiet button: the button right before the separator.
+      // The style of the quiet button: the button right before the notice.
       strings.savePlain,
-      '[separator]',
-      strings.addPerson,
+      '[notice]',
     ])
   })
 })
 
 // R1: the icons are decoration only, the label of the button stays its name.
+describe('the button for adding a person', () => {
+  it('has an icon hidden from a screen reader and its label', () => {
+    const html = renderToStaticMarkup(<AddPersonButton busy={false} onAdd={() => {}} />)
+
+    expect(html).toMatch(/^<button[^>]*><svg class="icon"[^>]*aria-hidden="true"[^>]*>.*<\/svg>[^<]+<\/button>$/)
+    expect(parts(html)).toEqual([strings.addPerson])
+  })
+})
+
 describe('the icons of the file bar', () => {
   it('are one in every button and hidden from a screen reader', () => {
     const buttons = [...render(true).matchAll(/<button[^>]*>(.*?)<\/button>/g)]
 
-    expect(buttons).toHaveLength(6)
+    expect(buttons).toHaveLength(5)
     for (const [, content] of buttons) {
       expect(content).toMatch(/^<svg class="icon"[^>]*aria-hidden="true"[^>]*>.*<\/svg>[^<]+$/)
     }
