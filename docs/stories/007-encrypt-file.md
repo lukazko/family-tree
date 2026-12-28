@@ -1,6 +1,6 @@
 # Story 007 – Šifrování souboru heslem
 
-**Stav:** čeká na uživatele
+**Stav:** hotovo
 **Větev:** `story/007-encrypt-file`
 **Implementátor / recenzent:** developer-a / developer-b
 
@@ -269,4 +269,4 @@ Otevřete `http://localhost:4173/` v anonymním okně. Jen smyšlená data a zku
 Podrobně včetně poškozených souborů v „Testovacích scénářích“ výše.
 
 ## Rozhodnutí uživatele
-(čeká)
+Schváleno a zařazeno do `main` (2026-12-28): „dej do main“.

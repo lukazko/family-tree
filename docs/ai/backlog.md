@@ -14,7 +14,7 @@ Pořadí je orientační, analytik může navrhnout změnu. Každá položka se 
 | 006 | Upravit a smazat osobu; přidat rodiče / partnera / dítě přímo ve stromu; úpravy nedovolí vytvořit nepodporovaný vztah (viz omezení MVP) | hotovo |
 | 014 | Zrušit jednotlivou vazbu, upravit datum sňatku a typ dítěte; platí všechna omezení MVP | hotovo |
 | 015 | Propojit už existující osoby (rodič, partner, dítě); platí všechna omezení MVP. Následuje po 014 | hotovo |
-| 007 | Zašifrovat soubor heslem při uložení a rozšifrovat při otevření | čeká na uživatele |
+| 007 | Zašifrovat soubor heslem při uložení a rozšifrovat při otevření | hotovo |
 | 008 | Vyhledávání osoby a vycentrování stromu | plánováno |
 | 016 | Redesign aplikace: modernější, čistý vzhled s dobrým UX, inspirovaný designovým jazykem produktů Claude (moderní barvy, místy „papírový“ dojem). Jen vzhled a ovládání, data a formát souboru se nemění; písma a ostatní prostředky jen místní nebo systémové (bez CDN). Před vývojem předložit uživateli návrh vzhledu; při velkém rozsahu rozdělit na víc stories | plánováno |
 | 009 | Nasazení na GitHub Pages přes GitHub Actions | plánováno |
