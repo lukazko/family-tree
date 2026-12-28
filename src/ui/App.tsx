@@ -24,6 +24,7 @@ import {
   deletedShown,
   editedShown,
   initialShown,
+  linkedShown,
   marriedShown,
   mayDiscard,
   openedShown,
@@ -38,6 +39,7 @@ import {
   addRelativeToTree,
   addToTree,
   deleteFromTree,
+  linkRelativeInTree,
   loadTree,
   oneAtATime,
   openFamily,
@@ -144,6 +146,21 @@ export function App() {
     return failure
   }
 
+  const link = async (id: string, otherId: string, relation: Relation) => {
+    let failure: FormError | undefined
+    await run(async () => {
+      const linked = await linkRelativeInTree(latest.current.data, id, otherId, relation)
+      if (!linked.ok) {
+        failure = linked.error
+        return
+      }
+      setShown((previous) => linkedShown(previous, linked.data, linked.tree, id))
+      setForm(null)
+      setError(null)
+    })
+    return failure
+  }
+
   const remove = (id: string) => {
     if (busy) return
     const { data } = latest.current
@@ -187,9 +204,16 @@ export function App() {
     return failure
   }
 
-  const submit = (task: FormTask, input: PersonInput, initial: PersonInput, relation?: Relation) => {
+  const submit = (
+    task: FormTask,
+    input: PersonInput,
+    initial: PersonInput,
+    relation?: Relation,
+    existingId?: string,
+  ) => {
     if (task.kind === 'add') return add(input, task.fresh)
     if (task.kind === 'edit') return edit(task.person.id, input, initial)
+    if (existingId !== undefined) return link(task.person.id, existingId, relation!)
     return addRelated(task.person.id, input, relation!)
   }
 
@@ -256,7 +280,7 @@ export function App() {
           task={form.task}
           busy={working}
           opener={form.opener}
-          onSubmit={(input, initial, relation) => submit(form.task, input, initial, relation)}
+          onSubmit={(input, initial, relation, existingId) => submit(form.task, input, initial, relation, existingId)}
           onCancel={() => setForm(null)}
         />
       )}

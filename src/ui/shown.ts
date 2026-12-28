@@ -78,6 +78,12 @@ export const relativeShown = (previous: Shown, data: FamilyData, tree: TreeLayou
   kept: { id },
 })
 
+/** No person was added, so the sample counts as edited. */
+export const linkedShown = (previous: Shown, data: FamilyData, tree: TreeLayout, id: string): Shown => ({
+  ...relativeShown(previous, data, tree, id),
+  edited: true,
+})
+
 /** Existing relationships of the person `id` were removed or changed. */
 export const relatedShown = (previous: Shown, data: FamilyData, tree: TreeLayout, id: string): Shown => ({
   ...editedShown(previous, data),

@@ -16,6 +16,7 @@ const text = (id: string) =>
     .replace(/<!-- -->/g, '')
     // The buttons of the actions are the same for everybody.
     .replace(/<div class="person-actions">.*?<\/div>/, '')
+    .replace(/<div class="section-actions">.*?<\/div>/g, '')
     // Nor are those for changing relationships here.
     .replace(/<button[^>]*class="relation-action"[^>]*>[^<]*<\/button>(<p [^>]*class="hint">[^<]*<\/p>)?/g, '')
     .replace(/<(\/?(h\d|p|div|dt|dd|li|ul|dl|section|aside|button))\b[^>]*>/g, '\n')
@@ -75,6 +76,7 @@ describe('PersonPanel', () => {
     expect(text('nodates')).toEqual([
       'Zavřít detail',
       'Sam Vymyšlený',
+      'Rodiče',
       'Partneři a děti',
       'Viktor Vzorný * 1978',
       'sňatek 2006',
