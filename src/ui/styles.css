@@ -83,6 +83,70 @@ header p {
   gap: 0.5rem;
 }
 
+/* First in the toolbar, so that the popup under it never leaves the window on the right. */
+.search {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.search input {
+  box-sizing: border-box;
+  width: 14rem;
+  max-width: 100%;
+  font: inherit;
+  padding: 0.2rem 0.4rem;
+}
+
+/* Over the page, so that the results do not resize the stage and move the tree. */
+.search-popup {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: 0;
+  width: min(28rem, 100vw - 2rem);
+  overflow-wrap: anywhere;
+}
+
+.search-popup ul,
+.search-popup p:not(:empty) {
+  border: 1px solid #3d4a41;
+  background: #fafaf7;
+}
+
+.search-popup ul {
+  max-height: min(24rem, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  list-style: none;
+}
+
+.search-popup li,
+.search-popup p:not(:empty) {
+  padding: 0.3rem 0.5rem;
+}
+
+.search-popup p {
+  margin: 0;
+}
+
+.search-popup li {
+  cursor: pointer;
+}
+
+.search-popup li:hover {
+  background: #e6ebe7;
+}
+
+.search-popup li[aria-selected='true'] {
+  outline: 3px solid #1a6fd4;
+  outline-offset: -3px;
+  background: #d9e6f5;
+}
+
 button {
   font: inherit;
   padding: 0.25rem 0.75rem;

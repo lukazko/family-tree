@@ -1,4 +1,4 @@
-// The persons of the tree as they are offered for linking.
+// The persons of the tree as they are offered for linking and found by the search.
 import { fullName, lifeYears, truncate } from '../model/format'
 import type { FamilyData, Person } from '../model/types'
 import { strings } from './strings'
@@ -28,8 +28,8 @@ const description = (person: Person) =>
     .filter(Boolean)
     .join(', ')
 
-/** Everybody but `id`; entries that would read the same are numbered. */
-export function personChoices({ persons }: FamilyData, id: string): PersonChoice[] {
+/** Everybody but `id`, if given; entries that would read the same are numbered. */
+export function personChoices({ persons }: FamilyData, id?: string): PersonChoice[] {
   const choices = persons
     .filter((person) => person.id !== id)
     .sort(byName)
