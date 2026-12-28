@@ -182,7 +182,23 @@ Automatickými testy (ne ručně): AC7 se zašifrovaným neplatným obsahem, AC1
 - Rozhodnutí uživatele: **a** – ano, „Změnit heslo“ (2026-12-28).
 
 ## Implementační poznámky
-(vyplní vývojář)
+**Co a proč**
+- `io/crypto.ts`: formát a kryptografie podle technického návrhu (jen Web Crypto, žádná závislost, CSP beze změny).
+- `io/readFile.ts`: šifrovaný soubor se pozná podle obsahu; bez klíče vrací `passwordNeeded`, potom `wrongPassword`. Po rozšifrování stejné kontroly jako dřív.
+- `io/saveFile.ts`: `saveEncryptedFile` stahuje až po zkušebním rozšifrování a porovnání, jinak vrátí `false` a nestáhne nic. `saveFamilyFile` zůstal pro „Uložit bez šifrování“.
+- Heslo: pamatuje se neexportovatelný `CryptoKey` v `Shown.passwordKey`; po síti nic neodchází.
+- `FormDialog` má volbu `noForm` (AC13: pole hesla nejsou ve formuláři) a vlastní text při čekání.
+
+**Upřesnění nad rámec návrhu**
+- Varování „Soubor není šifrovaný“ ve formuláři osoby je odstraněno bez náhrady (AC11); pod tlačítky je místo dřívějšího varování věta, že „Uložit soubor“ šifruje.
+- Přípony `.json` / `.rodokmen` se z názvu odstraňují bez ohledu na velikost písmen.
+- Neúspěšné šifrování se zapamatovaným heslem hlásí `alert`, v dialogu text pod poli.
+- Dialog hesla nemá dotaz na zahození rozepsaného hesla ani varování o síle (rozhodnutí B2).
+- `decisions.md` a `backlog.md` (AC15) vývojář neměnil, doplní řídící agent.
+
+**Ruční vyzkoušení:** scénáře 1–11 výše. Chování dialogů v prohlížeči (fokus, Enter, Esc) kryjí jen tyto scénáře, automatické testy nemají DOM.
+
+**Kontroly:** `lint`, `typecheck`, `test` (47 souborů, 629 testů) a `build` prošly; build hlásí jen dřívější upozornění na velikost balíčku.
 
 ## Recenze
 (verdikt a výhrady, po kolech)

@@ -1,6 +1,6 @@
 # Datový model
 
-> Stav: typy jsou v `src/model/types.ts`; soubor se čte a ukládá jako nešifrovaný JSON. Při změně zvyš `version` a popiš migraci. Novou položku doplň i do `src/model/fields.ts` (jinak se nepřeloží).
+> Stav: typy jsou v `src/model/types.ts`; soubor se ukládá zašifrovaný (`*.rodokmen`), volitelně jako čitelný JSON (`*.json`); otevřít jdou oba. Při změně zvyš `version` a popiš migraci. Novou položku doplň i do `src/model/fields.ts` (jinak se nepřeloží).
 
 ```json
 {
@@ -66,4 +66,20 @@ Kontroluje `model/parse.ts` a `model/rules.ts`; první chyba odmítne celý soub
 ## Uložený soubor
 UTF-8 bez BOM, odsazení dvěma mezerami, konce řádků LF, pevné pořadí polí; prázdná pole a prázdné `birth`/`death` se vypouštějí. Pořadí osob, partnerství, partnerů a dětí se zachovává. Kdyby tak soubor přesáhl 5 MB, uloží se bez odsazení, mezer a koncového řádku.
 
-- Šifrovaný soubor (plán, story 007): hlavička (magic, verze formátu, KDF parametry, sůl, IV) + ciphertext; podrobnosti doplnit při implementaci.
+## Šifrovaný soubor
+Binární (`src/io/crypto.ts`), čísla big-endian. Pozná se podle prvních 8 bajtů, ne podle přípony.
+
+| Posun | Délka | Obsah |
+|---|---|---|
+| 0 | 8 | ASCII `RODOKMEN` |
+| 8 | 1 | verze šifrovaného formátu, `1` |
+| 9 | 1 | funkce odvození klíče, `1` = PBKDF2-HMAC-SHA256 |
+| 10 | 4 | počet iterací (zapisuje se 600 000, přijímá 600 000 až 10 000 000) |
+| 14 | 16 | sůl |
+| 30 | 12 | IV |
+| 42 | zbytek | AES-256-GCM šifrovaný text se značkou 16 bajtů |
+
+- AAD je celá hlavička (42 bajtů). Heslo: Unicode NFC, potom UTF-8, bez ořezávání.
+- Obsah po rozšifrování je přesně výstup `serializeFamily` (nejvýše 5 MB) a projde stejnými kontrolami jako nešifrovaný soubor.
+- Soubor kratší než 58 bajtů, jiná verze nebo funkce a iterace mimo rozsah se odmítnou bez dotazu na heslo.
+- Jiná šifra, funkce nebo délky dostanou nové číslo verze; verze 1 se musí dát číst dál (test s pevným vzorkem v `io/crypto.test.ts`).

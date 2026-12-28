@@ -1,6 +1,6 @@
 # Architektura a bezpečnost
 
-> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003), umí soubor otevřít a uložit jako nešifrovaný JSON (004), založit nový rodokmen a přidat osobu bez vztahů (005), osobu upravit a smazat a z detailu jí přidat rodiče, partnera nebo dítě (006), existující vazby rušit, upravit datum sňatku a typ dítěte (014) a propojit dvě osoby, které už ve stromu jsou (015). Šifrování je zatím jen plán. Aktualizuj po každém přískoku.
+> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003), umí soubor otevřít a uložit jako nešifrovaný JSON (004), založit nový rodokmen a přidat osobu bez vztahů (005), osobu upravit a smazat a z detailu jí přidat rodiče, partnera nebo dítě (006), existující vazby rušit, upravit datum sňatku a typ dítěte (014) a propojit dvě osoby, které už ve stromu jsou (015). Soubor se ukládá zašifrovaný heslem (007). Aktualizuj po každém přískoku.
 
 ## Cíl
 Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v souboru; aplikace ho otevře, zobrazí strom, umožní detail osoby a úpravy a uloží zpět.
@@ -14,11 +14,12 @@ Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v soub
 - **Datový formát:** vlastní JSON (osoby + partnerství), viz `data-model.md`. Verzovaný (`version`).
 
 ## Bezpečnostní zásady
-1. Soubor na disku má být **šifrovaný** (plán, story 007; do té doby se ukládá nešifrovaný a aplikace to říká): AES-256-GCM, klíč z hesla přes PBKDF2-SHA256 (≥ 600 000 iterací), náhodná sůl, nový IV při každém uložení, hlavička souboru jako AAD. Web Crypto API, žádná vlastní kryptografie.
+1. Soubor na disku je **šifrovaný** (`io/crypto.ts`): AES-256-GCM, klíč z hesla přes PBKDF2-SHA256 (600 000 iterací), nová sůl i IV při každém uložení, hlavička souboru jako AAD. Web Crypto API, žádná vlastní kryptografie. Nešifrovaný `*.json` vznikne jen přes „Uložit bez šifrování“ po potvrzení varování (rozhodnutí uživatele).
 2. Zapomenuté heslo nejde obnovit (zdokumentovat uživateli v aplikaci).
 3. CSP (meta tag, GitHub Pages neumí hlavičky): `default-src 'self'; connect-src 'none'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`. Žádné cizí zdroje (CDN, fonty, analytika). Vkládá ji `config/csp.ts`; vývojový server má uvolněnou variantu (viz `decisions.md`), proto se bezpečnost ověřuje na buildu. Styly patří do CSS souborů, inline `style` v HTML politika zablokuje.
 4. Obsah souboru se vykresluje jen jako text (žádné `innerHTML`, `dangerouslySetInnerHTML`). Vstup se celý zkontroluje; neplatný soubor se odmítne srozumitelnou chybou.
-5. Heslo ani rozšifrovaná data se nelogují, neukládají do `localStorage`/URL.
+5. Heslo ani rozšifrovaná data se nelogují, neukládají do `localStorage`/URL a neposílají po síti. Text hesla žije jen v otevřeném dialogu; pamatuje se neexportovatelný `CryptoKey`. Pole hesla nejsou ve `<form>` a nemají `name`.
+8. Heslo nemá žádná pravidla ani kontrolu síly, jen nesmí být prázdné (rozhodnutí uživatele).
 6. V repozitáři jsou jen smyšlená ukázková data.
 7. Závislosti držet minimální a pevně zamčené (lockfile); každou novou závislost zdůvodnit v `decisions.md`.
 
@@ -33,7 +34,7 @@ src/
   model/         typy, ukázková data, formát textů, příbuzní, rozvržení, výpočet pohledu, kontrola a zápis
                  formátu souboru, pravidla vztahů, přidání, úprava a smazání osoby, přidání
                  příbuzného, změny existujících vazeb, propojení existujících osob (bez UI)
-  io/            čtení a stažení souboru; (plán) šifrování
+  io/            čtení a stažení souboru, šifrování
 examples/        smyšlené zkušební soubory pro ruční scénáře
 docs/ai/         dokumentace pro AI
 docs/stories/    user stories s AC a výsledky testů
@@ -41,14 +42,21 @@ docs/stories/    user stories s AC a výsledky testů
 Zásada: logika (model, io) je nezávislá na UI a pokrytá unit testy.
 
 ## Otevření a uložení souboru
-`File` → `readFamilyFile` (`io/readFile.ts`: nejvýše 5 MB, UTF-8 s BOM i bez, `JSON.parse`, kontrola dvakrát zapsané položky v `io/duplicateKey.ts`, protože `JSON.parse` si potichu nechá jen poslední) → `parseFamily` (`model/parse.ts`: struktura, neznámé položky, id a odkazy) → `checkRelations` (`model/rules.ts`) → `loadTree`. Spojuje to `openFamily` (`ui/treeState.ts`).
+`File` → `readFamilyFile` (`io/readFile.ts`: nejvýše 5 MB, u šifrovaného plus 58 bajtů obalu; šifrovaný se pozná podle obsahu a nejdřív rozšifruje; UTF-8 s BOM i bez, `JSON.parse`, kontrola dvakrát zapsané položky v `io/duplicateKey.ts`, protože `JSON.parse` si potichu nechá jen poslední) → `parseFamily` (`model/parse.ts`: struktura, neznámé položky, id a odkazy) → `checkRelations` (`model/rules.ts`) → `loadTree`. Spojuje to `openFamily` (`ui/treeState.ts`).
 
 - Zobrazený strom se nahradí jen po úspěchu celého řetězce. `App` pak dá `TreeContent` nový `key`, takže výběr osoby, pohled i odsazení panelu začnou znovu.
 - Najednou se připravuje jen jeden strom (`oneAtATime`): během startu, otevírání a přidávání jsou „Nový rodokmen“, „Otevřít soubor“ a „Přidat osobu“ vypnuté (`aria-disabled`, aby tlačítko neztratilo fokus; klik se ignoruje).
 - Chyby jsou kódy s údaji (bez textů); českou větu skládá `ui/errorMessage.ts`. Chyby dekodéru a `JSON.parse` se nezobrazují ani nelogují.
 - Hlášení leží nad stránkou (mimo tok), aby nezměnilo velikost plochy a nepohnulo stromem.
 - `checkRelations` vrací id dotčené osoby; používá ho i přidání příbuzného. Řetězy partnerů (`partnerChains`) sdílí s rozvržením; test ověřuje, že kontrolu projde právě to, co jde rozvrhnout.
-- Uložení (`io/saveFile.ts`): `serializeFamily` → `Blob` → odkaz s `download`. Pořadí polí určuje `model/fields.ts`; prázdná pole se při čtení vypouštějí. Jen když by odsazený soubor přesáhl 5 MB, zapíše se bez mezer, aby šel vždy otevřít; limit všech úprav se měří na tomtéž výstupu (`fitsInFile`).
+- Uložení (`io/saveFile.ts`): `serializeFamily` → (šifrování a zkušební rozšifrování s porovnáním) → `Blob` → odkaz s `download`. Název: otevřený bez `.json`/`.rodokmen` a s novou příponou. Pořadí polí určuje `model/fields.ts`; prázdná pole se při čtení vypouštějí. Jen když by odsazený soubor přesáhl 5 MB, zapíše se bez mezer, aby šel vždy otevřít; limit všech úprav se měří na tomtéž výstupu (`fitsInFile`).
+
+## Heslo
+- `openFamily` bez klíče vrátí u šifrovaného souboru kód `passwordNeeded`; `App` otevře dialog a zavolá ji znovu s klíčem. `wrongPassword` zůstává v dialogu, ostatní chyby jdou do hlášení. Dotaz na zahození změn je až po všech kontrolách.
+- Vady hlavičky (`headerError`) se hlásí bez dotazu na heslo.
+- Klíč je `Shown.passwordKey`, takže zanikne s výměnou stromu (nový, jiný soubor) i obnovením stránky. Zapamatuje se až po úspěšném stažení.
+- `ui/PasswordDialog.tsx` (nastavení, změna, otevření) stojí na `FormDialog` s `noForm`: bez `<form>`, Enter obsluhuje dialog. Pravidla hesla jsou v `ui/password.ts`.
+- Šifrování běží pod stejným zámkem jako ostatní akce, data se mezitím nezmění. Selže-li cokoli, nic se nestáhne a změny zůstanou neuložené.
 
 ## Přidání osoby a neuložené změny
 Formulář (`ui/PersonForm.tsx`) → `addToTree` (`ui/treeState.ts`) → `addPerson` (`model/addPerson.ts`: oříznutí, převod data, id z `crypto.randomUUID()`, limity) → `layoutTree` → `addedShown`. Nový rodokmen je totéž bez předchozích dat.
