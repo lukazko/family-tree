@@ -1,6 +1,6 @@
 # Story 008 – Vyhledávání osoby a vycentrování stromu
 
-**Stav:** rozpracováno
+**Stav:** čeká na uživatele
 **Větev:** `story/008-search-person`
 **Implementátor / recenzent:** developer-b / developer-a
 
