@@ -419,7 +419,7 @@ input[type='radio'] {
 }
 
 .rings {
-  fill: none;
+  fill: var(--canvas);
   stroke: var(--accent);
   stroke-width: 1.5px;
 }

@@ -55,12 +55,11 @@ function PersonCard({ person, x, y, clipId }: { person: Person; x: number; y: nu
 /** Two wedding rings in the middle of the line that joins two married partners. */
 function Rings({ points: [from, to] }: Pick<Link, 'points'>) {
   const x = (from.x + to.x) / 2
-  return (
-    <g className="rings">
-      <circle cx={x - 4} cy={from.y} r={6} />
-      <circle cx={x + 4} cy={from.y} r={6} />
-    </g>
-  )
+  // A circle of radius 6, drawn from its leftmost point.
+  const ring = (left: number) => `M${left} ${from.y}a6 6 0 1 0 12 0a6 6 0 1 0-12 0`
+  // One path for both: all of it is filled before it is outlined, so the fill hides the lines below
+  // and neither ring covers the other one.
+  return <path className="rings" d={ring(x - 10) + ring(x - 2)} />
 }
 
 interface Props {
