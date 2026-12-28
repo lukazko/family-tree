@@ -164,6 +164,17 @@ Varianty B1–B7 jsou nakreslené v návrhu pod stejným označením. Rozhodnut�
 
 **Jak ručně vyzkoušet:** `npm run build`, `npm run preview`, projít testovací scénáře výše.
 
+### Úpravy po vrácení (R1–R3 a závada AC8)
+- R1: ikonky kreslí `ui/Icon.tsx` (obě lišty, devět tlačítek). Popisky a pořadí se nemění.
+- R2: tři proměnné zvýraznění podle varianty B2-B a barva ikony aplikace. Kontrast: bílá na zelené 7,7 : 1, rámeček výběru na ploše stromu 7,5 : 1.
+- R3: `RelationButton` umí obalit jméno a „×“ do `.bubble`. Poznámka „adopce“ se posunula za bublinu; pořadí Tab a popisky beze změny.
+- AC8: `font-size: 15px` je na `body`, takže panel má 352 px, dialog 448 px a pole hledání 224 px. Tím se vrátily i mezery v `rem` na 16px základ.
+- Drobnost z testu: nenápadné tlačítko má po najetí myší podklad a tmavý text.
+- Testy se upravily jen ve značkách (ikonka uvnitř tlačítka, obal bubliny); přibyl test ikonek a bubliny.
+- V okně 800 × 600 se lišta souboru nově zalomí před „Přidat osobu“ (oddělovač zůstane na konci prvního řádku).
+
+Vyzkoušet: ikonky a zelená na hlavní obrazovce; v detailu osoby s partnerem a dětmi Tab přes jméno a „×“; v nástrojích prohlížeče šířka `.person-panel` 352 px.
+
 ## Recenze
 ### 1. kolo (developer-b, 2026-12-28): SCHVÁLENO
 
