@@ -225,6 +225,26 @@ Lint bez varování, typecheck, 682 testů (52 souborů) a build prošly. Posouz
 2. `src/ui/styles.css` a `FileBar.tsx`: selektory podle pozice nehlídá žádný test. Návrh: krátký test značek, že „Uložit soubor“ následuje za polem souboru a „Uložit bez šifrování“ je před oddělovačem.
 3. `src/ui/QuestionDialog.tsx`: podržený Enter na bezpečném tlačítku dotaz zavře, fokus se vrátí na spouštěcí tlačítko a další opakování dotaz znovu otevře. Nic se nepotvrdí a AC16 to neporušuje; jen ověřit ve scénáři 12, že to nepůsobí rušivě.
 
+### 2. kolo (developer-b, 2026-12-28): PŘEPRACOVAT
+
+Lint bez varování, typecheck, 704 testů (56 souborů) a build prošly. Posouzen diff `9c1c267..HEAD` (R1–R7 a závada AC8), v prohlížeči recenzent neověřoval.
+
+**Blokující**
+1. `src/ui/cardText.ts:12-18`: zkracování má kvadratickou složitost, protože po každém odebraném znaku se znovu sčítá šířka celého zbytku. Délku jména nic neomezuje (jen 5 MB na soubor). Naměřeno: 10 000 znaků 3 s, 20 000 znaků 12 s, 40 000 znaků 54 s; u megabajtového jména stránka prakticky zamrzne natrvalo, a to při otevření platného souboru nebo zadání jména ve formuláři. Dosavadní `truncate` byl lineární. Návrh: projít znaky jednou od začátku s průběžným součtem a skončit, jakmile součet přesáhne `width` (vrátit nejdelší začátek se součtem do `width - 1` a „…“); přidat test s velmi dlouhým jménem.
+
+**Drobnosti (nevrací se kvůli nim)**
+1. `src/ui/styles.css`, `.rings`: `fill: none` nechává čáru partnerů i kmen k dětem procházet vnitřkem kroužků. Ve schváleném návrhu A mají kroužky výplň plochy (`.a-ring{fill:var(--canvas)}`), takže čáru překrývají. Návrh: `fill: var(--canvas)`, nebo odchylku zapsat.
+2. `src/ui/story016.acceptance.test.tsx:1-2`: úvodní komentář slibuje kontrolu „Přidat osobu“ na začátku druhé lišty, ale pořadí v ní ani tlačítko při chybě rozvržení žádný test neověřuje. Návrh: krátký test `TreeContent` ve stavu `error`, případně upravit komentář.
+3. `src/ui/TreeContent.tsx`: po přípravě stromu vznikne „Přidat osobu“ jako nový prvek, takže fokus na něm během startu zanikne. Týká se jen krátké chvíle po spuštění; úprava není nutná.
+
+**Zkontrolováno bez výhrad**
+- Zaoblená kolena: konce čar a body rozvržení se nemění, body na rovném úseku a zdvojené body jsou ošetřené, koleno nezabere víc než polovinu úseku.
+- Kroužky jen na čáře partnerů s vyplněným `married`, po úpravě data se překreslí bez nového rozvržení. Tečky podkladu jdou s posunem a měřítkem a rozteč je vždy kladná. `memo` kresby platí dál, posun a zoom ji nepřekreslují.
+- „Přidat osobu“ je během přípravy nedostupná přes `aria-disabled` a zůstává v dosahu klávesnice; po zavření formuláře se má kam vrátit fokus.
+- Bubliny: dvě samostatná tlačítka se stejnými popisky a pořadím, vlastní rámeček fokusu, důvod nedostupnosti mimo bublinu.
+- Ikonky jsou inline SVG skryté před čtečkou, bez atributů `style` a `data:` adres; CSP beze změny, data ze souboru jen jako text.
+- Testy: očekávání se neoslabila. Úpravy jen vypouštějí SVG a obal bubliny a sledují přesun „Přidat osobu“ (R5).
+
 ## Výsledek testování
 ### 1. kolo (tester, 2026-12-28): VRÁTIT VÝVOJÁŘI
 
