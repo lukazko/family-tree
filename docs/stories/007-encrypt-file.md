@@ -222,11 +222,51 @@ Automatickými testy (ne ručně): AC7 se zašifrovaným neplatným obsahem, AC1
 5. `docs/ai/decisions.md`: záznam má jen rozhodnutí uživatele. Doplnit stručně i technická (PBKDF2 místo Argon2id kvůli závislosti a CSP, binární hlavička, neexportovatelný klíč v paměti).
 
 ## Výsledek testování
+**Verdikt: PROŠLO** (tester, 2026-12-28). Závady nenalezeny.
+
+`lint`, `typecheck`, `test` (47 souborů, 629 testů) a `build` prošly. Prohlížeč: build na `npm run preview` (port 4173), Microsoft Edge 159 bez okna, ovládaný skriptem (skutečné stisky kláves a kliknutí, soubory vložené do pole pro výběr). Jen smyšlená data a zkušební hesla, soubory mimo repozitář. Nové testy jsem nepřidával: propojení v `App` nejde bez DOM a nové závislosti testovat, ověřeno v prohlížeči.
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | SPLNĚNO | `saveFile.test.ts`; dvojí heslo stáhlo `rodokmen.rodokmen` (hlavička `RODOKMEN`, 600 000 iterací), jméno, místo, povolání v něm nejsou a `Select-String` nic nenašel. „Uložit bez šifrování“: po zrušení nic, po potvrzení `rodokmen.json`, znovu otevřen |
+| AC2 | SPLNĚNO | `story007.test.tsx`; „Zadejte heslo.“ a „Hesla se neshodují.“, nic se nestáhlo, „Neuložené změny“ zůstaly; jednoznakové heslo prošlo bez varování |
+| AC3 | SPLNĚNO | Esc i „Zrušit“: nic se nestáhlo, „Změnit heslo“ se neobjevilo, fokus zpět na „Uložit soubor“ |
+| AC4 | SPLNĚNO | `story007.test.tsx`; po F5 otevřen heslem s diakritikou a mezerami, text detailu Karla shodný s ukázkou (poznámky na dvou řádcích), nahoře název souboru |
+| AC5 | SPLNĚNO | špatné heslo při otevřeném detailu a přiblížení: hlášení v dialogu, pohled, detail i název beze změny, i po „Zrušit“. S neuloženými změnami žádný dotaz na zahození; ten přišel až po správném hesle. Po odmítnutí zůstaly úpravy i původní heslo (ověřeno uložením a otevřením) |
+| AC6 | SPLNĚNO | `crypto.test.ts`, `story007.test.tsx`; soubory z příkazů scénáře 8: `urizly`, `verze`, `iterace` odmítnuty bez dotazu, `zmeneny` po hesle „Špatné heslo, nebo je soubor poškozený.“, strom beze změny |
+| AC7 | SPLNĚNO | `story007.test.tsx`; v aplikaci zašifrovaný `chyba-kruh-partneru.json` dal stejné hlášení jako nešifrovaný, bez dotazu na zahození, strom zůstal |
+| AC8 | SPLNĚNO | `ok-mala-rodina.json` otevřen bez dotazu, uložení vyžádalo heslo, stáhl se `ok-mala-rodina.rodokmen` (jde otevřít), původní soubor beze změny |
+| AC9 | SPLNĚNO | další uložení bez dotazu, i po „Uložit bez šifrování“; po F5, „Novém rodokmenu“ a otevření JSON se znovu ptá; po otevření jiného šifrovaného souboru platí jeho heslo; zrušený „Nový rodokmen“ heslo zachová |
+| AC10 | SPLNĚNO | po Esc i „Zrušit“ platí staré heslo; po změně nový a další soubor otevře jen nové heslo (ani bez mezer na krajích ne), starý jen staré |
+| AC11 | SPLNĚNO | `story007.test.tsx`; texty dialogů „Nastavit heslo“ a „Změnit heslo“ v prohlížeči; věta o nešifrovaném souboru je jen v potvrzení „Uložit bez šifrování“ |
+| AC12 | SPLNĚNO | `story007.test.tsx` „opens a family right at the size limit“ |
+| AC13 | SPLNĚNO | dvě uložení se liší (`fc.exe /b`), obě jdou otevřít; v žádném staženém souboru ani v konzoli heslo není; `localStorage`, `sessionStorage`, IndexedDB, cache a cookies aplikace prázdné, adresa beze změny; požadavky jen `localhost:4173` (a obrázek `data:` samotného Edge), bez těla; `index.html`, CSP a `package.json` beze změny; dialog hesla bez `<form>` |
+| AC14 | SPLNĚNO | jen klávesnicí uložení i otevření; Tab prochází pole, volbu a tlačítka, Enter na „Zrušit“ ruší, na zaškrtávátku nic; popisky a `role="alert"`; „Soubor se šifruje…“ / „Soubor se otevírá…“; opakovaný Enter a trojklik daly jedno stažení, držený Enter nic, Esc během šifrování dialog nezavře. Uložení se zapamatovaným heslem: tlačítka zešednou asi na 0,4 s bez textu; kritérium mluví o dialozích a prodleva je krátká, proto vyhovuje |
+| AC15 | SPLNĚNO | příkazy výše; `architecture.md`, `data-model.md`, `decisions.md`, `backlog.md` odpovídají kódu |
+
+**Regrese:** automatické testy a průchod (ukázka, detail, přiblížení, přidání osoby, nový rodokmen, otevření JSON); konzole bez chyb a varování (jen informativní poznámka prohlížeče, že pole hesla není ve formuláři, což požaduje AC13). Neúspěšné šifrování vyvolané v prohlížeči: nic se nestáhlo a objevilo se hlášení. Šířka 360 px bez vodorovného posuvníku, dialog se vejde.
+
+**Scénáře:** chování scénářů 1–11 odpovídá; příkazy scénáře 8, `Select-String` a `fc.exe /b` spuštěny ve Windows PowerShell (nad kopiemi v dočasné složce) a fungují.
+
+**Neověřeno:** skutečná čtečka obrazovky, nabídka prohlížeče na uložení hesla, jiné prohlížeče a mobilní zařízení, `npm ci`.
+
+**Postřeh (ne závada):** Edge v poli hesla ukazuje vlastní ikonu oka vedle volby „Zobrazit heslo“.
 
 ## Návod pro uživatelský test
-(doplní se před předáním)
+```powershell
+cd c:\Users\lukas\github-local\family-tree
+npm run build
+npm run preview
+```
+Otevřete `http://localhost:4173/` v anonymním okně. Jen smyšlená data a zkušební heslo. Pokud ve Stažených souborech už je `rodokmen.rodokmen`, nejdřív ho smažte, jinak prohlížeč nový soubor přejmenuje a příkazy ve scénářích budou číst ten starý.
+
+1. „Uložit soubor“, zadejte dvakrát zkušební heslo s diakritikou a mezerou. Stažený soubor je v Poznámkovém bloku nečitelný.
+2. Po F5 ho otevřete: nejdřív špatné heslo, potom správné.
+3. „Uložit soubor“ znovu (neptá se), „Změnit heslo“ (nový soubor otevře jen nové heslo).
+4. „Uložit bez šifrování“: varování zrušte, potom potvrďte.
+5. Otevřete `examples\004\ok-mala-rodina.json` a uložte: zeptá se na nové heslo.
+
+Podrobně včetně poškozených souborů v „Testovacích scénářích“ výše.
 
 ## Rozhodnutí uživatele
 (čeká)
