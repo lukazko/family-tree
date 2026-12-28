@@ -19,9 +19,9 @@ Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v soub
 3. CSP (meta tag, GitHub Pages neumí hlavičky): `default-src 'self'; connect-src 'none'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`. Žádné cizí zdroje (CDN, fonty, analytika). Vkládá ji `config/csp.ts`; vývojový server má uvolněnou variantu (viz `decisions.md`), proto se bezpečnost ověřuje na buildu. Styly patří do CSS souborů, inline `style` v HTML politika zablokuje.
 4. Obsah souboru se vykresluje jen jako text (žádné `innerHTML`, `dangerouslySetInnerHTML`). Vstup se celý zkontroluje; neplatný soubor se odmítne srozumitelnou chybou.
 5. Heslo ani rozšifrovaná data se nelogují, neukládají do `localStorage`/URL a neposílají po síti. Text hesla žije jen v otevřeném dialogu; pamatuje se neexportovatelný `CryptoKey`. Pole hesla nejsou ve `<form>` a nemají `name`.
-8. Heslo nemá žádná pravidla ani kontrolu síly, jen nesmí být prázdné (rozhodnutí uživatele).
-6. V repozitáři jsou jen smyšlená ukázková data.
-7. Závislosti držet minimální a pevně zamčené (lockfile); každou novou závislost zdůvodnit v `decisions.md`.
+6. Heslo nemá žádná pravidla ani kontrolu síly, jen nesmí být prázdné (rozhodnutí uživatele).
+7. V repozitáři jsou jen smyšlená ukázková data.
+8. Závislosti držet minimální a pevně zamčené (lockfile); každou novou závislost zdůvodnit v `decisions.md`.
 
 ## Struktura
 ```

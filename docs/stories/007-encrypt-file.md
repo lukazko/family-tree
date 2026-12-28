@@ -41,7 +41,7 @@ V přískoku:
 **Otevření**
 - AC4: Uložený soubor se po zadání správného hesla (i s diakritikou a mezerami) otevře se stejným stromem a stejnými údaji v detailech; nahoře je název souboru.
 - AC5: Špatné heslo ukáže v dialogu „Špatné heslo, nebo je soubor poškozený.“, heslo lze zadat znovu; do úspěchu i po zrušení zůstane strom, pohled, detail, název a zapamatované heslo beze změny.
-- AC6: Soubor se změněným obsahem se neotevře (hlášení jako v AC5). Uříznutý soubor, neznámá verze šifrovaného formátu a nesmyslné parametry v hlavičce se odmítnou srozumitelným hlášením bez dotazu na heslo.
+- AC6: Soubor se změněným obsahem se neotevře (hlášení jako v AC5). Soubor uříznutý pod nejmenší možnou délku (58 bajtů; delší uříznutý se bez hesla od poškozeného nepozná), neznámá verze šifrovaného formátu a nesmyslné parametry v hlavičce se odmítnou srozumitelným hlášením bez dotazu na heslo.
 - AC7: Obsah po rozšifrování projde stejnými kontrolami jako dnešní soubor (story 004); neplatný rodokmen se odmítne stejným hlášením a nic nezmění.
 - AC8: Dosavadní nešifrovaný `*.json` se otevře bez dotazu na heslo a první uložení vyžádá nastavení hesla. Výsledkem je nový soubor `*.rodokmen`.
 
