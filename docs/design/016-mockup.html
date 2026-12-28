@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rodokmen – návrh vzhledu (story 016)</title>
+<style>
+/* Statický návrh, ne produkční kód. Jen systémová písma, žádné externí zdroje ani skripty. */
+:root {
+  --paper: #f5f3ec;
+  --surface: #fcfbf7;
+  --canvas: #fffefa;
+  --ink: #29261f;
+  --muted: #5f5a4e;
+  --rule: #ded9cb;
+  --control: #8a8472;
+  --accent: #a8492a;
+  --accent-dark: #8a3a20;
+  --accent-soft: #f6e5dc;
+  --focus: #2563b0;
+  --error: #9e1b32;
+  --error-soft: #fbedee;
+  --line: #6b6455;
+  --m-fill: #e4ecf3;  --m-stroke: #35597d;
+  --f-fill: #faefd6;  --f-stroke: #8a5f12;
+  --u-fill: #eceae3;  --u-stroke: #6b665a;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Cambria, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 8px;
+  --shadow: 0 1px 2px rgb(60 50 30 / 10%), 0 4px 14px rgb(60 50 30 / 7%);
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: #d9d6cc; color: var(--ink); font: 15px/1.45 var(--sans); }
+.doc { max-width: 1180px; margin: 0 auto; }
+.doc > h1, .doc > h2 { font-family: var(--serif); font-weight: 600; }
+.doc > h2 { margin: 40px 0 8px; }
+.doc > p { margin: 0 0 12px; max-width: 80ch; }
+.frame { background: var(--paper); border: 1px solid #b9b4a5; border-radius: 12px; overflow: auto; }
+
+/* ---------- aplikace ---------- */
+.app { min-width: 1140px; padding: 14px 18px 18px; }
+.app-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 10px; }
+.app-head h3 { margin: 0; font: 600 28px/1.2 var(--serif); letter-spacing: -0.01em; }
+.app-head span { color: var(--muted); }
+.unsaved { display: inline-block; padding: 2px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-dark) !important; font-weight: 600; font-size: 13px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.sep { width: 1px; height: 24px; background: var(--rule); margin: 0 4px; }
+.btn { display: inline-block; font: inherit; padding: 5px 13px; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); color: var(--ink); cursor: default; white-space: nowrap; }
+.btn:hover { background: #efece2; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn.primary:hover { background: var(--accent-dark); }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.btn.danger { border-color: var(--error); color: var(--error); }
+.btn.small { padding: 2px 9px; font-size: 13px; }
+.btn.symbol { padding: 0 7px; min-width: 28px; }
+.btn.off { opacity: 0.5; }
+.btn.focused, .field.focused { outline: 3px solid var(--focus); outline-offset: 2px; }
+.note { color: var(--muted); font-size: 13px; }
+.field { display: inline-block; min-width: 224px; padding: 5px 10px; border: 1px solid var(--control); border-radius: var(--radius); background: #fff; }
+.field.wide { display: block; width: 100%; min-width: 0; }
+.field.select::after { content: "▾"; float: right; color: var(--muted); }
+.legend { margin-left: auto; display: flex; gap: 16px; color: var(--muted); font-size: 13px; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+
+.workspace { position: relative; height: 480px; border: 1px solid var(--rule); border-radius: 12px; background: var(--canvas); box-shadow: var(--shadow); overflow: hidden; }
+.workspace > svg { display: block; }
+.link { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.dashed { stroke-dasharray: 5 4; }
+.shape { stroke-width: 1.5; }
+.paper-shadow { fill: rgb(60 50 30 / 10%); }
+.M { fill: var(--m-fill); stroke: var(--m-stroke); }
+.F { fill: var(--f-fill); stroke: var(--f-stroke); }
+.U { fill: var(--u-fill); stroke: var(--u-stroke); }
+svg text { fill: var(--ink); text-anchor: middle; font-family: var(--sans); }
+.name { font-size: 15px; font-weight: 600; }
+.years { font-size: 13px; fill: var(--muted); }
+.selection { fill: none; stroke: var(--accent); stroke-width: 4; }
+
+.panel { position: absolute; top: 0; right: 0; bottom: 0; width: 352px; background: var(--surface); border-left: 1px solid var(--rule); box-shadow: -6px 0 18px rgb(60 50 30 / 9%); display: flex; flex-direction: column; }
+.panel-bar { display: flex; justify-content: flex-end; padding: 8px 14px; border-bottom: 1px solid var(--rule); }
+.panel-body { flex: 1; overflow: auto; padding: 14px 18px 18px; }
+.panel h4 { margin: 0 0 10px; font: 600 23px/1.25 var(--serif); }
+.panel h5 { margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--rule); font: 600 17px/1.3 var(--serif); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+dl { margin: 0; display: grid; grid-template-columns: 90px 1fr; gap: 4px 10px; }
+dt { color: var(--muted); font-size: 13px; }
+dd { margin: 0; }
+.row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.person-link { display: inline-block; padding: 3px 10px; border: 1px solid var(--control); border-radius: var(--radius); background: var(--canvas); }
+.person-link small { color: var(--muted); font-size: 13px; }
+
+/* ---------- dialogy a hlášení ---------- */
+.two { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.backdrop { flex: 1; min-width: 320px; padding: 24px; border-radius: 12px; background: #9d998d; }
+.dialog { max-width: 448px; margin: 0 auto; padding: 22px 24px; border-radius: 14px; background: var(--surface); box-shadow: 0 18px 50px rgb(30 25 15 / 30%); }
+.dialog h4 { margin: 0 0 14px; font: 600 22px/1.25 var(--serif); }
+.dialog label { display: block; margin: 10px 0 4px; font-size: 14px; font-weight: 600; }
+.dialog fieldset { margin: 12px 0 0; padding: 4px 14px 14px; border: 1px solid var(--rule); border-radius: var(--radius); display: flex; gap: 10px; }
+.dialog legend { padding: 0 6px; font: 600 15px var(--serif); }
+.dialog fieldset label { flex: 1; margin: 4px 0 0; font-weight: 400; }
+.dialog .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.error-text { margin: 12px 0 0; color: var(--error); font-weight: 600; }
+.toast { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border: 1px solid var(--error); border-left-width: 6px; border-radius: var(--radius); background: var(--error-soft); box-shadow: var(--shadow); }
+.popup { width: 448px; max-width: 100%; padding: 4px; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.popup div { padding: 5px 10px; border-radius: 6px; }
+.popup div.on { background: var(--accent-soft); outline: 2px solid var(--focus); outline-offset: -2px; }
+.popup p { margin: 4px 10px; }
+.stack { flex: 1; min-width: 320px; display: flex; flex-direction: column; gap: 14px; background: var(--paper); border-radius: 12px; padding: 20px; }
+
+/* ---------- paleta ---------- */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 16px; }
+.swatch { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); overflow: hidden; font-size: 13px; }
+.swatch i { display: block; height: 56px; }
+.swatch div { padding: 6px 10px; }
+.swatch b { display: block; }
+
+/* ---------- varianty ---------- */
+.variants { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.variant { padding: 14px 16px 16px; border: 1px solid #b9b4a5; border-radius: 12px; background: var(--paper); }
+.variant > strong { display: block; margin-bottom: 10px; }
+.variant > strong em { font-style: normal; color: var(--accent-dark); }
+.variant svg { display: block; max-width: 100%; height: auto; }
+
+.flat-white .M, .flat-white .F, .flat-white .U { fill: #fffefa; }
+.flat-white .shape { stroke-width: 2.5; }
+.mono .M, .mono .F, .mono .U { fill: #fffefa; stroke: #6b6455; }
+.green { --accent: #2f5d3a; --accent-dark: #23472c; --accent-soft: #e1ece2; }
+.blue { --accent: #2f5680; --accent-dark: #233f5e; --accent-soft: #e1e9f2; }
+.serif-cards svg text { font-family: var(--serif); }
+.sans-heads h4, .sans-heads h5 { font-family: var(--sans) !important; }
+.dark { --paper: #1f1d19; --surface: #2a2823; --canvas: #262420; --ink: #efece2; --muted: #b5afa0; --rule: #423e35; --control: #8a8472; --accent: #e08a68; --accent-dark: #f0b39a; --accent-soft: #46291d; --line: #a59e8c;
+  --m-fill: #233140;  --m-stroke: #8fb3d9;
+  --f-fill: #3a3019;  --f-stroke: #d6ab55;
+  --u-fill: #33312b;  --u-stroke: #aaa492;
+  color: var(--ink); }
+.dark .btn.primary { color: #1f1d19; }
+.mini-stage.dots { background-color: var(--canvas); background-image: radial-gradient(#d5cfbd 1px, transparent 1.3px); background-size: 16px 16px; }
+.mini { padding: 10px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--canvas); }
+.mini-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-size: 12px; }
+.mini-bar .btn, .mini-bar .field { font-size: 12px; padding: 2px 8px; min-width: 0; }
+.mini-stage { position: relative; height: 150px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--canvas); }
+.float { position: absolute; left: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
+.system-box { max-width: 330px; padding: 14px 16px; border: 1px solid #999; border-radius: 4px; background: #fff; color: #111; font: 13px "Segoe UI", sans-serif; }
+.system-box .b { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.system-box .b span { padding: 3px 18px; border: 1px solid #777; border-radius: 3px; background: #eee; }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<h1>Rodokmen – návrh vzhledu (story 016)</h1>
+<p>Statický obrázek, nic v něm není funkční. Jména a data jsou smyšlená. Teplý „papírový“ podklad, jedna výrazná cihlová barva pro hlavní akci a výběr, patkové nadpisy, zaoblené rohy a jemné stíny. Hlavní ukázka odpovídá doporučeným variantám (všechny A). Ostatní varianty jsou dole.</p>
+
+<h2>1. Hlavní obrazovka: lišta, strom a detail</h2>
+<div class="frame">
+  <div class="app">
+    <div class="app-head">
+      <h3>Rodokmen</h3>
+      <span>Otevřený soubor: vzorny.rodokmen</span>
+      <span class="unsaved">Neuložené změny</span>
+    </div>
+    <div class="bar">
+      <span class="btn">Nový rodokmen</span>
+      <span class="btn">Otevřít soubor</span>
+      <span class="btn primary">Uložit soubor</span>
+      <span class="btn">Změnit heslo</span>
+      <span class="btn quiet">Uložit bez šifrování</span>
+      <span class="sep"></span>
+      <span class="btn">Přidat osobu</span>
+      <span class="note">„Uložit soubor“ zašifruje rodokmen vaším heslem.</span>
+    </div>
+    <div class="bar">
+      <span>Hledat osobu</span>
+      <span class="field">&nbsp;</span>
+      <span class="sep"></span>
+      <span class="btn">Přiblížit</span>
+      <span class="btn">Oddálit</span>
+      <span class="btn">Zobrazit celý strom</span>
+      <span class="legend">
+        <span><svg width="36" height="8"><path class="link" d="M0 4H36"/></svg>Plná čára: partneři a jejich děti</span>
+        <span><svg width="36" height="8"><path class="link dashed" d="M0 4H36"/></svg>Přerušovaná čára: adopce</span>
+      </span>
+    </div>
+    <div class="workspace">
+      <svg width="1102" height="478" viewBox="0 0 1102 478">
+        <path class="link" d="M370 86H400M385 86V150H105V200M385 150H295V200"/>
+        <path class="link dashed" d="M385 150H665V200"/>
+        <path class="link" d="M370 236H400M385 236V350"/>
+
+        <rect class="paper-shadow" x="222" y="53" width="150" height="72" rx="4"/>
+        <rect class="shape M" x="220" y="50" width="150" height="72" rx="4"/>
+        <text class="name" x="295" y="72">Karel</text><text class="name" x="295" y="90">Vzorný</text><text class="years" x="295" y="110">1931 – 2004</text>
+
+        <rect class="paper-shadow" x="402" y="53" width="150" height="72" rx="24"/>
+        <rect class="shape F" x="400" y="50" width="150" height="72" rx="24"/>
+        <text class="name" x="475" y="72">Marie</text><text class="name" x="475" y="90">Vzorná</text><text class="years" x="475" y="110">* asi 1935</text>
+
+        <rect class="paper-shadow" x="32" y="203" width="150" height="72" rx="4"/>
+        <rect class="shape M" x="30" y="200" width="150" height="72" rx="4"/>
+        <text class="name" x="105" y="222">Jan</text><text class="name" x="105" y="240">Vzorný</text><text class="years" x="105" y="260">* 1958</text>
+
+        <rect class="paper-shadow" x="222" y="203" width="150" height="72" rx="24"/>
+        <rect class="shape F" x="220" y="200" width="150" height="72" rx="24"/>
+        <text class="name" x="295" y="222">Eva</text><text class="name" x="295" y="240">Příkladná</text><text class="years" x="295" y="260">* 1961</text>
+        <rect class="selection" x="214" y="194" width="162" height="84" rx="28"/>
+
+        <rect class="paper-shadow" x="402" y="203" width="150" height="72" rx="4"/>
+        <rect class="shape M" x="400" y="200" width="150" height="72" rx="4"/>
+        <text class="name" x="475" y="222">Petr</text><text class="name" x="475" y="240">Příkladný</text><text class="years" x="475" y="260">* 1959</text>
+
+        <polygon class="paper-shadow" points="606,203 728,203 742,217 742,261 728,275 606,275 592,261 592,217"/>
+        <polygon class="shape U" points="604,200 726,200 740,214 740,258 726,272 604,272 590,258 590,214"/>
+        <text class="name" x="665" y="222">Alex</text><text class="name" x="665" y="240">Smyšlený</text><text class="years" x="665" y="260">* 1966</text>
+
+        <rect class="paper-shadow" x="312" y="353" width="150" height="72" rx="4"/>
+        <rect class="shape M" x="310" y="350" width="150" height="72" rx="4"/>
+        <text class="name" x="385" y="372">Ota</text><text class="name" x="385" y="390">Příkladný</text><text class="years" x="385" y="410">* 1987</text>
+      </svg>
+      <div class="panel">
+        <div class="panel-bar"><span class="btn">Zavřít detail</span></div>
+        <div class="panel-body">
+          <h4>Eva Příkladná</h4>
+          <div class="actions"><span class="btn">Upravit</span><span class="btn danger">Smazat</span></div>
+          <dl>
+            <dt>Pohlaví</dt><dd>žena</dd>
+            <dt>Narození</dt><dd>14. 3. 1961, Vzorov</dd>
+            <dt>Povolání</dt><dd>knihovnice</dd>
+          </dl>
+          <h5>Rodiče</h5>
+          <div class="note">biologičtí</div>
+          <div class="row"><span class="person-link">Karel Vzorný <small>1931 – 2004</small></span><span class="btn small symbol">×</span></div>
+          <div class="row"><span class="person-link">Marie Vzorná <small>* asi 1935</small></span><span class="btn small symbol">×</span></div>
+          <div class="row"><span class="btn small">Změnit na adoptivní</span></div>
+          <div class="row"><span class="btn off">Přidat rodiče</span></div>
+          <div class="note">Osoba už má dva biologické rodiče.</div>
+          <h5>Partneři</h5>
+          <div class="row"><span class="person-link">Petr Příkladný <small>* 1959</small></span><span class="btn small symbol off">×</span><span class="note">sňatek 6. 9. 1986</span></div>
+          <div class="row"><span class="btn small">Upravit sňatek</span></div>
+          <div class="row"><span class="btn">Přidat partnera</span></div>
+          <h5>Děti</h5>
+          <div class="note">Druhý rodič: Petr Příkladný</div>
+          <div class="row"><span class="person-link">Ota Příkladný <small>* 1987</small></span><span class="btn small symbol">×</span></div>
+          <div class="row"><span class="btn">Přidat dítě</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>2. Formuláře a dialogy</h2>
+<div class="two">
+  <div class="backdrop">
+    <div class="dialog">
+      <h4>Upravit osobu</h4>
+      <label>Jméno</label><span class="field wide focused">Eva</span>
+      <label>Příjmení</label><span class="field wide">Příkladná</span>
+      <p class="note">Vyplňte jméno nebo příjmení.</p>
+      <label>Pohlaví</label><span class="field wide select">žena</span>
+      <fieldset><legend>Narození</legend>
+        <label>datum<span class="field wide">14. 3. 1961</span></label>
+        <label>místo<span class="field wide">Vzorov</span></label>
+      </fieldset>
+      <p class="note">např. 2. 4. 1915, 5/1921, 1921, asi 1890</p>
+      <p class="error-text">Změny nelze uložit: osoba musí mít jméno nebo příjmení.</p>
+      <div class="buttons"><span class="btn primary">Uložit změny</span><span class="btn">Zrušit</span></div>
+    </div>
+  </div>
+  <div class="backdrop">
+    <div class="dialog">
+      <h4>Nastavit heslo</h4>
+      <p>Zapomenuté heslo nejde obnovit: bez něj soubor nikdo neotevře.</p>
+      <label>Heslo</label><span class="field wide">••••••••</span>
+      <label>Heslo znovu</label><span class="field wide">•••••••</span>
+      <p class="note">☐ Zobrazit heslo</p>
+      <p class="error-text">Hesla se neshodují.</p>
+      <div class="buttons"><span class="btn primary">Uložit soubor</span><span class="btn">Zrušit</span></div>
+    </div>
+  </div>
+</div>
+
+<h2>3. Hlášení, hledání a stavy</h2>
+<div class="two">
+  <div class="stack">
+    <div class="toast"><span>Soubor se nepodařilo otevřít. Soubor není platný JSON.</span><span class="btn">Zavřít hlášení</span></div>
+    <div><span class="unsaved">Neuložené změny</span></div>
+    <div class="note">Strom se připravuje…</div>
+    <div class="error-text">Strom se nepodařilo zobrazit.</div>
+    <div class="row">
+      <span class="btn primary">Hlavní akce</span><span class="btn">Běžné tlačítko</span><span class="btn danger">Mazání</span><span class="btn off">Nedostupné</span><span class="btn focused">S fokusem</span>
+    </div>
+  </div>
+  <div class="stack">
+    <div>Hledat osobu <span class="field focused">vzor</span></div>
+    <div class="popup">
+      <div class="on">Jan Vzorný * 1958, Vzorov</div>
+      <div>Karel Vzorný 1931 – 2004, Vzorov</div>
+      <div>Marie Vzorná * asi 1935</div>
+      <p class="note">Nalezeno 24 osob, zobrazeno prvních 20. Upřesněte hledání.</p>
+    </div>
+  </div>
+</div>
+
+<h2>4. Paleta barev</h2>
+<div class="frame swatches">
+  <div class="swatch"><i style="background:#f5f3ec"></i><div><b>Papír (stránka)</b>#f5f3ec</div></div>
+  <div class="swatch"><i style="background:#fcfbf7"></i><div><b>Panel a dialog</b>#fcfbf7</div></div>
+  <div class="swatch"><i style="background:#fffefa"></i><div><b>Plocha stromu</b>#fffefa</div></div>
+  <div class="swatch"><i style="background:#29261f"></i><div><b>Text</b>#29261f</div></div>
+  <div class="swatch"><i style="background:#5f5a4e"></i><div><b>Vedlejší text</b>#5f5a4e</div></div>
+  <div class="swatch"><i style="background:#ded9cb"></i><div><b>Dělicí linky</b>#ded9cb</div></div>
+  <div class="swatch"><i style="background:#8a8472"></i><div><b>Obrys ovládacích prvků</b>#8a8472</div></div>
+  <div class="swatch"><i style="background:#a8492a"></i><div><b>Zvýraznění (cihlová)</b>#a8492a</div></div>
+  <div class="swatch"><i style="background:#f6e5dc"></i><div><b>Zvýraznění – podklad</b>#f6e5dc</div></div>
+  <div class="swatch"><i style="background:#2563b0"></i><div><b>Fokus klávesnice</b>#2563b0</div></div>
+  <div class="swatch"><i style="background:#9e1b32"></i><div><b>Chyba a mazání</b>#9e1b32</div></div>
+  <div class="swatch"><i style="background:#6b6455"></i><div><b>Čáry stromu</b>#6b6455</div></div>
+  <div class="swatch"><i style="background:#e4ecf3;border-bottom:4px solid #35597d"></i><div><b>Karta: muž</b>#e4ecf3 / #35597d</div></div>
+  <div class="swatch"><i style="background:#faefd6;border-bottom:4px solid #8a5f12"></i><div><b>Karta: žena</b>#faefd6 / #8a5f12</div></div>
+  <div class="swatch"><i style="background:#eceae3;border-bottom:4px solid #6b665a"></i><div><b>Karta: neuvedeno</b>#eceae3 / #6b665a</div></div>
+</div>
+
+<h2>B1. Barevnost karet osob</h2>
+<div class="variants">
+  <div class="variant"><strong><em>A (doporučeno)</em> – jemně tónovaná výplň a obrys</strong>
+    <svg viewBox="0 0 500 90" width="500">
+      <rect class="shape M" x="8" y="8" width="150" height="72" rx="4"/><text class="name" x="83" y="40">Jan Vzorný</text><text class="years" x="83" y="62">* 1958</text>
+      <rect class="shape F" x="174" y="8" width="150" height="72" rx="24"/><text class="name" x="249" y="40">Eva Vzorná</text><text class="years" x="249" y="62">* 1961</text>
+      <polygon class="shape U" points="354,8 476,8 490,22 490,66 476,80 354,80 340,66 340,22"/><text class="name" x="415" y="40">Alex Smyšlený</text><text class="years" x="415" y="62">* 1966</text>
+    </svg>
+  </div>
+  <div class="variant flat-white"><strong><em>B</em> – bílé karty, barevný jen obrys</strong>
+    <svg viewBox="0 0 500 90" width="500">
+      <rect class="shape M" x="8" y="8" width="150" height="72" rx="4"/><text class="name" x="83" y="40">Jan Vzorný</text><text class="years" x="83" y="62">* 1958</text>
+      <rect class="shape F" x="174" y="8" width="150" height="72" rx="24"/><text class="name" x="249" y="40">Eva Vzorná</text><text class="years" x="249" y="62">* 1961</text>
+      <polygon class="shape U" points="354,8 476,8 490,22 490,66 476,80 354,80 340,66 340,22"/><text class="name" x="415" y="40">Alex Smyšlený</text><text class="years" x="415" y="62">* 1966</text>
+    </svg>
+  </div>
+  <div class="variant mono"><strong><em>C</em> – bez barev, pohlaví jen tvarem</strong>
+    <svg viewBox="0 0 500 90" width="500">
+      <rect class="shape M" x="8" y="8" width="150" height="72" rx="4"/><text class="name" x="83" y="40">Jan Vzorný</text><text class="years" x="83" y="62">* 1958</text>
+      <rect class="shape F" x="174" y="8" width="150" height="72" rx="24"/><text class="name" x="249" y="40">Eva Vzorná</text><text class="years" x="249" y="62">* 1961</text>
+      <polygon class="shape U" points="354,8 476,8 490,22 490,66 476,80 354,80 340,66 340,22"/><text class="name" x="415" y="40">Alex Smyšlený</text><text class="years" x="415" y="62">* 1966</text>
+    </svg>
+  </div>
+</div>
+
+<h2>B2. Barva zvýraznění</h2>
+<div class="variants">
+  <div class="variant"><strong><em>A (doporučeno)</em> – cihlová</strong>
+    <div class="row"><span class="btn primary">Uložit soubor</span><span class="btn">Otevřít soubor</span><span class="unsaved">Neuložené změny</span></div>
+    <svg viewBox="0 0 180 96" width="180"><rect class="shape F" x="15" y="12" width="150" height="72" rx="24"/><rect class="selection" x="9" y="6" width="162" height="84" rx="28"/><text class="name" x="90" y="53">Eva Vzorná</text></svg>
+  </div>
+  <div class="variant green"><strong><em>B</em> – zelená (jako dnešní ikona)</strong>
+    <div class="row"><span class="btn primary">Uložit soubor</span><span class="btn">Otevřít soubor</span><span class="unsaved">Neuložené změny</span></div>
+    <svg viewBox="0 0 180 96" width="180"><rect class="shape F" x="15" y="12" width="150" height="72" rx="24"/><rect class="selection" x="9" y="6" width="162" height="84" rx="28"/><text class="name" x="90" y="53">Eva Vzorná</text></svg>
+  </div>
+  <div class="variant blue"><strong><em>C</em> – modrá</strong>
+    <div class="row"><span class="btn primary">Uložit soubor</span><span class="btn">Otevřít soubor</span><span class="unsaved">Neuložené změny</span></div>
+    <svg viewBox="0 0 180 96" width="180"><rect class="shape F" x="15" y="12" width="150" height="72" rx="24"/><rect class="selection" x="9" y="6" width="162" height="84" rx="28"/><text class="name" x="90" y="53">Eva Vzorná</text></svg>
+  </div>
+</div>
+
+<h2>B3. Patkové písmo</h2>
+<div class="variants">
+  <div class="variant"><strong><em>A (doporučeno)</em> – patkové nadpisy, karty bezpatkové</strong>
+    <div class="dialog"><h4>Eva Příkladná</h4>Narození 14. 3. 1961, Vzorov</div>
+    <svg viewBox="0 0 166 88" width="166"><rect class="shape F" x="8" y="8" width="150" height="72" rx="24"/><text class="name" x="83" y="40">Eva</text><text class="name" x="83" y="58">Příkladná</text></svg>
+  </div>
+  <div class="variant serif-cards"><strong><em>B</em> – patkové i na kartách</strong>
+    <div class="dialog"><h4>Eva Příkladná</h4>Narození 14. 3. 1961, Vzorov</div>
+    <svg viewBox="0 0 166 88" width="166"><rect class="shape F" x="8" y="8" width="150" height="72" rx="24"/><text class="name" x="83" y="40">Eva</text><text class="name" x="83" y="58">Příkladná</text></svg>
+  </div>
+  <div class="variant sans-heads"><strong><em>C</em> – všude bezpatkové</strong>
+    <div class="dialog"><h4>Eva Příkladná</h4>Narození 14. 3. 1961, Vzorov</div>
+    <svg viewBox="0 0 166 88" width="166"><rect class="shape F" x="8" y="8" width="150" height="72" rx="24"/><text class="name" x="83" y="40">Eva</text><text class="name" x="83" y="58">Příkladná</text></svg>
+  </div>
+</div>
+
+<h2>B4. Uspořádání lišt v této první části</h2>
+<div class="variants">
+  <div class="variant"><strong><em>A (doporučeno)</em> – tlačítka zůstávají na svých místech, jen se seskupí a odliší</strong>
+    <div class="mini">
+      <div class="mini-bar"><span class="btn">Nový</span><span class="btn">Otevřít</span><span class="btn primary">Uložit</span><span class="btn quiet">Bez šifrování</span><span class="sep"></span><span class="btn">Přidat osobu</span></div>
+      <div class="mini-bar"><span class="field">Hledat osobu</span><span class="btn">Přiblížit</span><span class="btn">Oddálit</span><span class="btn">Celý strom</span></div>
+      <div class="mini-stage"></div>
+    </div>
+  </div>
+  <div class="variant"><strong><em>B</em> – jedna horní lišta, přiblížení plave v rohu plochy</strong>
+    <div class="mini">
+      <div class="mini-bar"><span class="btn">Nový</span><span class="btn">Otevřít</span><span class="btn primary">Uložit</span><span class="btn quiet">Bez šifrování</span><span class="btn">Přidat osobu</span><span class="field">Hledat osobu</span></div>
+      <div class="mini-stage" style="height:178px"><div class="float"><span class="btn small">+</span><span class="btn small">−</span><span class="btn small">celý</span></div></div>
+    </div>
+  </div>
+</div>
+<p class="note">Popisky v obrázcích B4 jsou zkrácené jen kvůli místu. V aplikaci se texty tlačítek nemění.</p>
+
+<h2>B5. Tmavý režim</h2>
+<div class="variants">
+  <div class="variant"><strong><em>A (doporučeno)</em> – jen světlý vzhled</strong>
+    <div class="row"><span class="btn primary">Uložit soubor</span><span class="btn">Otevřít soubor</span></div>
+    <svg viewBox="0 0 340 90" width="340"><rect class="shape M" x="8" y="8" width="150" height="72" rx="4"/><text class="name" x="83" y="50">Jan Vzorný</text><rect class="shape F" x="182" y="8" width="150" height="72" rx="24"/><text class="name" x="257" y="50">Eva Vzorná</text></svg>
+  </div>
+  <div class="variant dark"><strong><em>B</em> – navíc tmavý podle nastavení systému</strong>
+    <div class="row"><span class="btn primary">Uložit soubor</span><span class="btn">Otevřít soubor</span></div>
+    <svg viewBox="0 0 340 90" width="340"><rect class="shape M" x="8" y="8" width="150" height="72" rx="4"/><text class="name" x="83" y="50">Jan Vzorný</text><rect class="shape F" x="182" y="8" width="150" height="72" rx="24"/><text class="name" x="257" y="50">Eva Vzorná</text></svg>
+  </div>
+</div>
+
+<h2>B6. Síla „papírového“ dojmu</h2>
+<div class="variants">
+  <div class="variant"><strong><em>A (doporučeno)</em> – teplé hladké plochy a jemné stíny</strong>
+    <div class="mini-stage"></div>
+  </div>
+  <div class="variant"><strong><em>B</em> – navíc tečkovaný „čtverečkovaný“ podklad stromu</strong>
+    <div class="mini-stage dots"></div>
+  </div>
+</div>
+
+<h2>B7. Potvrzovací dotazy (smazání, zahození změn…)</h2>
+<div class="variants">
+  <div class="variant"><strong><em>A (doporučeno)</em> – v této části zůstanou okna prohlížeče</strong>
+    <div class="system-box">Smazat osobu „Eva Příkladná“? Odstraní se i její vazby na ostatní osoby. Smazání nejde vrátit.<div class="b"><span>OK</span><span>Zrušit</span></div></div>
+    <p class="note">Vzhled určuje prohlížeč, ukázka je jen přibližná.</p>
+  </div>
+  <div class="variant"><strong><em>B</em> – vlastní dialogy v novém vzhledu už teď</strong>
+    <div class="dialog" style="border:1px solid var(--rule)"><h4>Smazat osobu?</h4>Eva Příkladná. Odstraní se i její vazby na ostatní osoby. Smazání nejde vrátit.<div class="buttons"><span class="btn danger">Smazat</span><span class="btn">Zrušit</span></div></div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
