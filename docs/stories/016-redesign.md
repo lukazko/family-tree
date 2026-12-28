@@ -243,4 +243,9 @@ Lint bez varování, typecheck, 682 testů (52 souborů) a build prošly. Posouz
 8. **Ve Firefoxu** (automaticky ověřeno jen zčásti): body 3 a 5 ovládat klávesnicí (Enter, mezerník, Escape, i držené), zkontrolovat rámeček fokusu a varování při zavření záložky.
 
 ## Rozhodnutí uživatele
-(schváleno / vráceno + připomínky, datum)
+**2026-12-28: vráceno k přepracování.** Následující body mají přednost před dřívějším zněním story a návrhu (B2, AC1, AC4, AC6):
+- R1: tlačítka v hlavním ovládacím panelu (obě lišty) mají jednoduché ikonky; popisky zůstávají. Ikonky jsou vlastní inline SVG v kódu, skryté před čtečkou, bez nové závislosti a cizích zdrojů.
+- R2: hlavní barva aplikace je zelená místo cihlové (varianta B2-B v návrhu), včetně ikony aplikace. Chyby a mazání zůstávají tmavě červené.
+- R3: křížek pro odebrání vazby je součástí bubliny se jménem příbuzného (jedna bublina, uvnitř jméno a křížek, každý zvlášť ovladatelný myší i klávesnicí; popisky a pořadí Tab beze změny).
+- R4: vykreslený rodokmen dostane nový vzhled (moderní, svěží, nádech papíru). Variantu uživatel teprve vybere, do té doby se strom nemění.
+- Závada od testera (AC8): detail má 330 px místo 352 px, protože `font-size: 15px` na `:root` zmenšil `rem`. Dialogy a pole hledání jsou ze stejné příčiny užší než v návrhu.
