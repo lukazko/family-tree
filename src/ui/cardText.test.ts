@@ -17,6 +17,11 @@ describe('cardLine', () => {
     expect(kept('a')).toBeLessThan(kept('l'))
   })
 
+  // Quadratic cutting of a name of this length would run far over the time limit of a test.
+  it('cuts a very long name quickly', () => {
+    expect(cardLine('a'.repeat(1_000_000), 15)).toBe(`${'a'.repeat(14)}…`)
+  })
+
   it('never cuts a surrogate pair in half', () => {
     expect(cardLine('😀'.repeat(30), 10)).toBe(`${'😀'.repeat(9)}…`)
   })

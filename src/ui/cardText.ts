@@ -6,14 +6,19 @@ const widthOf = (character: string) => {
   return /[ijlí .,'-]/.test(character) ? 0.6 : 1
 }
 
-const total = (characters: string[]) => characters.reduce((sum, character) => sum + widthOf(character), 0)
-
 /** Cuts a name to the given number of average letters, so that it does not run out of its card. */
 export function cardLine(text: string, width: number): string {
-  // By code points, so that a surrogate pair is never cut in half.
-  const characters = Array.from(text)
-  if (total(characters) <= width) return text
-  // One letter of room is left for the ellipsis.
-  while (total(characters) > width - 1) characters.pop()
-  return `${characters.join('').trimEnd()}…`
+  let total = 0
+  let end = 0
+  let kept = 0
+  // One pass which stops as soon as the name is too long: a name from a file has no length limit.
+  // A string is iterated by code points, so that a surrogate pair is never cut in half.
+  for (const character of text) {
+    total += widthOf(character)
+    if (total > width) return `${text.slice(0, kept).trimEnd()}…`
+    end += character.length
+    // One letter of room is left for the ellipsis.
+    if (total <= width - 1) kept = end
+  }
+  return text
 }
