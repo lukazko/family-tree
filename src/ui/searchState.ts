@@ -13,6 +13,9 @@ export const typed = (query: string): SearchState => ({ query, open: true, activ
 export const entered = (state: SearchState): SearchState => ({ ...state, open: true })
 export const left = (state: SearchState): SearchState => ({ ...state, open: false })
 
+/** Height left for the popup between its top edge and the bottom of the window. */
+export const popupHeight = (windowHeight: number, top: number): number => Math.max(0, Math.floor(windowHeight - top))
+
 export interface KeyResult {
   state: SearchState
   /** Position of the chosen result. */

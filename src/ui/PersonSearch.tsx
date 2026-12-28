@@ -1,9 +1,9 @@
 // The field "find a person" with its results. The text lives only here, in memory.
-import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { createSearch } from '../model/search'
 import type { FamilyData } from '../model/types'
 import { personChoices, type PersonChoice } from './personChoices'
-import { emptySearch, entered, left, searchKey, typed } from './searchState'
+import { emptySearch, entered, left, popupHeight, searchKey, typed } from './searchState'
 import { strings } from './strings'
 
 const text = strings.search
@@ -23,10 +23,23 @@ export function SearchPopup({ listId, found, active, onChoose }: PopupProps) {
   const results = found?.slice(0, MAX_RESULTS) ?? []
   const message =
     found && (found.length === 0 ? text.none : found.length > MAX_RESULTS && text.more(found.length, MAX_RESULTS))
+  // A popup reaching below the window would give the page a scrollbar, which resizes the stage.
+  const popup = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const fit = () => {
+      const element = popup.current!
+      const { top } = element.getBoundingClientRect()
+      element.style.maxHeight = `${popupHeight(document.documentElement.clientHeight, top)}px`
+    }
+    fit()
+    // Also moves the field: the toolbar wraps differently.
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  })
   return (
     // The focus stays in the field while the popup is clicked or scrolled.
-    <div className="search-popup" onMouseDown={(event) => event.preventDefault()}>
-      {/* A scrollable list would otherwise be a stop for the Tab key. */}
+    <div ref={popup} className="search-popup" tabIndex={-1} onMouseDown={(event) => event.preventDefault()}>
+      {/* A scrollable area would otherwise be a stop for the Tab key. */}
       <ul id={listId} role="listbox" aria-label={text.results} tabIndex={-1} hidden={results.length === 0}>
         {results.map(({ id, label }, index) => (
           <li

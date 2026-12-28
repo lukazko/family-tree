@@ -5,7 +5,7 @@ import { createSearch } from '../model/search'
 import type { FamilyData } from '../model/types'
 import { personChoices } from './personChoices'
 import { MAX_RESULTS, PersonSearch, SearchPopup } from './PersonSearch'
-import { emptySearch, entered, left, searchKey, typed } from './searchState'
+import { emptySearch, entered, left, popupHeight, searchKey, typed } from './searchState'
 import { addedShown, editedShown, initialShown, openedShown } from './shown'
 import { strings } from './strings'
 
@@ -147,5 +147,12 @@ describe('searchKey', () => {
   it('shows the results again after returning or typing (AC9)', () => {
     expect(entered(left(state))).toEqual(state)
     expect(typed('ab')).toEqual({ query: 'ab', open: true, active: 0 })
+  })
+})
+
+describe('popupHeight', () => {
+  it('ends at the bottom of the window, also a low one', () => {
+    expect(popupHeight(700, 250.4)).toBe(449)
+    expect(popupHeight(200, 250)).toBe(0)
   })
 })
