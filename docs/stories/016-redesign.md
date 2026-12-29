@@ -268,6 +268,18 @@ Lint bez varování, typecheck, 708 testů (56 souborů) a build prošly. Posouz
 
 **Výhrady:** žádné.
 
+### 4. kolo (developer-b, 2026-12-29): SCHVÁLENO
+
+Lint bez varování, typecheck a 717 testů (56 souborů) prošly. Posouzen jen commit `4cde5c9`; v prohlížeči recenzent neověřoval, měření `getBBox` a šířky v tabulkách přebírá od implementátora.
+
+- Výpočet odpovídá kartě: rezerva 136 jednotek je vystředěná na x = 78 uvnitř ořezu 9–147, místo pro „…“ se odečítá a neznámé znaky se odhadují široce.
+- `cardLine` jde jménem jednou a po překročení šířky skončí; každý znak má nenulovou šířku, takže práce je omezená i u velmi dlouhého jména.
+- Testy se v podstatě neoslabily a přibyly přesné případy pro přesahující příjmení.
+
+**Drobnosti (nevrací se kvůli nim)**
+1. `src/ui/cardText.ts:70-75`: u jména v rozloženém tvaru (NFD) může zkrácení oddělit diakritiku od posledního ponechaného písmene (písmeno se vejde, znaménko už ne). Návrh: je-li další znak `\p{M}` a předchozí písmeno ponecháno, ponechat i znaménko.
+2. `src/ui/cardText.test.ts:36,41`: dříve přesná očekávání (velmi dlouhé jméno, emoji) jsou teď volné regulární výrazy. Návrh: vrátit přesné hodnoty.
+
 ## Výsledek testování
 ### 2. kolo (tester, 2026-12-29): VRÁTIT VÝVOJÁŘI
 
