@@ -263,6 +263,39 @@ Lint bez varování, typecheck, 708 testů (56 souborů) a build prošly. Posouz
 **Výhrady:** žádné.
 
 ## Výsledek testování
+### 2. kolo (tester, 2026-12-29): VRÁTIT VÝVOJÁŘI
+
+**Automatické kontroly:** lint bez varování, typecheck, 708 testů (56 souborů), build prošly. Nové testy nepřibyly.
+**Prohlížeč:** sestavená aplikace, headless Edge 1280 × 720 a 800 × 600. Konzole bez chyb a porušení CSP (jen doporučení k poli hesla mimo `<form>`), v síti jen soubory aplikace (a vnitřní `data:` ikona Edge pro zobrazení hesla). Ověřeny jen body dotčené vrácením; ostatní verdikty z 1. kola platí.
+
+| Bod | Verdikt | Důkaz |
+|---|---|---|
+| AC4 (ve znění R5) | SPLNĚNO | `story016.acceptance.test.tsx`; v obou oknech všechna tlačítka viditelná, popisky a pořadí beze změny, „Přidat osobu“ první v druhém řádku. |
+| AC5 (ve znění R4) | **NESPLNĚNO** | Některá příjmení přesahují kartu a jsou oříznutá z obou stran, viz závada 1. Značky muž / žena / neuvedeno se liší tvarem. |
+| AC6 (ve znění R4) | SPLNĚNO | `model/layout.ts` beze změny, úprava data sňatku nezměnila polohu karet ani čáry; adopce přerušovaná, legenda odpovídá. |
+| AC7 | SPLNĚNO | Zelený rámeček je vidět zblízka i po „Zobrazit celý strom“ (98 osob). |
+| AC8 | SPLNĚNO | `.person-panel` 352 px v obou oknech (dialog 448 px, pole hledání 224 px), bez vodorovného posuvníku, obsah se posouvá v panelu. |
+| AC10 | SPLNĚNO | Hlášení s pruhem a textem nepohne plochou stromu; seznam hledání se zvýrazněnou položkou. |
+| AC11 | SPLNĚNO | Tab na stránce a v detailu (jméno, pak „×“); každý prvek s fokusem má obrys 3 px, v bublině uvnitř a nezakrývá druhé tlačítko. |
+| AC12 | SPLNĚNO | Výpočet z barev: text nejméně 5,59 : 1, obrysy tlačítek a polí nejméně 3,36 : 1, fokus 5,42 : 1, výběr 7,44 : 1, čáry 5,15 : 1. |
+| AC13 | SPLNĚNO | 1280 × 720 i 800 × 600 s detailem, dlouhým názvem souboru a hlášením: stránka bez posuvníku, tlačítka neuříznutá a nepřekrývají se. |
+| R1, R6 | SPLNĚNO | Ikonky v obou lištách a v detailu, popisky zůstávají; testy ikonek. |
+| R2 | SPLNĚNO | Zelená v hlavním tlačítku, rámečku výběru, kroužcích a ikoně (`favicon.svg`); mazání a chyby tmavě červené. |
+| R3 | SPLNĚNO | Jméno a „×“ v jedné bublině, každé zvlášť myší i Tab; „×“ otevře dotaz, po Escape se fokus vrátí na něj, jméno otevře detail příbuzného. |
+| R4 | **NESPLNĚNO** (jen závada 1) | Jinak odpovídá variantě A: lístky se stínem a proužkem, patkové příjmení, značka v rohu, zaoblená kolena, tečky; žádný CSS `filter`. |
+| R5 | SPLNĚNO | „Přidat osobu“ před hledáním, oddělené čarou; Enter otevře formulář, Escape vrátí fokus. Seznam hledání celý v okně i v 800 × 600. |
+| R7 | SPLNĚNO | Dvojice bez data (Adam a Tereza) má jen čáru. Smazání data kroužky odebralo (28 → 27), rok, „asi 1950“ i celé datum je vrátily bez nového rozložení. |
+
+**Regrese:** uložení bez šifrování a znovuotevření (98 osob), zašifrované uložení (bez jmen v čitelné podobě), špatné heslo i upravený soubor odmítnuty, správné heslo otevře.
+
+**Závady**
+1. **Příjmení na kartě přesahuje okraj a je oříznuté (AC5, R4).** Odhad šířky v `ui/cardText.ts` je pro patkové tučné písmo 16,5 px malý, hlavně u velkých písmen.
+   - Kroky: otevřít soubor s osobou s příjmením „NOVOTNÁ-HORÁKOVÁ“ nebo „Holubová-Bohuslavová“ a přiblížit její kartu.
+   - Očekáváno: zkrácené jméno celé uvnitř karty.
+   - Skutečnost: text zabírá 1,6 až 154,4 (resp. 5,6 až 150,4) z viditelných 9 až 147 jednotek; u „NOVOTNÁ-HOR…“ je zřetelně uříznuté první písmeno i tečky.
+
+**Neověřeno:** Firefox, Chrome samotný, varování při zavření záložky (od 1. kola beze změny kódu).
+
 ### 1. kolo (tester, 2026-12-28): VRÁTIT VÝVOJÁŘI
 
 **Automatické kontroly:** lint bez varování, typecheck, build prošly; testy 682 (52 souborů), po doplnění `ui/story016.acceptance.test.tsx` 684 (53 souborů).
@@ -303,16 +336,15 @@ Lint bez varování, typecheck, 708 testů (56 souborů) a build prošly. Posouz
 - Nenápadné tlačítko nemá odezvu na najetí myší (nález recenze, potvrzen z CSS).
 
 ## Návod pro uživatelský test
-(Po opravě závady 1.) Spustit `npm run build` a `npm run preview`, otevřít http://localhost:4173 a vedle `docs/design/016-mockup.html`.
+(Po opravě závady 1 z 2. kola.) Spustit `npm run build` a `npm run preview`, otevřít http://localhost:4173; vzhled stromu srovnat s variantou A v `docs/design/016-tree-mockup.html`.
 
-1. Prohlédnout hlavní obrazovku, detail osoby a „Zobrazit celý strom“: líbí se barvy, písmo, karty a rámeček vybrané osoby?
-2. Projít formuláře (přidat, upravit, rodič, sňatek) a „Uložit soubor“ s heslem; soubor znovu otevřít.
-3. „Smazat“: dotaz má fokus na „Zrušit“; Enter nic nesmaže. Potom potvrdit „Smazat“.
-4. U partnerství bez společných dětí zkusit zrušení: tlačítka „Zrušit partnerství“ a „Ponechat“.
-5. Ve formuláři něco napsat a stisknout Escape: dotaz nad formulářem, „Zrušit“ vrátí rozepsané.
-6. S neuloženou změnou zkusit „Nový rodokmen“, „Uložit bez šifrování“ a zavření záložky.
-7. Zmenšit okno na 800 × 600.
-8. **Ve Firefoxu** (automaticky ověřeno jen zčásti): body 3 a 5 ovládat klávesnicí (Enter, mezerník, Escape, i držené), zkontrolovat rámeček fokusu a varování při zavření záložky.
+1. Hlavní obrazovka: ikonky, zelená barva, „Přidat osobu“ vlevo v druhém řádku.
+2. „Zobrazit celý strom“, přiblížit a posouvat: lístky, čáry, tečkovaný podklad, rámeček vybrané osoby, dlouhá jména uvnitř karet.
+3. Detail osoby: ikonky tlačítek, bubliny se jménem a „×“ (myší i Tab).
+4. „Upravit sňatek“: smazat datum (kroužky zmizí), vyplnit (objeví se).
+5. „Smazat“ a zrušit dotaz; uložit soubor s heslem a znovu otevřít.
+6. Zmenšit okno na 800 × 600, zkusit hledání.
+7. Ve Firefoxu (automaticky neověřeno): body 2 a 3, v dotazu Enter a Escape, varování při zavření záložky.
 
 ## Rozhodnutí uživatele
 **2026-12-28: vráceno k přepracování.** Následující body mají přednost před dřívějším zněním story a návrhu (B2, AC1, AC4, AC6):
