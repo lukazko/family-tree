@@ -39,7 +39,7 @@ describe('TreeDrawing', () => {
 
   it('shortens a long name and keeps it whole in the tooltip', () => {
     expect(html).toContain('<title>Alžběta Kristýna Magdaléna Vzorná-Dlouhojmenná</title>')
-    expect(html).toContain('Alžběta Kristýna…')
+    expect(html).toContain('Alžběta Kristýna M…')
   })
 
   it('dashes the adoptive lines only', () => {

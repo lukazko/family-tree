@@ -6,9 +6,6 @@ import { cardLine } from './cardText'
 import { linkPath } from './linkPath'
 import { strings } from './strings'
 
-// The last name is set in a wider type, so less of it fits.
-const MAX_FIRST_LINE = 17
-const MAX_LAST_LINE = 15
 // Right of the middle of the card, because of the stripe on its left side.
 const TEXT_X = 78
 
@@ -40,7 +37,7 @@ function PersonCard({ person, x, y, clipId }: { person: Person; x: number; y: nu
           const last = Boolean(person.lastName) && i === names.length - 1
           return (
             <text key={i} className={last ? 'card-last' : 'card-first'} x={TEXT_X} y={firstLine + i * 19}>
-              {cardLine(line, last ? MAX_LAST_LINE : MAX_FIRST_LINE)}
+              {cardLine(line, last ? 'last' : 'first')}
             </text>
           )
         })}

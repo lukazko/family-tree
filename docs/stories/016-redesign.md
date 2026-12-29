@@ -206,6 +206,12 @@ Vyzkoušet: v detailu osoby s partnerem bez data otevřít „Upravit sňatek“
 
 Vyzkoušet: čára partnerů a kmen k dětem končí u okraje kroužků; osoba s velmi dlouhým jménem se zobrazí bez zamrznutí.
 
+### Závada z 2. kola testu: text přesahoval kartu
+
+- `ui/cardText.ts` počítá šířku z tabulek změřených v Edge (patkové: Palatino Linotype, Cambria, Georgia, Times New Roman; bezpatkové: Segoe UI, Arial) a z viditelné šířky karty (136 jednotek). Písmeno s diakritikou má šířku základního písmene, neznámé znaky se odhadují široce. Průchod zůstává lineární, bez style atributů.
+- Ověřeno `getBBox` v headless Edge na 281 řádcích (všechna uvedená písma, verzálky, široké znaky, diakritika, cyrilice, emoji, roky): vše uvnitř 9–147 jednotek. Písma jiných systémů (Iowan, Roboto, DejaVu) změřena nebyla.
+- Vyzkoušet: osoby s příjmením „NOVOTNÁ-HORÁKOVÁ“ a „Holubová-Bohuslavová“; karta ukáže zkrácený tvar celý, bublina plné jméno.
+
 ## Recenze
 ### 1. kolo (developer-b, 2026-12-28): SCHVÁLENO
 
