@@ -281,6 +281,15 @@ Lint bez varování, typecheck a 717 testů (56 souborů) prošly. Posouzen jen 
 2. `src/ui/cardText.test.ts:36,41`: dříve přesná očekávání (velmi dlouhé jméno, emoji) jsou teď volné regulární výrazy. Návrh: vrátit přesné hodnoty.
 
 ## Výsledek testování
+### 3. kolo (tester, 2026-12-29): PROŠLO
+
+Ověřena jen závada 1 z 2. kola (commit `4cde5c9`); ostatní verdikty z 1. a 2. kola platí. `npm test`: 717 testů (56 souborů) prošlo.
+
+| Bod | Verdikt | Důkaz |
+|---|---|---|
+| AC5 (ve znění R4) | SPLNĚNO | Sestavená aplikace, headless Edge 1280 × 720, `getBBox` všech textů karet: ukázka (292 řádků) v rozmezí 14,5 až 137,3 a zkušební strom („NOVOTNÁ-HORÁKOVÁ“, „Holubová-Bohuslavová“, široké verzálky, diakritika) 14,3 až 141,7 z viditelných 9 až 147 jednotek. Na snímku nic uříznutého, celé jméno je v bublině (`title`). Konzole bez hlášení, žádné požadavky mimo aplikaci. |
+| R4 | SPLNĚNO | Jediná závada (text přes okraj karty) je opravená. |
+
 ### 2. kolo (tester, 2026-12-29): VRÁTIT VÝVOJÁŘI
 
 **Automatické kontroly:** lint bez varování, typecheck, 708 testů (56 souborů), build prošly. Nové testy nepřibyly.
