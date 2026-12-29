@@ -1,6 +1,6 @@
 # Story 016 – Redesign, část 1: vizuální základ
 
-**Stav:** rozpracováno
+**Stav:** čeká na uživatele
 **Větev:** `story/016-redesign`
 **Implementátor / recenzent:** developer-a / developer-b
 **Návrh vzhledu:** [`docs/design/016-mockup.html`](../design/016-mockup.html) (otevřít dvojklikem v prohlížeči)

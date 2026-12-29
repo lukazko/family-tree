@@ -105,3 +105,8 @@ Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – 
 - **Kontext:** hosting na GitHub Pages, požadavek na zabezpečení dat při přenosu.
 - **Rozhodnutí:** žádný backend, data jen v lokálním souboru, šifrovaném heslem; CSP blokuje síťová spojení.
 - **Důsledky:** žádný přenos dat po síti; žádná společná úprava více lidmi; zapomenuté heslo = ztráta dat.
+
+## 2026-12-29 – Redesign (story 016)
+- **Kontext:** nový vzhled; první verzi uživatel při testu vrátil (barva, strom, ovládání).
+- **Rozhodnutí:** zelená hlavní barva, jen světlý vzhled; strom ve stylu „Listy papíru“ se značkou pohlaví v rohu a kroužky jen u dvojic s datem sňatku; vlastní dialogy místo `confirm`/`alert`; ikonky jako vlastní inline SVG bez závislosti. Šířku textu na kartě odhaduje aplikace z tabulek změřených šířek znaků.
+- **Důsledky:** dvojice bez data sňatku vypadá jako nesezdaná (stav vztahu se neukládá); na neověřených záložních písmech může velmi široký text přesáhnout a karta ho ořízne.
