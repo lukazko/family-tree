@@ -12,6 +12,8 @@ export interface Person {
   id: string
   firstName?: string
   lastName?: string
+  /** Family name at birth. */
+  birthSurname?: string
   sex?: Sex
   birth?: LifeEvent
   death?: LifeEvent

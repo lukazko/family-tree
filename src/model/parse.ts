@@ -103,6 +103,7 @@ function readPerson(value: unknown, index: number): Person {
     id: asId(object.id, place, 'id'),
     firstName: optionalText(object, 'firstName', place),
     lastName: optionalText(object, 'lastName', place),
+    birthSurname: optionalText(object, 'birthSurname', place),
     sex,
     birth: readEvent(object, 'birth', place),
     death: readEvent(object, 'death', place),

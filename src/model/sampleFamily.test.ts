@@ -93,6 +93,17 @@ describe('sample family', () => {
     expect(byId.get('ota')).toMatchObject({ firstName: 'Ota', lastName: '<b>Zkouška</b>' })
   })
 
+  it('has fictional birth surnames that repeat no last name (story 017)', () => {
+    const born = persons.filter((person) => person.birthSurname)
+    expect(born.filter((person) => person.sex === 'F').length).toBeGreaterThanOrEqual(3)
+    expect(born.filter((person) => person.sex === 'M').length).toBeGreaterThanOrEqual(1)
+    expect(born.some((person) => person.birthSurname!.includes('<'))).toBe(true)
+    const lastNames = persons.flatMap((person) => person.lastName ?? [])
+    for (const { birthSurname } of born) {
+      expect(lastNames.filter((lastName) => birthSurname!.includes(lastName))).toEqual([])
+    }
+  })
+
   it('carries the details added for story 003', () => {
     expect(byId.get('karel')).toMatchObject({
       birth: { date: '1913-07-21', place: 'Vzorov' },

@@ -102,6 +102,20 @@ describe('parseFamily', () => {
     })
   })
 
+  it('reads the birth surname and treats an empty one as missing (story 017)', () => {
+    const { persons } = dataOf(file([{ id: 'a', birthSurname: ' Modelová ' }, { id: 'b', birthSurname: '' }, { id: 'c' }]))
+
+    expect(persons).toStrictEqual([{ id: 'a', birthSurname: ' Modelová ' }, { id: 'b' }, { id: 'c' }])
+  })
+
+  it.each([5, null])('rejects the birth surname %s and names the person (story 017)', (birthSurname) => {
+    expect(errorOf(file([{ id: 'a', firstName: 'Jan', birthSurname }]))).toEqual({
+      code: 'structure',
+      place: { kind: 'person', position: 1, name: 'Jan' },
+      field: 'birthSurname',
+    })
+  })
+
   it('names the person that breaks a relationship rule', () => {
     const data = file(
       [{ id: 'a', firstName: 'Eva' }, { id: 'b' }],
@@ -156,7 +170,7 @@ describe('serializeFamily', () => {
         { id: 'u1', partners: ['c'], children: [] },
       ],
       persons: [
-        { notes: 'ř\ns <b>', occupation: 'o', death: { place: 'p', date: 'd' }, birth: { date: 'about 1890' }, sex: 'F', lastName: 'Ž', firstName: 'A', id: 'c' },
+        { notes: 'ř\ns <b>', occupation: 'o', death: { place: 'p', date: 'd' }, birth: { date: 'about 1890' }, sex: 'F', birthSurname: 'R', lastName: 'Ž', firstName: 'A', id: 'c' },
         { id: 'b' },
         { id: 'a' },
       ],
@@ -165,8 +179,8 @@ describe('serializeFamily', () => {
     const saved = serializeFamily(dataOf(full))
 
     expect(JSON.parse(saved)).toEqual(full)
-    expect([...saved.matchAll(/^ {6}"(\w+)"/gm)].map((match) => match[1]).slice(0, 8)).toEqual([
-      'id', 'firstName', 'lastName', 'sex', 'birth', 'death', 'occupation', 'notes',
+    expect([...saved.matchAll(/^ {6}"(\w+)"/gm)].map((match) => match[1]).slice(0, 9)).toEqual([
+      'id', 'firstName', 'lastName', 'birthSurname', 'sex', 'birth', 'death', 'occupation', 'notes',
     ])
   })
 })

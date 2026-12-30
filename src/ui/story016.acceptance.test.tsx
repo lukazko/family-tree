@@ -23,11 +23,11 @@ const render = (withPassword: boolean) =>
     />,
   )
 
-// The buttons, the hidden file field, the separator and the notice, in the order of the page.
+// The buttons, the hidden file field and the separator, in the order of the page.
 const parts = (html: string) =>
-  [...html.matchAll(/<button[^>]*>(?:<svg.*?<\/svg>)?([^<]*)<\/button>|<input[^>]*class="file-field"|<span class="separator"|<p>/g)].map(
+  [...html.matchAll(/<button[^>]*>(?:<svg.*?<\/svg>)?([^<]*)<\/button>|<input[^>]*class="file-field"|<span class="separator"/g)].map(
     ([match, label]) =>
-      label ?? (match.startsWith('<input') ? '[field]' : match === '<p>' ? '[notice]' : '[separator]'),
+      label ?? (match.startsWith('<input') ? '[field]' : '[separator]'),
   )
 
 describe('the file bar', () => {
@@ -39,9 +39,8 @@ describe('the file bar', () => {
       '[field]',
       strings.saveFile,
       ...(withPassword ? [strings.changePassword] : []),
-      // The style of the quiet button: the button right before the notice.
+      // The style of the quiet button: the last button.
       strings.savePlain,
-      '[notice]',
     ])
   })
 })

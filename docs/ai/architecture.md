@@ -1,6 +1,6 @@
 # Architektura a bezpečnost
 
-> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003), umí soubor otevřít a uložit jako nešifrovaný JSON (004), založit nový rodokmen a přidat osobu bez vztahů (005), osobu upravit a smazat a z detailu jí přidat rodiče, partnera nebo dítě (006), existující vazby rušit, upravit datum sňatku a typ dítěte (014) a propojit dvě osoby, které už ve stromu jsou (015). Soubor se ukládá zašifrovaný heslem (007). Osobu lze najít podle jména a nechat si ji ukázat uprostřed stromu (008). Aktualizuj po každém přískoku.
+> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003), umí soubor otevřít a uložit jako nešifrovaný JSON (004), založit nový rodokmen a přidat osobu bez vztahů (005), osobu upravit a smazat a z detailu jí přidat rodiče, partnera nebo dítě (006), existující vazby rušit, upravit datum sňatku a typ dítěte (014) a propojit dvě osoby, které už ve stromu jsou (015). Soubor se ukládá zašifrovaný heslem (007). Osobu lze najít podle jména nebo rodného příjmení (008, 017) a nechat si ji ukázat uprostřed stromu. Osoba může mít rodné příjmení (017): je ve formuláři, v detailu a v seznamech osob, na kartě ve stromu ne. Aktualizuj po každém přískoku.
 
 ## Cíl
 Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v souboru; aplikace ho otevře, zobrazí strom, umožní detail osoby a úpravy a uloží zpět.
@@ -126,8 +126,8 @@ Ukázka (`sampleFamily`) nebo data ze souboru → `loadTree` → `layoutTree` (b
 ## Vyhledávání osoby
 `ui/PersonSearch.tsx` (pole a seznam, vzor combobox/listbox) stojí v liště v `TreeView` za „Přidat osobu“; vybranou osobu mu `TreeView` předá do `goTo`.
 
-- `model/search.ts`: `createSearch(persons)` jednou připraví jména bez diakritiky a velikosti písmen (jméno ze souboru může mít megabajty) a vrátí funkci, která pro text dá id vyhovujících, nebo `null`, není-li co hledat.
-- Položky (popis, řazení, číslování shodných) jsou `personChoices` bez vyloučené osoby, sdílené s formulářem vazby. Číslují se mezi všemi, takže se číslo při psaní nemění. Ukáže se nejvýš 20.
+- `model/search.ts`: `createSearch(persons)` jednou připraví jména (jméno, příjmení a rodné příjmení) bez diakritiky a velikosti písmen (jméno ze souboru může mít megabajty) a vrátí funkci, která pro text dá id vyhovujících, nebo `null`, není-li co hledat.
+- Položky (popis, řazení, číslování shodných) jsou `personChoices` bez vyloučené osoby, sdílené s formulářem vazby; za jménem mají „(roz. …)“ (nejvýš 40 znaků). Jinde (karty, nadpisy, dotazy) zůstává `fullName` bez rodného příjmení. Číslují se mezi všemi, takže se číslo při psaní nemění. Ukáže se nejvýš 20.
 - Chování pole a kláves jsou čisté funkce v `ui/searchState.ts`; seznam (`SearchPopup`) je zobrazovací komponenta, aby šly testovat bez DOM.
 - Seznam leží nad stránkou (`position: absolute`), takže nemění velikost plochy. Stisk myši v něm nebere poli fokus, jinak by zmizel dřív, než dojde klik. Výšku mu `SearchPopup` omezuje na místo v okně pod polem, aby stránka nedostala posuvník.
 - Pole není potomkem plochy ani `.workspace`, takže jeho klávesy strom neovládají a Esc nezavře detail.

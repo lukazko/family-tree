@@ -18,10 +18,15 @@ const byName = (a: Person, b: Person) =>
   collator.compare(a.lastName ?? '', b.lastName ?? '') ||
   collator.compare(a.firstName ?? '', b.firstName ?? '')
 
+const name = ({ birthSurname, ...person }: Person) => {
+  const full = truncate(fullName(person, strings.unknownName), 80)
+  return birthSurname ? `${full} ${strings.withBirthSurname(truncate(birthSurname, 40))}` : full
+}
+
 // A text from a file may be megabytes long.
 const description = (person: Person) =>
   [
-    truncate(fullName(person, strings.unknownName), 80),
+    name(person),
     lifeYears(person, strings.about),
     person.birth?.place && truncate(person.birth.place, 40),
   ]

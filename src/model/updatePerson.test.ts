@@ -84,6 +84,30 @@ describe('updatePerson', () => {
     expect(parseFamily(JSON.parse(serializeFamily(data))).ok).toBe(true)
   })
 
+  it('keeps the stored birth surname byte for byte when other fields change (story 017)', () => {
+    const data: FamilyData = { version: 1, persons: [{ ...raw, birthSurname: ' Modelová ' }], unions: [] }
+
+    const result = updated({ occupation: 'tesař' }, data).data
+
+    expect(result.persons[0].birthSurname).toBe(' Modelová ')
+    expect(serializeFamily(result)).toContain('"birthSurname": " Modelová "')
+  })
+
+  it('changes and removes the birth surname (story 017)', () => {
+    const changed = updated({ birthSurname: '  Zkouškový  ' }).data
+    expect(changed.persons[0]).toStrictEqual({ ...raw, birthSurname: 'Zkouškový' })
+
+    const removed = updated({ birthSurname: ' ' }, changed)
+    expect(removed.changed).toBe(true)
+    expect(removed.data.persons[0]).toStrictEqual(raw)
+  })
+
+  it('does not accept a birth surname in place of a name (story 017)', () => {
+    const values = { firstName: '', lastName: '', birthSurname: 'Modelová' }
+
+    expect(update(family, 'a', values)).toEqual({ ok: false, error: 'noName' })
+  })
+
   it('keeps a named person named', () => {
     expect(update(family, 'a', { firstName: ' ', lastName: '' })).toEqual({ ok: false, error: 'noName' })
     expect(updated({ firstName: '' }).data.persons[0].lastName).toBe('Zkušební')

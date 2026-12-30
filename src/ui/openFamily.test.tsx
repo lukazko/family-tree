@@ -113,17 +113,16 @@ describe('errorMessage', () => {
 })
 
 describe('file controls', () => {
-  it('offers the buttons and says that saving encrypts', () => {
+  it('offers the buttons', () => {
     const html = renderToStaticMarkup(
       <FileBar busy={false} onNew={() => {}} onOpen={() => {}} onSave={() => {}} onSavePlain={() => {}} />,
     )
 
-    for (const text of [strings.openFile, strings.saveFile, strings.savePlain, strings.encryptedNotice]) {
+    for (const text of [strings.openFile, strings.saveFile, strings.savePlain]) {
       expect(html).toContain(text)
     }
     expect(html).toContain('type="file"')
     expect(html).toContain('accept=".rodokmen,.json,application/json"')
-    expect(renderToStaticMarkup(<App />)).toContain(strings.encryptedNotice)
   })
 
   it('offers changing the password only when one is remembered', () => {

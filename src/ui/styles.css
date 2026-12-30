@@ -131,8 +131,8 @@ button.danger {
   color: var(--error);
 }
 
-/* "Uložit bez šifrování", the last button, followed by the notice. */
-.file-bar button:has(+ p) {
+/* "Uložit bez šifrování", the last button. */
+.file-bar button:last-child {
   border-color: transparent;
   background: transparent;
   color: var(--muted);
@@ -140,7 +140,7 @@ button.danger {
   text-underline-offset: 3px;
 }
 
-.file-bar button:has(+ p):hover:not([aria-disabled='true']) {
+.file-bar button:last-child:hover:not([aria-disabled='true']) {
   background: var(--hover);
   color: var(--ink);
 }
@@ -224,12 +224,6 @@ input[type='radio'] {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-}
-
-.file-bar p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
 }
 
 /* The button next to it opens the dialog of this field. */

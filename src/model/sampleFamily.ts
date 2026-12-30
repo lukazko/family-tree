@@ -37,7 +37,7 @@ const persons: Person[] = [
   person('anezka', 'Anežka', 'Vzorná', 'F', '1894', '1970'),
 
   // Generation 2
-  person('marie', 'Marie', 'Vzorná', 'F', '1915-04-02', '1946'),
+  { ...person('marie', 'Marie', 'Vzorná', 'F', '1915-04-02', '1946'), birthSurname: 'Modelová' },
   {
     ...person('karel', 'Karel', 'Vzorný', 'M'),
     birth: { date: '1913-07-21', place: 'Vzorov' },
@@ -47,6 +47,7 @@ const persons: Person[] = [
   },
   {
     ...person('anna', 'Anna', 'Vzorná', 'F', '', '2003'),
+    birthSurname: 'Zkušební',
     birth: { date: '1921-05', place: 'Ukázkov' },
     occupation: 'učitelka',
   },
@@ -59,7 +60,7 @@ const persons: Person[] = [
 
   // Generation 3: children of generation 2 and their partners
   person('jan', 'Jan', 'Vzorný', 'M', '1937', '2012'),
-  person('jarmila', 'Jarmila', 'Vzorná', 'F', '1939', '2019'),
+  { ...person('jarmila', 'Jarmila', 'Vzorná', 'F', '1939', '2019'), birthSurname: 'Náhradní' },
   person('eliska', 'Eliška', 'Ukázková', 'F', '1940'),
   person('oldrich', 'Oldřich', 'Ukázka', 'M', '1936', '2008'),
   person('vojtech', 'Vojtěch', 'Vzorný', 'M', '1943', '2020'),
@@ -79,7 +80,7 @@ const persons: Person[] = [
   person('jaroslav', 'Jaroslav', 'Vzorný', 'M', '1950'),
   person('olga', 'Olga', 'Vzorná', 'F', '1953'),
   person('marta', 'Marta', 'Vymyšlená', 'F', '1955'),
-  person('radim', 'Radim', 'Vymyšlený', 'M', '1952'),
+  { ...person('radim', 'Radim', 'Vymyšlený', 'M', '1952'), birthSurname: 'Pomyslný' },
   person('jiri', 'Jiří', 'Vzorný', 'M', '1958'),
 
   // Generation 4
@@ -91,6 +92,7 @@ const persons: Person[] = [
   person('katerina', 'Kateřina', 'Smyšlená', 'F', '1966'),
   {
     ...person('ota', 'Ota', '<b>Zkouška</b>', 'M', '1961'),
+    birthSurname: '<u>Pokus</u>',
     occupation: '<i>tesař</i>',
     notes: '<img src=x onerror=alert(1)> www.example.com',
   },
