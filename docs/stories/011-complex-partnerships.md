@@ -184,11 +184,47 @@ Testy, které dnes očekávají odmítnutí třetího partnera, se upraví (`rul
 - `ui/story017.test.tsx` s `vi.mock('react')`: přijato. Test je dál potřeba (AC1 story 017: v režimu „Osoba ze stromu“ pole není). Statické vykreslení režim nepřepne a bez mocku by byla nutná úprava produkčního kódu jen kvůli testu. Mock platí jen v tomto souboru, mimo jeden test hodnoty nemění, a když přestane zabírat, test selže na `name="person"`.
 
 ## Výsledek testování
+**Verdikt: PROŠLO** (tester, 2026-12-30)
+
+- `npm run lint`, `typecheck`, `test` (813 testů v 61 souborech) a `build` prošly. Před doplněním testů 804.
+- Doplněné testy: `src/ui/story011.acceptance.test.tsx` (9 testů: AC1, AC2, AC3, AC4, AC12).
+- Prohlížeč: Edge bez okna řízený přes DevTools protokol, `npm run preview` (vlastní server na portu 4183). Scénáře 1–9 prošly. V konzoli jen ladicí zpráva Edge o poli hesla mimo formulář; jediné síťové požadavky byly načtení stránky, skriptu a stylu.
+- AC11 a AC15 navíc ověřeny jednorázovým skriptem (v repozitáři není): 600 náhodných rodin bez tří partnerů má rozvržení totožné s kódem z `main`; ve 404 náhodných a zkušebních rodinách má všech 176 křížení nesouvisejících čar oblouček a žádná čára se nedotýká cizí.
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | SPLNĚNO | Scénáře 2 a 4: třetí (nová) a čtvrtý (ze stromu) partner Karla bez hlášky, fokus zpět na „Přidat partnera“. Testy `addRelative`, `story011` (čtvrtý a pátý ze stromu). |
+| AC2 | SPLNĚNO | Scénář 5: Anna se dvěma partnery dostala přes dítě třetího. Testy `addRelative`, `story015`, `story011` (existující osoba). |
+| AC3 | SPLNĚNO | Scénář 7: šifrovaně i nešifrovaně uloženo a po obnovení stránky otevřeno, stejné karty i čáry. Špatné heslo i upravený soubor odmítnuty, strom se nezměnil, zašifrovaný soubor neobsahuje jména. Testy `story011`, `layout.partners`. |
+| AC4 | SPLNĚNO | Scénář 9: kruh, potomek partnera a už existující dvojice vysvětleny, strom beze změny; tři soubory `chyba-*` odmítnuty s hláškou a jménem. Testy `rules`, `linkRelative`, `story011`. |
+| AC5 | SPLNĚNO | `layout.partners` (3, 4, 10). Snímky `ok-tri-partneri` a `ok-deset-partneru` (i zvětšený): každou čáru lze sledovat od karty ke kartě. |
+| AC6 | SPLNĚNO | `layout.partners` (střídání, bez data na konec). V prohlížeči změna data sňatku na 1930 strom přerozvrhla a partnerku posunula vedle osoby; fokus zůstal na „Upravit sňatek“. |
+| AC7 | SPLNĚNO | `layout.partners`; scénář 3 a `ok-tri-partneri`: adoptované dítě přerušovaně od své čáry, dítě bez druhého rodiče od karty. |
+| AC8 | SPLNĚNO | `layout.partners`: 150 náhodných rodin a zkušební soubory. |
+| AC9 | SPLNĚNO | `TreeDrawing.test`; snímky: kroužky leží na své čáře. U deseti partnerů jsou čtyři dvojice kroužků těsně nad sebou, přiřadit je k čáře lze. |
+| AC10 | SPLNĚNO | `ok-dva-s-tremi-partnery` v prohlížeči (13 osob, 14 čar, 7 dvojic kroužků); `layout.partners` (partneři partnerů). |
+| AC11 | SPLNĚNO | `layout.partners` proti referenci, vlastní porovnání s `main` (viz výše). Scénář 6: po zrušení přidaného partnerství žádná čára pod řadou, po smazání přidaných osob ukázka totožná s původní. |
+| AC12 | SPLNĚNO | `story011`, `addRelative.test`; v prohlížeči „S kým“ nabízí všechny tři partnerky a děti jsou po skupinách. |
+| AC13 | SPLNĚNO | `package.json` beze změny závislostí; `layout.ts` dává ELK pořadová id a rozměry; lint, typecheck, test a build prošly. |
+| AC14 | SPLNĚNO | Přečten rozdíl `docs/ai/` proti `main`: všechny čtyři dokumenty odpovídají. Stav 011 v backlogu upraví orchestrátor. |
+| AC15 | SPLNĚNO | `linkPath.test`, vlastní kontrola křížení (viz výše), snímky. |
+
+**Poznámky (neblokují)**
+1. „Implementační poznámky“ tvrdí, že v `ok-dva-s-tremi-partnery.json` stojí Ema vpravo na konci řady. Ve skutečnosti stojí vlevo na kraji (Ema, Filip, Cyril, Berta, Adam, Dana, Gustav, Hana) a pořadí podle data v tomto souboru drží u Adama i u Berty.
+2. Dítě nově přidané partnerky se v ukázce může zobrazit daleko od rodičů s dlouhou přerušovanou čárou (ve scénáři 3 asi o 1000 bodů vlevo). Kritéria to neporušuje.
 
 ## Návod pro uživatelský test
-(doplní se po testování)
+Spuštění: `npm run build`, `npm run preview`, otevřít `http://localhost:4173/`. Když na portu už běží starší preview, stačí obnovit stránku (Ctrl+F5).
+
+1. Ukázka po načtení vypadá jako dřív.
+2. Karel Vzorný → „Přidat partnera“, datum sňatku 1960. Nová partnerka je dál od Karla a vede k ní čára pod kartami s kroužky.
+3. Přidejte mu dvě děti (s novou partnerkou adoptované, s Marií) a zkontrolujte, odkud vedou čáry.
+4. U nové partnerky změňte sňatek na 1930: přesune se hned vedle Karla.
+5. Uložte, obnovte stránku, otevřete soubor: strom je stejný.
+6. Otevřete tři soubory z `examples/011/`. Posuďte hlavně čitelnost u `ok-deset-partneru.json` (mnoho rovnoběžných čar, kroužky těsně nad sebou) a `ok-dva-s-tremi-partnery.json`.
+7. Soubory `chyba-kruh-partneru`, `chyba-dvojice-dvakrat` a `chyba-partner-potomek` z `examples/004/` se dál odmítnou.
+
+Pořadí partnerů: první sňatek vlevo vedle osoby, druhý vpravo, třetí dál vlevo, čtvrtý dál vpravo. Když mají tři a více partnerů dva lidé, kteří patří k sobě, nemusí pořadí vyjít u obou (ve zkušebním souboru vychází u obou).
 
 ## Rozhodnutí uživatele
 (schváleno / vráceno + připomínky, datum)
