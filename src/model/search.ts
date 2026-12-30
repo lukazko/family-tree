@@ -6,12 +6,12 @@ const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toL
 
 /**
  * Prepares the names once, a name from a file may be megabytes long. The returned function gives the ids of
- * those whose first and last name together contain every word of the query, or null if there is no word.
+ * those whose first name, last name and birth surname together contain every word of the query, or null if there is no word.
  */
 export function createSearch(persons: Person[]): (query: string) => Set<string> | null {
-  const names = persons.map(({ id, firstName, lastName }) => ({
+  const names = persons.map(({ id, firstName, lastName, birthSurname }) => ({
     id,
-    name: plain(`${firstName ?? ''} ${lastName ?? ''}`),
+    name: plain(`${firstName ?? ''} ${lastName ?? ''} ${birthSurname ?? ''}`),
   }))
   return (query) => {
     const words = plain(query).split(/\s+/).filter(Boolean)
