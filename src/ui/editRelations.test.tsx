@@ -15,7 +15,7 @@ import { dissolveQuestion, removeParentQuestion } from './relationTexts'
 import { initialShown, marriedShown, relatedShown, sourceText } from './shown'
 import { strings } from './strings'
 import { noActions } from './testActions'
-import { openFamily, relateInTree } from './treeState'
+import { marryInTree, openFamily, relateInTree } from './treeState'
 
 const example = async () => {
   const read = await readFamilyFile(new Blob([small]))
@@ -222,22 +222,32 @@ describe('the date of a marriage beside many partners (story 011)', () => {
   }
 
   it('moves the partners, so the tree is laid out again', async () => {
-    const changed = setMarriageDate(many, 'd', '1952', '1940')
-    if (!changed.ok) throw new Error(changed.error)
-    expect(orderedByDate(changed.data)).toBe(true)
-    const related = await relateInTree(changed)
-    if (!related.ok) throw new Error(related.error)
-    const order = [...related.tree.cards].sort((a, b) => a.x - b.x).map((card) => card.personId)
+    const married = await marryInTree(many, 'd', '1952', '1940')
+    if (!married.ok || !married.tree) throw new Error('not laid out')
+    const order = [...married.tree.cards].sort((a, b) => a.x - b.x).map((card) => card.personId)
 
+    expect(married.changed).toBe(true)
     expect(order).toEqual(['c', 'd', 'a', 'b'])
-    expect(marriedShown(initialShown, changed.data, 'a', false, related.tree).state).toEqual({
+    expect(marriedShown(initialShown, married.data, 'a', false, married.tree).state).toEqual({
       status: 'ready',
-      tree: related.tree,
+      tree: married.tree,
     })
   })
 
-  it('keeps the tree where nobody has three partners', () => {
+  const broken = () => Promise.reject(new Error('boom'))
+
+  it('changes nothing without a layout', async () => {
+    expect(await marryInTree(many, 'd', '1952', '1940', broken)).toEqual({ ok: false, error: 'layout' })
+    expect(many.unions[2].married).toBe('1952')
+  })
+
+  // A layout that fails shows that none was asked for.
+  it('keeps the tree where nobody has three partners, where nothing changed or the date is wrong', async () => {
     expect(orderedByDate(sampleFamily)).toBe(false)
-    expect(marriedShown(initialShown, sampleFamily, 'karel', false).state).toBe(initialShown.state)
+    const changed = await marryInTree(await example(), 'u1', '1974', '12. 6. 1974', broken)
+    expect(changed).toMatchObject({ ok: true, changed: true })
+    expect(changed).not.toHaveProperty('tree')
+    expect(await marryInTree(many, 'd', '1952', '1952', broken)).toMatchObject({ ok: true, changed: false })
+    expect(await marryInTree(many, 'd', '1952', 'nonsense', broken)).toMatchObject({ ok: false })
   })
 })

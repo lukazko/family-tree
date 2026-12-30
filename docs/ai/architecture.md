@@ -92,7 +92,7 @@ Tlačítka jsou v `PersonPanel` (rozhraní `PersonActions`; „Upravit“ a „S
 Ovládací prvky jsou v `PersonPanel` u rodiče, dítěte, partnera a skupiny rodičů (odebrání a zrušení je „×“ u jména); nedostupné mají důvod jako text (jako u přidání příbuzných).
 
 - `model/editRelations.ts`: `removeParent` (stejná akce z detailu dítěte i rodiče), `dissolvePartnership`, `changeChildType`, `setMarriageDate`. Vstup nemění; výsledek projde `checkRelations` a `fitsInFile`.
-- `relateInTree` (`ui/treeState.ts`) změnu znovu rozvrhne. Datum sňatku mění rozvržení jen tehdy, když má někdo tři a více partnerů (stojí podle data, `orderedByDate`); jinak se strom nepřepočítává.
+- `relateInTree` (`ui/treeState.ts`) změnu znovu rozvrhne. Datum sňatku mění rozvržení jen tehdy, když má někdo tři a více partnerů (stojí podle data, `orderedByDate`); jinak se strom nepřepočítává; rozhoduje o tom `marryInTree` v témže souboru.
 - Dotazy před odebráním a zrušením skládá `ui/relationTexts.ts`, ptá se dialog aplikace; po odmítnutí se nic nestane.
 - `Shown.kept` říká, čí karta má po změně zůstat v pohledu; s `heading` dostane `TreeView` nový výběr, a tím jde fokus na nadpis detailu (tlačítko, které ho mělo, mohlo zmizet), s `still` se jen posune zakrytá karta.
 - Formulář data sňatku (`ui/MarriageForm.tsx`) a formulář osoby sdílejí rámec `ui/FormDialog.tsx` (modální dialog, Esc, dotaz na zahození, návrat fokusu). Fokus se vrací až po překreslení stránky, protože partnerství se řadí podle data a tlačítko se může přesunout.
