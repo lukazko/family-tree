@@ -1,6 +1,6 @@
 # Story 017 – Rodné příjmení
 
-**Stav:** čeká na uživatele
+**Stav:** hotovo
 **Větev:** `story/017-birth-surname`
 **Implementátor / recenzent:** developer-b / developer-a
 
@@ -204,3 +204,4 @@ Na pokyn uživatele zmizela z lišty souboru věta „„Uložit soubor“ zaši
 Vyzkoušení: v liště pod tlačítky žádná věta není a „Uložit bez šifrování“ vypadá dál nenápadně; „Uložit soubor“ bez zapamatovaného hesla ukáže novou větu v dialogu.
 
 ## Rozhodnutí uživatele
+2026-12-30: uživatel story po vyzkoušení schválil a nechal zařadit do `main` (včetně přesunu věty o šifrování do dialogu „Nastavit heslo“).

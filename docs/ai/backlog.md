@@ -16,7 +16,7 @@ Pořadí je orientační, analytik může navrhnout změnu. Každá položka se 
 | 007 | Zašifrovat soubor heslem při uložení a rozšifrovat při otevření | hotovo |
 | 008 | Vyhledávání osoby a vycentrování stromu | hotovo |
 | 016 | Redesign aplikace: modernější, čistý vzhled s dobrým UX, inspirovaný designovým jazykem produktů Claude (moderní barvy, místy „papírový“ dojem). Jen vzhled a ovládání, data a formát souboru se nemění; písma a ostatní prostředky jen místní nebo systémové (bez CDN). Před vývojem předložit uživateli návrh vzhledu; při velkém rozsahu rozdělit na víc stories. Hotová první část (vzhled, ikonky, strom „Listy papíru“, vlastní dialogy) v `main` | hotovo |
-| 017 | Rodné příjmení: nepovinná kolonka u všech osob (u žen i mužů), v přidání i úpravě, v detailu a v uloženém souboru; dříve uložené soubory se dál otevřou. Následuje po 016 | čeká na uživatele |
+| 017 | Rodné příjmení: nepovinná kolonka u všech osob (u žen i mužů), v přidání i úpravě, v detailu a v uloženém souboru; dříve uložené soubory se dál otevřou. Následuje po 016 | hotovo |
 | 018 | Redesign, další část: přeskupení ovládání (jedna horní lišta, nabídka „Soubor“, přiblížení v rohu plochy). Potřebuje vlastní návrh | plánováno |
 | 011 | Rozvržení zvládne tři a více partnerů jedné osoby. Kruh partnerů, opakovaná dvojice a vztah s rodičem i jeho dítětem se neřeší (rozhodnutí uživatele, 2026-12-28). Následuje po 017; před vývojem přepracovat analýzu a rozhodnout otevřené body | plánováno |
 | 009 | Nasazení na GitHub Pages přes GitHub Actions | plánováno |
