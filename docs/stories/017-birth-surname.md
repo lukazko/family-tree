@@ -155,6 +155,8 @@ Výchozí stav: aplikace s ukázkovým stromem.
 2. `docs/ai/decisions.md:109` – záhlaví říká „Nejnovější nahoře“, nový záznam je ale téměř na konci (pořadí v souboru bylo porušené už dřív). Přesunout nahoru.
 3. `src/ui/PersonForm.tsx:243` – nápověda „Vyplňte jméno nebo příjmení.“ je teď až pod polem „Rodné příjmení“ a může působit, že se ho týká. Ke zvážení při ručním testu; pravidla story tím porušena nejsou.
 
+**Úprava po uživatelském testu (commit 27e7f93): SCHVÁLENO** (developer-a, 2026-12-30). Bez výhrad. Věta je jen v dialogu „Nastavit heslo“; `.file-bar button:last-child` míří na „Uložit bez šifrování“ (poslední tlačítko s heslem i bez) a testy to hlídají. Lint, typecheck, testy (749 v 57 souborech) a build prošly; vzhled v prohlížeči se neověřoval.
+
 ## Výsledek testování
 **Verdikt: PROŠLO** (tester, 2026-12-30). Závady žádné.
 
