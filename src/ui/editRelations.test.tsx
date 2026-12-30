@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest'
 import small from '../../examples/004/ok-mala-rodina.json?raw'
 import { readFamilyFile } from '../io/readFile'
 import { changeChildType, dissolvePartnership, removeParent, setMarriageDate } from '../model/editRelations'
+import { orderedByDate } from '../model/partnerRow'
 import { relativesOf } from '../model/relatives'
+import { sampleFamily } from '../model/sampleFamily'
 import { serializeFamily } from '../model/serialize'
 import type { FamilyData } from '../model/types'
 import { MarriageForm } from './MarriageForm'
@@ -204,5 +206,38 @@ describe('what is shown after a change', () => {
 
     expect(shown.state).toBe(initialShown.state)
     expect(shown).toMatchObject({ unsaved: true, kept: { id: 'p1', heading: false, still: true } })
+  })
+})
+
+describe('the date of a marriage beside many partners (story 011)', () => {
+  const many: FamilyData = {
+    version: 1,
+    persons: ['a', 'b', 'c', 'd'].map((id) => ({ id })),
+    unions: ['b', 'c', 'd'].map((partner, i) => ({
+      id: partner,
+      partners: ['a', partner],
+      married: String(1950 + i),
+      children: [],
+    })),
+  }
+
+  it('moves the partners, so the tree is laid out again', async () => {
+    const changed = setMarriageDate(many, 'd', '1952', '1940')
+    if (!changed.ok) throw new Error(changed.error)
+    expect(orderedByDate(changed.data)).toBe(true)
+    const related = await relateInTree(changed)
+    if (!related.ok) throw new Error(related.error)
+    const order = [...related.tree.cards].sort((a, b) => a.x - b.x).map((card) => card.personId)
+
+    expect(order).toEqual(['c', 'd', 'a', 'b'])
+    expect(marriedShown(initialShown, changed.data, 'a', false, related.tree).state).toEqual({
+      status: 'ready',
+      tree: related.tree,
+    })
+  })
+
+  it('keeps the tree where nobody has three partners', () => {
+    expect(orderedByDate(sampleFamily)).toBe(false)
+    expect(marriedShown(initialShown, sampleFamily, 'karel', false).state).toBe(initialShown.state)
   })
 })

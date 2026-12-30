@@ -12,6 +12,7 @@ import {
   type RelationChangeProblem,
 } from '../model/editRelations'
 import { fullName, truncate } from '../model/format'
+import { orderedByDate } from '../model/partnerRow'
 import { layoutTree } from '../model/layout'
 import { updatePerson } from '../model/updatePerson'
 import type { FamilyData } from '../model/types'
@@ -256,7 +257,7 @@ export function App() {
     })
 
   const marry = async (id: string, unionId: string, input: string, initial: string) => {
-    let failure: RelationChangeProblem | undefined
+    let failure: RelationChangeProblem | 'layout' | undefined
     await run(async () => {
       const result = setMarriageDate(latest.current.data, unionId, initial, input)
       if (!result.ok) {
@@ -264,9 +265,15 @@ export function App() {
         return
       }
       if (result.changed) {
+        // The order of many partners follows the dates, so the tree may have to be laid out again.
+        const related = orderedByDate(result.data) ? await relateInTree(result) : undefined
+        if (related && !related.ok) {
+          failure = related.error
+          return
+        }
         // Without the union there is no button to return the focus to.
         const gone = !result.data.unions.some((union) => union.id === unionId)
-        setShown((previous) => marriedShown(previous, result.data, id, gone))
+        setShown((previous) => marriedShown(previous, result.data, id, gone, related?.tree))
         setError(null)
       }
       setMarriage(null)

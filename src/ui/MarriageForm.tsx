@@ -12,14 +12,14 @@ interface Props {
   busy: boolean
   opener?: HTMLElement
   /** Resolves to the reason why nothing was done. `initial` is the value the form started with. */
-  onSubmit: (input: string, initial: string) => Promise<RelationChangeProblem | undefined>
+  onSubmit: (input: string, initial: string) => Promise<RelationChangeProblem | 'layout' | undefined>
   onCancel: () => void
 }
 
 export function MarriageForm({ names, married, busy, opener, onSubmit, onCancel }: Props) {
   const [initial] = useState(() => inputDate(married ?? ''))
   const [input, setInput] = useState(initial)
-  const [failure, setFailure] = useState<{ error: RelationChangeProblem; attempt: number }>()
+  const [failure, setFailure] = useState<{ error: RelationChangeProblem | 'layout'; attempt: number }>()
   const attempts = useRef(0)
   const fieldId = useId()
   const hintId = useId()
