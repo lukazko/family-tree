@@ -1,6 +1,6 @@
 # Story 018 – Redesign, část 2: přeskupení ovládání
 
-**Stav:** čeká na uživatele
+**Stav:** rozpracováno
 **Větev:** `story/018-toolbar-layout`
 **Implementátor / recenzent:** developer-a / developer-b
 **Návrh vzhledu:** [`docs/design/018-mockup.html`](../design/018-mockup.html) (otevřít dvojklikem v prohlížeči)
@@ -28,7 +28,7 @@ Tato story nahrazuje dřívější umístění tlačítek ze story 016 (AC4, R5)
 
 ## Akceptační kritéria
 - AC1: Pod hlavičkou je jediná lišta s prvky v pořadí „Soubor“, „Uložit soubor“, oddělovač, „Přidat osobu“, oddělovač, „Hledat osobu“. Jiná lišta ani tlačítka měřítka nad plochou nejsou. V oknech 1280 × 720 i 800 × 600 je lišta na jednom řádku.
-- AC2: Nabídka „Soubor“ je po spuštění zavřená. Otevřená obsahuje v tomto pořadí „Nový rodokmen“, „Otevřít soubor“, „Změnit heslo“ (jen když si aplikace heslo pamatuje), oddělovač a ztlumeněji psané „Uložit bez šifrování“; položky mají dnešní ikonky a popisky. „Uložit soubor“ v ní není.
+- AC2: Nabídka „Soubor“ je po spuštění zavřená. Otevřená obsahuje v tomto pořadí „Nový rodokmen“, „Otevřít soubor“, „Uložit soubor“, „Změnit heslo“ (jen když si aplikace heslo pamatuje), oddělovač a ztlumeněji psané „Uložit bez šifrování“; položky mají dnešní ikonky a popisky. „Uložit soubor“ v nabídce dělá totéž co tlačítko v liště, které tam zůstává.
 - AC3: Klik na „Soubor“ nabídku otevře a další klik ji zavře; zavře ji i klik kamkoli mimo ni. Otevřená nabídka leží nad plochou i detailem, nepohne stromem a nezmění velikost plochy.
 - AC4: Klávesnicí: Enter, mezerník a šipka dolů na „Soubor“ otevřou nabídku s fokusem na první položce, šipka nahoru na poslední. Šipky procházejí položky dokola, Home a End skočí na krajní, Enter a mezerník položku spustí. Escape nabídku zavře a vrátí fokus na „Soubor“ (otevřený detail zůstane). Tab a Shift+Tab nabídku zavřou a fokus pokračuje dál. Šipky v nabídce neposouvají strom a fokus je vždy vidět.
 - AC5: Výběr položky nabídku zavře a udělá totéž co dnešní tlačítko. Po zrušeném formuláři, dialogu hesla nebo dotazu a po akci, která jinam fokus neposílá, je fokus na tlačítku „Soubor“; po zrušeném výběru souboru také. Fokus nikdy nezůstane na skryté položce.
@@ -204,4 +204,4 @@ Spuštění: `npm run build`, pak `npm run preview` a otevřít adresu, kterou p
 Pokud používáte Firefox nebo Safari, projděte v něm body 2 a 3, tam to ověřeno není.
 
 ## Rozhodnutí uživatele
-(zatím žádné)
+2026-12-30, po uživatelském testu: vráceno k úpravě – „Uložit soubor“ má být i v nabídce „Soubor“ (H1 se mění z A na C), tlačítko v liště zůstává. Upraveno AC2.
