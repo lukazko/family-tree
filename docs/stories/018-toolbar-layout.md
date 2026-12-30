@@ -157,6 +157,16 @@ Posouzen jen commit `4500abd`. Lint, typecheck a build prošly, testy 763/763.
 
 Nové blokující ani drobné výhrady nejsou.
 
+**3. kolo (developer-b, 2026-12-30): SCHVÁLENO**
+
+Posouzen jen commit `157d255` („Uložit soubor“ i v nabídce, upravené AC2). Lint a typecheck prošly, testy 764/764. Build recenzent nespouštěl, aby nepřepsal `dist` pod běžícím náhledem.
+
+- AC2: splněno. Položka je mezi „Otevřít soubor“ a „Změnit heslo“, má stejnou ikonku a popisek a volá stejné `onSave` přímo z kliknutí; dialog hesla dostane jako `opener` tlačítko „Soubor“ (AC5), nedostupnost a klávesy sdílí s ostatními položkami (AC4, AC7). Tlačítko v liště zůstalo.
+- Bezpečnost a architektura: ukládání, šifrování ani práce s daty se nemění. Upravené testy jen počítají o tlačítko víc.
+
+**Drobnost** (neblokuje)
+1. `src/ui/story018.test.tsx:125` – žádný test neověřuje, že dostupná položka „Uložit soubor“ v nabídce opravdu volá `onSave`; porovnává se jen ikonka a popisek, takže záměna za `choose(onSavePlain)` by testy prošla. Návrh: v testu kliknout na položku s `busy={false}` (obdobně jako test nedostupných tlačítek v `addPerson.test.tsx`) a ověřit, že proběhlo jen uložení.
+
 ## Výsledek testování
 Tester, 2026-12-30, commit `1a8ecf0`. **Verdikt: PROŠLO.** Závady: žádné.
 
