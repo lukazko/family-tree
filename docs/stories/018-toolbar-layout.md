@@ -124,7 +124,22 @@ Rozhodnutí uživatele (2026-12-30): H1 A, H2 A, H3 A, H4 A („vše podle dopor
 **Jak ručně vyzkoušet:** `npm run build`, `npm run preview` a testovací scénáře 1–11 výše.
 
 ## Recenze
-(vyplní recenzent)
+**1. kolo (developer-b, 2026-12-30): PŘEPRACOVAT**
+
+Lint, typecheck a build prošly, testy 761/761 (první běh trval přes dvě hodiny a 9 testů v něm selhalo; opakovaný běh za 15 s prošel celý, příčina tedy zjevně v prostředí).
+
+**Blokující**
+1. `src/ui/App.tsx:349` (AC8) – legenda se vykreslí v hlavičce až se stromem a v užším okně ji zalomí na další řádek. V 800 × 600 s ukázkovými daty je pak lišta asi o 33 px níž než bez legendy, takže tlačítka po dokončení přípravy nezůstanou na místě (ověřeno snímkem sestavené aplikace: horní lišta v 1280 × 720 na y ≈ 70, v 800 × 600 pod legendou na y ≈ 104). Návrh: místo pro legendu držet i bez stromu (vykreslit ji vždy a bez stromu jí dát `visibility: hidden`, čímž zůstane skrytá i pro čtečku) a upravit test `story018.test.tsx`, který ověřuje, že legenda v HTML není. Jiné řešení, při kterém se lišta nepohne, je také v pořádku.
+
+**Drobnosti** (neblokují)
+1. `src/ui/FileBar.tsx:79` – nabídka se zavírá jen klávesou a stiskem ukazatele. Otevře-li ji uživatel klávesnicí během otevírání souboru a mezitím se ukáže dialog (heslo, zahození), zůstane pod ním otevřená i po zavření dialogu, s fokusem na „Soubor“. Návrh: zavřít ji i při `blur`, kdy fokus odejde mimo `.file-menu`.
+2. `src/ui/styles.css` (`.toolbar`, `.separator`) – při 600 px může oddělovač zůstat osamocený na konci řádku. Jen vzhled, AC13 to neporušuje.
+
+**Posouzené odchylky**
+- Escape na „Soubor“ se zavřenou nabídkou zavře detail: v pořádku, vyžaduje to scénář 4 a je to zapsané v poznámkách. Fokus přitom přejde na plochu stromu jako u jiných zavření detailu klávesou Escape.
+- Zúžení pole hledání a `popupShift`: přiměřené, jednoduché, `popupShift` má test.
+
+**Bez výhrad:** klávesy a fokus nabídky, nedostupné položky, pole souboru mimo nabídku a `click()` přímo z kliknutí, `opener` pro dialogy, lišta mimo `TreeContent` a `TreeHandle`, vymazání hledání s novým stromem, tlačítka měřítka mimo plochu, bezpečnost (CSP, práce s daty a heslem beze změny, žádná nová závislost). Úpravy starých testů ověřování neoslabily: odstraněné testy pořadí a „druhé lišty“ nahrazuje `story018.test.tsx` (stavy ready, loading, error, s heslem i bez), test kliknutí na nedostupná tlačítka je po úpravě prochází i vnořená a hlídá jejich počet.
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
