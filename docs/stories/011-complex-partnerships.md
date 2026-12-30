@@ -1,6 +1,6 @@
 # Story 011 – Tři a více partnerů jedné osoby
 
-**Stav:** čeká na uživatele (recenze schválena, test prošel); body R1–R3 rozhodnuty 2026-12-30. Analýza přepracována 2026-12-30 podle stavu po story 018.
+**Stav:** hotovo (schváleno uživatelem 2026-12-30); body R1–R3 rozhodnuty 2026-12-30. Analýza přepracována 2026-12-30 podle stavu po story 018.
 **Větev:** `story/011-complex-partnerships`
 **Implementátor / recenzent:** developer-b / developer-a
 
@@ -227,4 +227,4 @@ Spuštění: `npm run build`, `npm run preview`, otevřít `http://localhost:417
 Pořadí partnerů: první sňatek vlevo vedle osoby, druhý vpravo, třetí dál vlevo, čtvrtý dál vpravo. Když mají tři a více partnerů dva lidé, kteří patří k sobě, nemusí pořadí vyjít u obou (ve zkušebním souboru vychází u obou).
 
 ## Rozhodnutí uživatele
-(schváleno / vráceno + připomínky, datum)
+Schváleno k zařazení do `main` (2026-12-30).
