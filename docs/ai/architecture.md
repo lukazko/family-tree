@@ -1,6 +1,6 @@
 # Architektura a bezpečnost
 
-> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003), umí soubor otevřít a uložit jako nešifrovaný JSON (004), založit nový rodokmen a přidat osobu bez vztahů (005), osobu upravit a smazat a z detailu jí přidat rodiče, partnera nebo dítě (006), existující vazby rušit, upravit datum sňatku a typ dítěte (014) a propojit dvě osoby, které už ve stromu jsou (015). Soubor se ukládá zašifrovaný heslem (007). Osobu lze najít podle jména nebo rodného příjmení (008, 017) a nechat si ji ukázat uprostřed stromu. Osoba může mít rodné příjmení (017): je ve formuláři, v detailu a v seznamech osob, na kartě ve stromu ne. Aktualizuj po každém přískoku.
+> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003), umí soubor otevřít a uložit jako nešifrovaný JSON (004), založit nový rodokmen a přidat osobu bez vztahů (005), osobu upravit a smazat a z detailu jí přidat rodiče, partnera nebo dítě (006), existující vazby rušit, upravit datum sňatku a typ dítěte (014) a propojit dvě osoby, které už ve stromu jsou (015). Soubor se ukládá zašifrovaný heslem (007). Osobu lze najít podle jména nebo rodného příjmení (008, 017) a nechat si ji ukázat uprostřed stromu. Osoba může mít rodné příjmení (017): je ve formuláři, v detailu a v seznamech osob, na kartě ve stromu ne. Ovládání je v jedné liště s nabídkou „Soubor“, přiblížení v rohu plochy a legenda v hlavičce (018). Aktualizuj po každém přískoku.
 
 ## Cíl
 Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v souboru; aplikace ho otevře, zobrazí strom, umožní detail osoby a úpravy a uloží zpět.
@@ -41,10 +41,21 @@ docs/stories/    user stories s AC a výsledky testů
 ```
 Zásada: logika (model, io) je nezávislá na UI a pokrytá unit testy.
 
+## Lišta a nabídka „Soubor“
+`App` drží jedinou lištu (`.toolbar`): `FileBar` (nabídka „Soubor“ a „Uložit soubor“), „Přidat osobu“ a hledání. Legenda (`ui/Legend.tsx`) je v hlavičce a hledání v liště jen se zobrazeným stromem.
+
+- Lišta je mimo `TreeContent` (ten má `key={shown.id}`), aby její tlačítka po otevření souboru neztratila fokus.
+- Co lišta potřebuje od stromu, dostane přes `ref` (`TreeHandle` v `ui/TreeView.tsx`: `goTo`, `closeDetail`). Hledání má `key={shown.id}`, takže se s novým stromem vymaže.
+- Nabídka je vzor menu button: položky mají `tabIndex={-1}`, klávesy řeší čistá funkce `menuKey` (`ui/menuState.ts`), Enter a mezerník na tlačítku se poznají jako klik bez počtu kliknutí. Klik mimo ji zavře (`pointerdown` na dokumentu), otevřená zůstává jen po dobu výběru.
+- Zavřená nabídka je v HTML s atributem `hidden`. Pole `input[type=file]` leží mimo ni.
+- Před akcí z nabídky dostane fokus tlačítko „Soubor“ a to se předává jako `opener`; dialogy tak fokus vrací na něj. `click()` na poli souboru i stažení běží dál přímo z kliknutí.
+- Escape na tlačítku se zavřenou nabídkou zavře detail osoby (lišta není potomkem `.workspace`).
+- Tlačítka „+“, „−“ a „celý strom“ jsou v `TreeView` sourozenci plochy `.stage` (uvnitř by je zachytilo tažení) v levém dolním rohu; hlášení o chybě leží nad nimi.
+
 ## Otevření a uložení souboru
 `File` → `readFamilyFile` (`io/readFile.ts`: nejvýše 5 MB, u šifrovaného plus 58 bajtů obalu; šifrovaný se pozná podle obsahu a nejdřív rozšifruje; UTF-8 s BOM i bez, `JSON.parse`, kontrola dvakrát zapsané položky v `io/duplicateKey.ts`, protože `JSON.parse` si potichu nechá jen poslední) → `parseFamily` (`model/parse.ts`: struktura, neznámé položky, id a odkazy) → `checkRelations` (`model/rules.ts`) → `loadTree`. Spojuje to `openFamily` (`ui/treeState.ts`).
 
-- „Přidat osobu“ (`ui/AddPersonButton.tsx`) začíná druhou lištu. `App` ho předává přes `TreeContent`, aby tam byl i bez vykresleného stromu (příprava, chyba rozvržení).
+- „Přidat osobu“ (`ui/AddPersonButton.tsx`) je v liště i bez vykresleného stromu (příprava, chyba rozvržení).
 - Zobrazený strom se nahradí jen po úspěchu celého řetězce. `App` pak dá `TreeContent` nový `key`, takže výběr osoby, pohled i odsazení panelu začnou znovu.
 - Najednou se připravuje jen jeden strom (`oneAtATime`): během startu, otevírání a přidávání jsou „Nový rodokmen“, „Otevřít soubor“ a „Přidat osobu“ vypnuté (`aria-disabled`, aby tlačítko neztratilo fokus; klik se ignoruje).
 - Chyby jsou kódy s údaji (bez textů); českou větu skládá `ui/errorMessage.ts`. Chyby dekodéru a `JSON.parse` se nezobrazují ani nelogují.
@@ -124,12 +135,12 @@ Ukázka (`sampleFamily`) nebo data ze souboru → `loadTree` → `layoutTree` (b
 - Rámeček vybrané karty je samostatný `rect` nad kresbou, kresba stromu se kvůli němu nepřekresluje.
 
 ## Vyhledávání osoby
-`ui/PersonSearch.tsx` (pole a seznam, vzor combobox/listbox) stojí v liště v `TreeView` za „Přidat osobu“; vybranou osobu mu `TreeView` předá do `goTo`.
+`ui/PersonSearch.tsx` (pole a seznam, vzor combobox/listbox) stojí na konci lišty; vybranou osobu předá `App` do `goTo` stromu.
 
 - `model/search.ts`: `createSearch(persons)` jednou připraví jména (jméno, příjmení a rodné příjmení) bez diakritiky a velikosti písmen (jméno ze souboru může mít megabajty) a vrátí funkci, která pro text dá id vyhovujících, nebo `null`, není-li co hledat.
 - Položky (popis, řazení, číslování shodných) jsou `personChoices` bez vyloučené osoby, sdílené s formulářem vazby; za jménem mají „(roz. …)“ (nejvýš 40 znaků). Jinde (karty, nadpisy, dotazy) zůstává `fullName` bez rodného příjmení. Číslují se mezi všemi, takže se číslo při psaní nemění. Ukáže se nejvýš 20.
 - Chování pole a kláves jsou čisté funkce v `ui/searchState.ts`; seznam (`SearchPopup`) je zobrazovací komponenta, aby šly testovat bez DOM.
-- Seznam leží nad stránkou (`position: absolute`), takže nemění velikost plochy. Stisk myši v něm nebere poli fokus, jinak by zmizel dřív, než dojde klik. Výšku mu `SearchPopup` omezuje na místo v okně pod polem, aby stránka nedostala posuvník.
+- Seznam leží nad stránkou (`position: absolute`), takže nemění velikost plochy. Stisk myši v něm nebere poli fokus, jinak by zmizel dřív, než dojde klik. `SearchPopup` mu omezuje výšku na místo v okně pod polem a posune ho doleva (`popupShift`), aby stránka nedostala posuvník.
 - Pole není potomkem plochy ani `.workspace`, takže jeho klávesy strom neovládají a Esc nezavře detail.
 - `goTo` otevře detail jako klik na příbuzného a pohled nastaví přes `centerOn` (`model/viewport.ts`): střed karty doprostřed nezakryté části, měřítko aspoň 1.
 - Text žije jen ve stavu komponenty; s novým `id` zobrazeného stromu (otevření, nový rodokmen) zanikne.

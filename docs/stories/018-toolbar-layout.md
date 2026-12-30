@@ -106,7 +106,22 @@ Varianty jsou nakreslené v návrhu pod stejným označením. Kritéria výše p
 Rozhodnutí uživatele (2026-12-30): H1 A, H2 A, H3 A, H4 A („vše podle doporučení“). AC platí beze změny.
 
 ## Implementační poznámky
-(vyplní vývojář)
+**Co a proč**
+- `App` drží jednu lištu mimo `TreeContent`; strom jí dává `goTo` a `closeDetail` přes `ref` (`TreeHandle`). Legenda je v `ui/Legend.tsx` v hlavičce.
+- `ui/FileBar.tsx`: nabídka „Soubor“ (menu button) a „Uložit soubor“; rozhraní `Props` zachováno, přibylo jen nepovinné `onEscape`. Klávesy řeší `ui/menuState.ts`.
+- `ui/TreeView.tsx`: tlačítka měřítka jako sourozenec plochy.
+- Seznam hledání posouvá doleva `popupShift`, pole se v užším okně trochu zúží (jinak by se lišta v okně 800 px zalomila o 4 px).
+- Hlavní a nenápadné tlačítko má třídu místo selektoru podle pozice.
+
+**Nad rámec znění AC (kvůli scénáři 4):** Escape na tlačítku „Soubor“ se zavřenou nabídkou zavře detail. Bez toho by po zavření nabídky druhý Escape neudělal nic, protože fokus je mimo plochu a detail.
+
+**Testy:** nové `menuState.test.ts` a `story018.test.tsx`. Upravené jen čtení značek: `story016.acceptance` (pořadí lišt a „druhá lišta“ nahrazeny testy 018, počet tlačítek s ikonkou o tlačítko „Soubor“), `addPerson` (atributy tlačítek; klik na nedostupné prochází i vnořené prvky), `App` (hledání a legenda už nejsou v `TreeContent`).
+
+**Ověřeno při vývoji v bezhlavém Edge na sestavené aplikaci:** jeden řádek lišty v 1280 × 720 a 800 × 600 (i s dlouhým názvem souboru), bez posuvníku i při 600 px, nabídka a hledání v okně, tlačítka měřítka s otevřeným detailem, klávesy a pořadí Tab podle AC4 a AC12, klik mimo, fokus po formuláři, dotazu, dialogu hesla a neplatném souboru, stažení nešifrované i šifrované, varování při opuštění stránky; konzole bez porušení CSP.
+
+**Neověřeno:** Firefox a Safari, čtečka obrazovky, skutečné systémové okno výběru souboru a jeho zrušení (v bezhlavém prohlížeči jen ověřeno, že se vyžádá a fokus je na „Soubor“), stav přípravy a chyba rozvržení v prohlížeči (kryjí testy).
+
+**Jak ručně vyzkoušet:** `npm run build`, `npm run preview` a testovací scénáře 1–11 výše.
 
 ## Recenze
 (vyplní recenzent)
