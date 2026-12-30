@@ -21,7 +21,15 @@ import { strings } from './strings'
 import { noActions } from './testActions'
 import { TreeDrawing } from './TreeDrawing'
 
+// A static render cannot switch the form to a person of the tree, so the test starts it there.
+const start = vi.hoisted(() => ({ existing: false }))
+vi.mock('react', async (importOriginal) => {
+  const react = await importOriginal<typeof import('react')>()
+  return { ...react, useState: (initial: unknown) => react.useState(start.existing && initial === 'new' ? 'existing' : initial) }
+})
+
 afterEach(() => {
+  start.existing = false
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
@@ -74,16 +82,9 @@ describe('form (AC1, AC3)', () => {
   })
 
   it('has no such field for a person of the tree', () => {
-    // With two biological and two adoptive parents only a person of the tree can be offered.
-    const data: FamilyData = {
-      version: 1,
-      persons: ['c', 'a', 'b', 'd', 'e'].map((id) => ({ id, firstName: id })),
-      unions: [
-        { id: 'u', partners: ['a', 'b'], children: [{ id: 'c', type: 'biological' }] },
-        { id: 'v', partners: ['d', 'e'], children: [{ id: 'c', type: 'adopted' }] },
-      ],
-    }
-    const html = form({ kind: 'relative', relation: 'parent', data, person: data.persons[0] })
+    start.existing = true
+    const data: FamilyData = { version: 1, persons: [{ id: 'a', firstName: 'A' }, { id: 'b' }], unions: [] }
+    const html = form({ kind: 'relative', relation: 'partner', data, person: data.persons[0] })
 
     expect(html).toContain('name="person"')
     expect(html).not.toContain('name="birthSurname"')

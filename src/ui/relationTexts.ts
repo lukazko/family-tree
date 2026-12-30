@@ -43,8 +43,6 @@ export function linkReason(data: FamilyData, problem: LinkProblem): string | und
   switch (problem.code) {
     case 'alreadyPartners':
       return reasons.alreadyPartners(name(problem.ids[0]), name(problem.ids[1]))
-    case 'thirdPartner':
-      return reasons.thirdPartner(name(problem.personId))
     case 'alreadyChild':
       return reasons.alreadyChild(name(problem.childId), name(problem.parentId))
     case 'alreadyParent':

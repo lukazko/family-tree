@@ -155,7 +155,6 @@ describe('layoutTree', () => {
   })
 
   it.each([
-    ['a third partner', family([['a', 'b'], ['a', 'c'], ['a', 'd']])],
     ['a ring of partners', family([['a', 'b'], ['b', 'c'], ['c', 'a']])],
     ['the same couple twice', family([['a', 'b'], ['b', 'a']])],
     // Nobody is their own ancestor here, but the block of partners would be its own child.

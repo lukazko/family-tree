@@ -3,9 +3,14 @@ import { readFamilyFile, type FileError } from '../io/readFile'
 import { addPerson, type AddProblem, type PersonInput } from '../model/addPerson'
 import { addRelative, type Relation, type RelativeProblem } from '../model/addRelative'
 import { deletePerson } from '../model/deletePerson'
-import type { RelationChange, RelationChangeProblem } from '../model/editRelations'
+import {
+  setMarriageDate,
+  type RelationChange,
+  type RelationChangeProblem,
+} from '../model/editRelations'
 import { layoutTree, type TreeLayout } from '../model/layout'
 import { linkRelative, type LinkProblem } from '../model/linkRelative'
+import { orderedByDate } from '../model/partnerRow'
 import type { FamilyData } from '../model/types'
 
 export type TreeState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; tree: TreeLayout }
@@ -102,6 +107,25 @@ export async function relateInTree(change: RelationChange, layout = layoutTree):
   const state = await loadTree(change.data, layout)
   if (state.status !== 'ready') return { ok: false, error: 'layout' }
   return { ok: true, data: change.data, tree: state.tree }
+}
+
+/** `tree` is set only when the new date may have moved somebody. */
+export type Married =
+  | { ok: true; data: FamilyData; changed: boolean; tree?: TreeLayout }
+  | { ok: false; error: RelationChangeProblem | 'layout' }
+
+export async function marryInTree(
+  family: FamilyData,
+  unionId: string,
+  initial: string,
+  input: string,
+  layout = layoutTree,
+): Promise<Married> {
+  const result = setMarriageDate(family, unionId, initial, input)
+  // The order of many partners follows the dates.
+  if (!result.ok || !result.changed || !orderedByDate(result.data)) return result
+  const related = await relateInTree(result, layout)
+  return related.ok ? { ...related, changed: true } : related
 }
 
 /**

@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – důsledky.
 
+## 2026-12-30 – Tři a více partnerů (story 011)
+- **Kontext:** dřívější rozhodnutí „složité partnerské vztahy jsou mimo MVP“ (níže) tím končí pro počet partnerů; kruh partnerů, zdvojená dvojice a partner potomkem druhého zůstávají zakázané.
+- **Rozhodnutí (uživatel):** každá osoba je ve stromu jen jednou, ke vzdálenějším partnerům vede čára pod řadou; v místě křížení nesouvisejících čar je oblouček; partneři se střídají po obou stranách podle data sňatku; vestavěná ukázka se nemění.
+- **Rozhodnutí (implementace):** skupina partnerů zůstává pro ELK jedním uzlem, pořadí v řadě a čáry pod kartami počítá aplikace (bez nové závislosti). Obloučky dostává vodorovná čára a počítají se až při kreslení z hotových bodů. Kruh se pozná sjednocováním množin, takže hláška jmenuje osobu, která v kruhu opravdu je. Rodina, kde má každý nejvýše dva partnery, se rozvrhne přesně jako dřív (hlídá referenční test).
+- **Důsledky:** u mnoha partnerů je blok široký a řady vyšší; datum sňatku u takové rodiny mění rozvržení. U dvou osob se třemi a více partnery nemusí pořadí podle data platit u obou. Starší sestavení soubor se třemi partnery odmítne.
+
 ## 2026-12-28 – Šifrování souboru heslem
 - **Kontext:** story 007.
 - **Rozhodnutí (uživatel):** 007 má přednost před 012; vedle zašifrovaného uložení zůstává zvláštní tlačítko „Uložit bez šifrování“ s varováním; heslo nemá pravidla ani varování o síle; aplikace si ho pamatuje, dokud je stránka otevřená, a nikdy ho neposílá po síti; zapomenuté heslo nejde obnovit; heslo lze změnit.

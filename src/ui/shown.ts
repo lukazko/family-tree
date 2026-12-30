@@ -101,9 +101,19 @@ export const relatedShown = (previous: Shown, data: FamilyData, tree: TreeLayout
   kept: { id, heading: true },
 })
 
-/** The date of a marriage does not change the layout. `heading` when the form has lost its button. */
-export const marriedShown = (previous: Shown, data: FamilyData, id: string, heading: boolean): Shown => ({
+/**
+ * `heading` when the form has lost its button. `tree` only where the date of a marriage changes the
+ * layout: with many partners they stand in the order of the dates.
+ */
+export const marriedShown = (
+  previous: Shown,
+  data: FamilyData,
+  id: string,
+  heading: boolean,
+  tree?: TreeLayout,
+): Shown => ({
   ...editedShown(previous, data),
+  ...(tree && { state: { status: 'ready', tree } }),
   kept: { id, heading, still: true },
 })
 

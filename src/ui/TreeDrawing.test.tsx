@@ -77,3 +77,29 @@ describe('TreeDrawing', () => {
     expect(rings(draw(cleared.data))).toBe(rings(html))
   })
 })
+
+describe('TreeDrawing with many partners (story 011)', () => {
+  const data: FamilyData = {
+    version: 1,
+    persons: ['a', 'b', 'c', 'd'].map((id) => ({ id })),
+    unions: ['b', 'c', 'd'].map((partner, i) => ({
+      id: partner,
+      partners: ['a', partner],
+      married: String(1950 + i),
+      children: [],
+    })),
+  }
+
+  it('puts rings on every married couple, on the line under the cards too (AC9)', async () => {
+    const wide = await layoutTree(data)
+    const markup = renderToStaticMarkup(
+      <svg>
+        <TreeDrawing tree={wide} persons={data.persons} unions={data.unions} />
+      </svg>,
+    )
+    const under = wide.links.find((link) => link.rings)!
+
+    expect(rings(markup)).toBe(3)
+    expect(markup).toContain(`d="M${under.rings!.x - 10} ${under.rings!.y}a6 6`)
+  })
+})

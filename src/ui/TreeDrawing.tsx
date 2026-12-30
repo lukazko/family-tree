@@ -3,7 +3,7 @@ import { fullName, lifeYears, nameLines } from '../model/format'
 import { CARD_HEIGHT, CARD_WIDTH, type Link, type TreeLayout } from '../model/layout'
 import type { Person, Union } from '../model/types'
 import { cardLine } from './cardText'
-import { linkPath } from './linkPath'
+import { linkPaths } from './linkPath'
 import { strings } from './strings'
 
 // Right of the middle of the card, because of the stripe on its left side.
@@ -49,11 +49,11 @@ function PersonCard({ person, x, y, clipId }: { person: Person; x: number; y: nu
   )
 }
 
-/** Two wedding rings in the middle of the line that joins two married partners. */
-function Rings({ points: [from, to] }: Pick<Link, 'points'>) {
-  const x = (from.x + to.x) / 2
+/** Two wedding rings on the line that joins two married partners, in its middle unless placed elsewhere. */
+function Rings({ points: [from, to], rings }: Pick<Link, 'points' | 'rings'>) {
+  const { x, y } = rings ?? { x: (from.x + to.x) / 2, y: from.y }
   // A circle of radius 6, drawn from its leftmost point.
-  const ring = (left: number) => `M${left} ${from.y}a6 6 0 1 0 12 0a6 6 0 1 0-12 0`
+  const ring = (left: number) => `M${left} ${y}a6 6 0 1 0 12 0a6 6 0 1 0-12 0`
   // One path for both: all of it is filled before it is outlined, so the fill hides the lines below
   // and neither ring covers the other one.
   return <path className="rings" d={ring(x - 10) + ring(x - 2)} />
@@ -70,16 +70,19 @@ export const TreeDrawing = memo(function TreeDrawing({ tree, persons, unions }: 
   const clipId = useId()
   const byId = new Map(persons.map((person) => [person.id, person]))
   const married = new Set(unions.filter((union) => union.married).map((union) => union.id))
+  const paths = linkPaths(tree.links)
   return (
     <>
       <clipPath id={clipId}>
         <rect x={9} width={CARD_WIDTH - 12} height={CARD_HEIGHT} />
       </clipPath>
-      {tree.links.map((link) => (
-        <path key={link.key} className={link.adopted ? 'link link-adopted' : 'link'} d={linkPath(link.points)} />
+      {tree.links.map((link, i) => (
+        <path key={link.key} className={link.adopted ? 'link link-adopted' : 'link'} d={paths[i]} />
       ))}
       {tree.links.map(
-        (link) => link.childId === undefined && married.has(link.unionId) && <Rings key={link.key} points={link.points} />,
+        (link) =>
+          link.childId === undefined &&
+          married.has(link.unionId) && <Rings key={link.key} points={link.points} rings={link.rings} />,
       )}
       {tree.cards.map(({ personId, x, y }) => (
         <PersonCard key={personId} person={byId.get(personId)!} x={x} y={y} clipId={clipId} />

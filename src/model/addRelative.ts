@@ -28,33 +28,26 @@ export interface SecondParent {
   children: Person[]
 }
 
-export type ParentOption =
-  | { allowed: true; second?: SecondParent }
-  | { allowed: false; reason: 'twoParents' }
-  | { allowed: false; reason: 'parentHasTwoPartners'; parent: Person }
+/** A parent is refused only to somebody who has two of the type. */
+export type ParentOption = { allowed: true; second?: SecondParent } | { allowed: false }
 
 export interface RelationOptions {
   parent: Record<ParentType, ParentOption>
   /** `singleChildren` have no other parent and do not get the new partner as one. */
-  partner: { allowed: boolean; singleChildren: Person[] }
+  partner: { singleChildren: Person[] }
   /** The partners a child can be added with; without one is always possible. */
   child: { partners: { unionId: string; partner: Person }[] }
 }
 
-const MAX_PARTNERS = 2
-
 export function relationOptions(family: FamilyData, id: string): RelationOptions {
   const byId = new Map(family.persons.map((person) => [person.id, person]))
   const get = (personId: string) => byId.get(personId)!
-  const partnerCount = (personId: string) =>
-    family.unions.filter((union) => union.partners.length === 2 && union.partners.includes(personId)).length
 
   const parent = (type: ParentType): ParentOption => {
     const union = family.unions.find((other) => other.children.some((child) => child.id === id && child.type === type))
     if (!union) return { allowed: true }
-    if (union.partners.length === 2) return { allowed: false, reason: 'twoParents' }
+    if (union.partners.length === 2) return { allowed: false }
     const first = get(union.partners[0])
-    if (partnerCount(first.id) >= MAX_PARTNERS) return { allowed: false, reason: 'parentHasTwoPartners', parent: first }
     const children = union.children.map((child) => get(child.id))
     return { allowed: true, second: { unionId: union.id, parent: first, married: union.married, children } }
   }
@@ -63,7 +56,6 @@ export function relationOptions(family: FamilyData, id: string): RelationOptions
   return {
     parent: { biological: parent('biological'), adopted: parent('adopted') },
     partner: {
-      allowed: partnerCount(id) < MAX_PARTNERS,
       singleChildren: partnerships.flatMap(({ partner, children }) =>
         partner ? [] : children.map((child) => child.person),
       ),
@@ -93,7 +85,6 @@ function joined(
   const married = (text: string) => optional(normalizeDate(text))
 
   if (relation.kind === 'partner') {
-    if (!options.partner.allowed) return 'unsupported'
     const union: Union = { id: freshUnionId(unions, newId), partners: [id, added], married: married(relation.married), children: [] }
     return [...unions, compact(union)]
   }

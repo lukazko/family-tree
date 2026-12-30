@@ -71,7 +71,7 @@ describe('partners', () => {
     expect(dated.data.persons).toBe(data.persons)
   })
 
-  it('are refused when already partners, crowded, in a ring or descendants (AC11)', () => {
+  it('are refused when already partners, in a ring or descendants (AC11)', () => {
     const data = family(
       'a b c d e f g',
       { id: 'u', partners: ['a', 'b'], children: kids('c') },
@@ -80,8 +80,6 @@ describe('partners', () => {
     )
 
     expect(refused(data, 'a', 'b', partner)).toEqual({ code: 'alreadyPartners', ids: ['a', 'b'] })
-    expect(refused(data, 'b', 'g', partner)).toEqual({ code: 'thirdPartner', personId: 'b' })
-    expect(refused(data, 'g', 'b', partner)).toEqual({ code: 'thirdPartner', personId: 'b' })
     expect(refused(data, 'a', 'd', partner)).toEqual({ code: 'partnerRing' })
     for (const [first, second] of [
       ['a', 'c'],
@@ -236,8 +234,6 @@ describe('refused parents and children (AC12)', () => {
   })
 
   it('when the parents could not be partners', () => {
-    // g as the second parent beside c would not make a ring, f already has two partners.
-    expect(both('e', 'f', 'biological')).toEqual({ code: 'thirdPartner', personId: 'f' })
     // a is the grandparent of e, whose only parent is c.
     expect(both('e', 'a', 'biological')).toEqual({ code: 'partnerDescendant' })
   })

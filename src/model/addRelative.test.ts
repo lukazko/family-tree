@@ -91,19 +91,18 @@ describe.each(['biological', 'adopted'] as const)('a %s parent', (type) => {
     expect(relationOptions(start, 'a').parent[type]).toMatchObject({ allowed: true, second: { married: '1900' } })
   })
 
-  it('is refused to a parent with two partners and to two parents', () => {
-    const crowded = family('a c d e', [union('u', ['c'], [['a', type]]), union('v', ['c', 'd']), union('w', ['c', 'e'])])
+  it('joins a parent who already has two partners', async () => {
+    const start = family('a c d e', [union('u', ['c'], [['a', type]]), union('v', ['c', 'd']), union('w', ['c', 'e'])])
+    const data = await added(start, 'a', parent(type))
+
+    expect(data.unions[0]).toEqual(union('u', ['c', 'new1'], [['a', type]]))
+  })
+
+  it('is refused to two parents', () => {
     const full = family('a c d', [union('u', ['c', 'd'], [['a', type]])])
 
-    expect(relationOptions(crowded, 'a').parent[type]).toMatchObject({
-      allowed: false,
-      reason: 'parentHasTwoPartners',
-      parent: { id: 'c' },
-    })
-    expect(relationOptions(full, 'a').parent[type]).toEqual({ allowed: false, reason: 'twoParents' })
-    for (const data of [crowded, full]) {
-      expect(refused(data, 'a', parent(type))).toEqual({ ok: false, error: 'unsupported' })
-    }
+    expect(relationOptions(full, 'a').parent[type]).toEqual({ allowed: false })
+    expect(refused(full, 'a', parent(type))).toEqual({ ok: false, error: 'unsupported' })
   })
 
   it('does not care about the parents of the other type', async () => {
@@ -127,9 +126,14 @@ describe('a partner', () => {
     expect(data.unions).toEqual([...start.unions, union('new2', ['a', 'new1'], [], '2000-01-01')])
   })
 
-  it('is refused to somebody with two partners', () => {
-    expect(relationOptions(chain, 'b').partner.allowed).toBe(false)
-    expect(refused(chain, 'b', partner())).toEqual({ ok: false, error: 'unsupported' })
+  it('can be the third and the fourth one', async () => {
+    const third = await added(chain, 'b', partner())
+    const fourth = refused(third, 'b', partner())
+    if (!fourth.ok) throw new Error(fourth.error)
+    const { data } = fourth
+    await layoutTree(data)
+
+    expect(data.unions.filter((other) => other.partners.includes('b'))).toHaveLength(4)
   })
 
   it('counts the other parent of a child as a partner and names children without one', () => {

@@ -1,193 +1,230 @@
-# Story 011 – Rozvržení zvládne složité partnerské vztahy
+# Story 011 – Tři a více partnerů jedné osoby
 
-**Stav:** plánováno po story 017 (rozhodnutí uživatele, 2026-12-28; dříve odloženo mimo MVP); body k rozhodnutí nerozhodnuty. Analýza vznikla před story 004 a před vývojem se musí přepracovat.
-
-**Zúžený rozsah (rozhodnutí uživatele, 2026-12-28; má přednost před textem níže):** jen tři a více partnerů jedné osoby. Kruh partnerů, stejná dvojice zapsaná dvakrát a vztah s rodičem i s jeho dítětem se neřeší a zůstávají nepodporované. Body R2 a R3 tím odpadají.
+**Stav:** hotovo (schváleno uživatelem 2026-12-30); body R1–R3 rozhodnuty 2026-12-30. Analýza přepracována 2026-12-30 podle stavu po story 018.
 **Větev:** `story/011-complex-partnerships`
 **Implementátor / recenzent:** developer-b / developer-a
 
 ## Příběh
-Jako uživatel chci, aby se strom zobrazil i tehdy, když měl někdo tři a více partnerů, partneři tvoří kruh, stejná dvojice je zapsána dvakrát nebo jeden měl vztah s rodičem i s jeho dítětem, abych mohl zapsat skutečnou rodinu a neskončil s hláškou „Strom se nepodařilo zobrazit.“
+Jako uživatel chci u jedné osoby zapsat a ve stromu vidět tři a více partnerů, abych mohl zachytit skutečnou rodinu a aplikace mi takovou úpravu ani soubor neodmítla.
 
 ## Rozsah
 V přískoku:
-- zobrazení všech platných kombinací partnerství (platná = nikdo není svým vlastním předkem),
-- označení osoby, která je ve stromu vícekrát, a chování detailu pro takovou osobu,
-- druhá zabudovaná smyšlená ukázka „Složité vztahy“ a přepínač mezi ukázkami,
-- oprava v detailu: děti téže dvojice ze dvou zápisů partnerství nejsou polorodí sourozenci,
-- drobnost z recenze 002: začátky čar zůstanou na kartě i při deseti a více partnerstvích s jedním rodičem.
+- zobrazení libovolného počtu partnerů jedné osoby, i když mají partneři další partnery,
+- povolení třetího a dalšího partnera všude, kde se dnes odmítá (přidání, propojení, doplnění druhého rodiče, otevření souboru),
+- smyšlené zkušební soubory v `examples/011/` (R3).
 
-**Není v přískoku:** otevírání a ukládání souborů (004), kontrola platnosti dat a srozumitelné chyby pro neplatná data (004: odkaz na neexistující id, partner sám se sebou, dítě dvakrát v jednom partnerství, osoba svým vlastním předkem), úpravy (005, 006), tlačítko pro přeskok mezi kartami téže osoby (viz R5), zvýraznění rodové linie (008), mobilní zobrazení a tisk (010), ruční přesouvání karet.
+**Není v přískoku** (rozhodnutí uživatele, 2026-12-28; zůstává zakázané se stávajícími hláškami):
+- kruh partnerů,
+- stejná dvojice zapsaná dvakrát,
+- jeden partner potomkem druhého, i přes další partnerství (vztah s rodičem i s jeho dítětem; dva páry, které by stály navzájem nad sebou).
 
-Kritéria a pravidla níže jsou napsána pro **doporučené varianty**. Zvolí-li uživatel jinak, upraví se před vývojem.
+Dále ne: ruční přesouvání karet nebo volba pořadí partnerů, zrychlení rozvržení (012), tisk a mobil (010), změna formátu souboru.
+
+Platí varianty R1a (s obloučky v místě křížení), R2a a R3a.
 
 ## Pravidla zobrazení
-**Kdy je osoba ve stromu vícekrát** (jen když partneři nemohou stát vedle sebe):
+Každá osoba je ve stromu dál právě jednou. Partneři stojí v jedné řadě. Vedle osoby se vejdou jen dva; ke každému dalšímu vede čára pod kartami:
 
-| Případ | Karty navíc |
-|---|---|
-| dva partneři | žádná (jako dnes) |
-| tři a více partnerů | partneři podle data sňatku (bez data na konci v pořadí z dat): první stojí vlevo a druhý vpravo od osoby, každý další vedle další karty téže osoby |
-| kruh partnerů | jedna z osob kruhu je dvakrát |
-| stejná dvojice dvakrát | žádná: jedna spojnice partnerů, pod ní děti z obou zápisů (R3) |
-| jeden partner je potomkem druhého | starší z nich (předek) má druhou kartu vedle mladšího, v jeho řadě |
-| jiné vztahy napříč generacemi, které nejdou srovnat do řad | jedna z osob má druhou kartu |
+```
+ [3. partner] [1. partner]──[ Osoba ]──[2. partner] [4. partner]
+      └──────────────────────┘  └──────────────────────┘
+```
 
-- Karta navíc nemá čáru k rodičům; ta vede jen k jedné, hlavní kartě osoby.
-- Děti partnerství vedou od té dvojice karet, která toto partnerství zobrazuje.
-- Všechny karty téže osoby mají stejné údaje a značku s počtem karet (`2×`, `3×`); legenda ji vysvětluje. Značka nepřekrývá jméno ani roky.
-- Karet navíc je co nejméně: jen ty, bez nichž partneři nemohou stát vedle sebe v jedné řadě.
-
-**Detail a ovládání**
-- Klik na kteroukoli kartu osoby otevře její detail; rámeček mají všechny její karty.
-- Klik na kartu, která není celá v nezakryté části plochy, posune strom na **tuto** kartu.
-- Přechod na osobu z panelu: je-li aspoň jedna její karta celá vidět, strom se nehýbe; jinak se posune na hlavní kartu.
-- Enter v ploše stromu bere v úvahu všechny karty.
-
-**Přepínač ukázek** (R4)
-- Dvě tlačítka „Běžná rodina“ a „Složité vztahy“; zvolené je rozeznatelné i bez barev. Po načtení stránky je zvolena „Běžná rodina“.
-- Přepnutí zavře detail a zobrazí celý strom. Volba se neukládá ani nezapisuje do adresy.
-
-## Ukázka „Složité vztahy“
-Vše smyšlené. Pět oddělených skupin, dohromady do 50 osob. Uvedená jména a vztahy jsou závazné (odkazují na ně scénáře), ostatní údaje doplní implementátor.
-
-| Kód | Případ | Obsah |
-|---|---|---|
-| S1 | čtyři partnerky | Bořek Trojan: Alena (sňatek 1970, děti Adam a Aneta), Běla (1978, syn Bohdan), Cecílie (1985, syn Cyril), Dana (bez data sňatku, bez dětí). Běla má ještě partnera Dušana Bočního (syn Eliáš). |
-| S2 | kruh | Kamil a Lada (2000, dcera Nora), Lada a Miloš (2005, syn Ondra), Miloš a Kamil (2010, dcera Pavla). |
-| S3 | stejná dvojice dvakrát | Ivo a Jitka Návratovi: sňatek 1990 (syn Jonáš), znovu sňatek 2000 (dcera Julka). |
-| S4 | matka a dcera | Radek Starý (syn Zdeňka Starého); Simona a Hugo mají dceru Terezu; Radek a Simona mají dceru Ulu; Radek a Tereza mají syna Viléma. |
-| S5 | mnoho dětí s neznámým druhým rodičem | Xenie Sama: 12 partnerství s jediným rodičem; v jedenácti po jednom dítěti, ve dvanáctém jedno biologické a jedno adoptované. |
-
-Vztahy, které se vysvětlují obtížně (dva páry s prohozenými rodiči, otec a syn se stejnou ženou), v ukázce nejsou; ověřují se testy.
+- U osoby se třemi a více partnery se řadí podle data sňatku (bez data na konec, v pořadí z dat): první vlevo vedle ní, druhý vpravo, třetí dál vlevo, čtvrtý dál vpravo atd.
+- Má-li partner další partnery, stojí za ním směrem od osoby. Mají-li tři a více partnerů dvě osoby, které jsou spolu partnery, pořadí podle data nemusí jít dodržet u obou.
+- Děti vedou od čáry svého partnerství. Děti bez známého druhého rodiče vedou od karty jako dnes.
+- Čáry různých partnerství se smějí křížit, ale nevedou po sobě ani přes kartu. V místě křížení je oblouček („můstek“); větvení bez obloučku znamená spoj.
+- Rodina, kde má každý nejvýše dva partnery, vypadá přesně jako dnes.
 
 ## Akceptační kritéria
-
-**Přepínač a ukázky**
-- AC1: Na stránce jsou tlačítka „Běžná rodina“ (po načtení zvolené) a „Složité vztahy“, ovladatelná myší i klávesnicí. Přepnutí oběma směry zobrazí do 3 sekund celý příslušný strom bez otevřeného detailu a bez hlášky o chybě.
-- AC2: „Běžná rodina“ vypadá jako před přískokem: polohy karet a čar jsou stejné, žádná značka `2×` na kartách.
-- AC3: „Složité vztahy“ obsahují všechny osoby a vztahy S1–S5; každá osoba má aspoň jednu kartu.
+**Úpravy a soubor**
+- AC1: V detailu osoby se dvěma partnery je „Přidat partnera“ dostupné; nová osoba i osoba ze stromu se jako třetí (i čtvrtý) partner přidá bez hlášky o omezení a strom se překreslí.
+- AC2: Jde doplnit druhého rodiče dítěti (nové i existující osoby) i tehdy, když se tím některému z rodičů zvýší počet partnerů na tři a více.
+- AC3: Soubor s osobou se třemi a více partnery se otevře, a po uložení (šifrovaně i bez šifrování) a novém otevření obsahuje tytéž osoby a partnerství.
+- AC4: Kruh partnerů, stejná dvojice dvakrát a jeden partner potomkem druhého se dál odmítnou při úpravě i při otevření souboru stávající hláškou, a to i tehdy, když má některý ze zúčastněných tři a více partnerů. Hláška o kruhu v souboru jmenuje osobu, která v kruhu opravdu je.
 
 **Zobrazení**
-- AC4: Každé partnerství dvou osob je vidět jako dvojice karet vedle sebe v jedné řadě spojená čarou; děti vedou jen od své dvojice (u osamělého rodiče od jeho karty) a jsou níž než ona.
-- AC5: Bořek má právě 3 karty se značkou `3×`; vedle první stojí Alena vlevo a Běla vpravo, vedle dalších Cecílie a Dana. Dušan stojí vedle Běly a Běla je ve stromu jednou.
-- AC6: V kruhu S2 jsou vidět všechna tři partnerství a právě jedna z osob Kamil, Lada, Miloš má 2 karty se značkou `2×`.
-- AC7: Ivo a Jitka jsou ve stromu jednou, spojeni jednou čarou, a od ní vedou čáry k Jonášovi i Julce.
-- AC8: V S4 stojí Simona mezi Hugem a Radkem, Tereza je o řadu níž vedle druhé Radkovy karty a Vilém vede od této dvojice. Čára od Zdeňka vede jen k první Radkově kartě. Radek má 2 karty, ostatní v S4 jednu.
-- AC9: U Xenie začíná všech 13 čar (dvanácté partnerství má dvě) na její kartě, lze je od sebe odlišit a přerušovaná čára adopce není překryta plnou.
-- AC10: V obou ukázkách se žádné dvě karty ani značky nepřekrývají, žádná čára nevede přes kartu a čáry různých dvojic nesplývají.
-- AC11: Legenda vysvětluje značku `2×`/`3×`; značka je čitelná i bez barev.
+- AC5: U osoby se 3, 4 a 10 partnery je každá osoba ve stromu právě jednou, všichni partneři v téže řadě jako ona a každá dvojice je spojena vlastní čarou, kterou lze sledovat od jedné karty ke druhé.
+- AC6: Pořadí partnerů u osoby se třemi a čtyřmi partnery odpovídá pravidlu o datu sňatku.
+- AC7: Děti každého partnerství vedou jen od jeho čáry a jsou níž než rodiče; platí to i pro adoptované (přerušovaná čára není překryta plnou) a pro děti bez druhého rodiče u téže osoby.
+- AC8: Žádné dvě karty se nepřekrývají, žádná čára nevede přes kartu a čáry různých partnerství nesdílejí úsek (křížení je dovoleno).
+- AC9: Snubní kroužky jsou u každé dvojice s datem sňatku, i u dvojice spojené čarou pod řadou, a je poznat, ke které čáře patří.
+- AC10: Zobrazí se i dva lidé s třemi partnery, kteří jsou spolu partnery, a řada, kde má partner partnera dalšího partnera (bez kruhu).
+- AC11: Rozvržení strom bez osoby se třemi a více partnery nezmění: ukázková rodina má stejné polohy karet a čar jako před přískokem.
 
-**Detail**
-- AC12: Klik na kteroukoli Bořkovu kartu otevře tentýž detail se čtyřmi partnerstvími v pořadí 1970, 1978, 1985, bez data; rámeček mají všechny tři karty.
-- AC13: Klik na kartu, která není celá v nezakryté části, posune strom na ni (ne na jinou kartu téže osoby), měřítko se nezmění. Volba osoby v panelu strom nepohne, je-li aspoň jedna její karta celá vidět; jinak posune na hlavní kartu.
-- AC14: V detailu Jonáše je Julka mezi sourozenci **bez** označení `polorodý sourozenec`; v detailu Iva jsou dvě partnerství s Jitkou (1990 a 2000), každé se svým dítětem.
-- AC15: V detailu Terezy jsou rodiče Simona a Hugo a partner Radek se synem Vilémem; Ula je její polorodá sestra.
+- AC15: V každém místě, kde se kříží čáry, které spolu nesouvisí (i čáry mezi generacemi), má jedna z nich oblouček; ve spoji oblouček není. Strom bez křížení se kreslí jako dnes.
 
-**Obecné chování a kvalita**
-- AC16: Rozvržení neskončí chybou pro žádná data, v nichž nikdo není vlastním předkem: ověřuje test s aspoň 200 náhodně sestavenými rodinami (až 100 osob, libovolná partnerství) a cílenými případy (dva páry s prohozenými rodiči, otec a syn se stejnou ženou, deset partnerů). V každém výsledku jsou všechny osoby a všechna partnerství, karty se nepřekrývají a čáry nevedou přes karty.
-- AC17: Skutečný cyklus předků se stále odmítne a zobrazí „Strom se nepodařilo zobrazit.“ (test).
-- AC18: Rozvrhovací knihovna nedostává nic z dat (test projde i na nové ukázce); v konzoli na adrese z `preview` není chyba ani porušení CSP, neodejde požadavek mimo `localhost:4173`, adresa se nemění, úložiště jsou prázdná.
-- AC19: `npm run lint`, `typecheck`, `test` a `build` projdou; nepřibyla závislost.
-- AC20: `architecture.md`, `data-model.md`, `decisions.md` a `backlog.md` odpovídají stavu (dluh ze 002 je odstraněn).
+**Obecné**
+- AC12: Detail osoby se třemi a více partnery ukazuje všechna partnerství podle data, děti po skupinách podle druhého rodiče a u přidání dítěte nabízí v „S kým“ všechny partnery.
+- AC13: Žádná knihovna navíc, ELK dál dostává jen pořadová id a rozměry, `npm run lint`, `typecheck`, `test` a `build` projdou.
+- AC14: `architecture.md`, `data-model.md`, `decisions.md` a `backlog.md` (včetně „Omezení MVP“) odpovídají novému stavu.
 
 ## Testovací scénáře
-V PowerShellu (pokud odmítne `npm`, pište `npm.cmd`):
-
 ```powershell
 cd c:\Users\lukas\github-local\family-tree
 npm ci
 npm run build
 npm run preview
 ```
+Otevřete `http://localhost:4173/`. Soubory jsou v `examples/011/` (R3).
 
-V anonymním okně o šířce aspoň 1000 px otevřete `http://localhost:4173/`, stiskněte F12 a obnovte stránku.
+1. **Nic se nezměnilo** (AC11): ukázkový strom po načtení vypadá jako dřív.
+2. **Třetí partnerka v ukázce** (AC1, AC5, AC9): vyhledejte Karla Vzorného → „Přidat partnera“, nová osoba, datum sňatku 1960 → Karel je ve stromu jednou, k nové partnerce vede čára pod řadou s kroužky; Marie a Anna zůstávají vedle něj.
+3. **Děti** (AC7, AC12): přidejte dvě děti, „S kým“ nabídne všechny tři partnerky; jedno s novou partnerkou a adoptované, druhé s Marií → každé vede od správné čáry.
+4. **Čtvrtý a existující osoba** (AC1, AC5): propojte Karla s osobou ze stromu, která není jeho potomkem ani partnerem a nemá partnera → projde.
+5. **Druhý rodič** (AC2): osobě se dvěma partnery přidejte dítě bez druhého rodiče a tomu pak „Přidat rodiče“ → projde.
+6. **Smazání a zrušení** (AC11): zrušte přidaná partnerství (u dětí nejdřív odeberte vazbu) → zůstanou dva partneři vedle Karla a žádná čára pod řadou.
+7. **Uložení** (AC3): uložte se třemi partnery, obnovte stránku a otevřete → stejný strom.
+8. **Soubory** (AC3, AC5, AC6, AC8, AC10): otevřete `ok-tri-partneri.json`, `ok-deset-partneru.json`, `ok-dva-s-tremi-partnery.json` → zobrazí se, čáry lze sledovat, pořadí sedí.
+9. **Stále zakázané** (AC4): osobu se třemi partnery zkuste spojit s partnerem jejího partnera (kruh) nebo s dítětem jejího partnera z jiného vztahu → vysvětlení, nic se nezmění. `examples/004/chyba-kruh-partneru.json`, `chyba-dvojice-dvakrat.json` a `chyba-partner-potomek.json` se dál odmítnou.
 
-1. **Nic se nerozbilo** (AC1, AC2): po načtení vidíte dosavadní strom, zvoleno „Běžná rodina“, žádné značky na kartách.
-2. **Přepnutí** (AC1, AC3): „Složité vztahy“ → pět skupin, žádná chyba. Zpět a znovu.
-3. **Čtyři partnerky** (AC4, AC5, AC11): najděte Bořka → tři karty `3×`, čtyři partnerky vedle něj, děti pod správnou dvojicí.
-4. **Detail vícenásobné osoby** (AC12, AC13): klikněte na jednu Bořkovu kartu → rámeček na všech třech, detail se čtyřmi partnerstvími. Klikněte v panelu na Cecílii a zpět na Bořka → je-li některá jeho karta vidět, strom se nehne. Odsuňte strom pryč a v panelu zvolte příbuzného → strom se na něj posune.
-5. **Kruh** (AC6): tři spojnice partnerů, jedna osoba dvakrát, děti Nora, Ondra, Pavla každé od své dvojice.
-6. **Stejná dvojice** (AC7, AC14): Ivo a Jitka jednou, dvě děti; v detailu Iva dvě partnerství, v detailu Jonáše Julka bez „polorodý“.
-7. **Matka a dcera** (AC8, AC15): Radek dvakrát, čára od Zdeňka jen k jedné kartě, Vilém pod Radkem a Terezou; zkontrolujte detail Terezy.
-8. **Mnoho čar** (AC9): přibližte na Xenii → čáry začínají na kartě, adopce je přerušovaná a celá viditelná.
-9. **Okrajové** (AC1): s otevřeným detailem přepněte ukázku → detail se zavře, celý strom. Přepněte několikrát rychle za sebou → zobrazí se poslední zvolená.
-10. **Klávesnice** (AC1, AC12): Tabem na přepínač, Enter; Tabem na plochu, šipkami najet na kartu navíc, Enter → detail té osoby.
-11. **Konzole a síť** (AC18): bez chyb, jen `localhost:4173`, úložiště prázdné, adresa beze změny.
-
-Ověřuje tester testy a čtením souborů: AC2 (porovnání s rozvržením z `main`), AC10, AC16–AC20.
+Ověřuje tester testy a čtením kódu: AC8 (i náhodně sestavené rodiny), AC11 (porovnání s rozvržením z `main`), AC13, AC14.
 
 ## Technický návrh (stručně)
-- `src/model/layout.ts`: místo odmítnutí rozdělit partnerství do řetězů; co nejde (třetí partner, uzavření kruhu, cyklus bloků napříč řadami), dostane kartu navíc. Zápisy téže dvojice sloučit (pozor na dva začátky čar u biologických a adoptovaných dětí napříč zápisy). `Card` dostane příznak hlavní karty.
-- Cyklus bloků se musí odlišit od cyklu předků: cyklus předků se kontroluje nad osobami, ne nad bloky.
-- `relatives.ts`: plný sourozenec = stejná dvojice rodičů, ne stejný zápis. Dvě samostatná partnerství s jediným rodičem zůstávají polorodá jako dnes.
-- `viewport.ts`, `TreeView.tsx`, `TreeDrawing.tsx`: více karet na osobu (klíče v Reactu, rámečky, posun, Enter).
-- Nové: `src/model/sampleComplex.ts`, přepínač v `App.tsx`, texty v `strings.ts`.
-- Datový model se nemění, `version` 1; do `data-model.md` doplnit, že tatáž dvojice smí mít více partnerství.
-- Mění se pravidlo z 002 (AC2: „každá osoba právě jednou“) a z 003 (AC14: „vybraná je právě karta“).
+### Kde se omezení dnes vynucuje
+| Místo | Dnes | Změna |
+|---|---|---|
+| `model/rules.ts` `checkRelations` | kód `thirdPartner`; volá ho otevření souboru, `addRelative`, `linkRelative`, `editRelations` | kód zrušit |
+| `model/rules.ts` `partnerChains` | jen řetězy; kruh se pozná podle nezařazené osoby | nahradit souvislými skupinami partnerů; kruh = skupina, kde partnerství není o jedno méně než osob |
+| `model/layout.ts` `buildBlocks` | chyba, když partneři netvoří řetězy | blok = skupina partnerů s pořadím v řadě |
+| `model/addRelative.ts` | `MAX_PARTNERS`, `partner.allowed`, `parentHasTwoPartners` | zrušit |
+| `model/linkRelative.ts` | `thirdPartner` | zrušit |
+| `ui/PersonPanel.tsx`, `ui/reasonText.ts`, `ui/RelationFields.tsx`, `ui/linking.ts` | důvod nedostupnosti | zjednodušit |
+| `ui/relationTexts.ts`, `ui/errorMessage.ts`, `ui/strings.ts` | tři hlášky o dvou partnerech | zrušit |
+
+Testy, které dnes očekávají odmítnutí třetího partnera, se upraví (`rules`, `layout`, `addRelative`, `linkRelative`, `openFamily`, `story015`, `examples`). `examples/004/chyba-tri-partneri.json` se stane platným: přesunout do `examples/011/ok-tri-partneri.json`.
+
+### Proveditelnost s `elkjs`
+- ELK neumí držet partnery vedle sebe ani vést čáru mezi uzly téže řady. Aplikace to už dnes obchází: skupina partnerů je pro ELK jeden uzel s pevnými porty a čáry mezi partnery kreslí sama.
+- Pro R1a se tento postup jen rozšíří: širší blok a čáry pod kartami vlastní výpočet. Nová závislost není potřeba a knihovna se nemění.
+- Bez kruhu tvoří partnerství strom, takže jdou osoby seřadit do řady tak, aby se čáry mezi partnery navzájem nekřížily (vnořují se do sebe). Křížit je budou jen čáry k dětem vnitřních dvojic.
+- Čáry pod řadou potřebují svislé místo. Všechny bloky musí zůstat stejně vysoké, jinak ELK posune karty v řadě; výška se zvětší jen tehdy, když ve stromu taková čára je (AC11).
+- `ui/TreeDrawing.tsx`: kroužky dnes leží uprostřed prvních dvou bodů čáry, u lomené čáry je nutné jiné umístění.
+- Každá osoba má dál jednu kartu, takže výběr, posun, hledání ani detail se nemění. `relatives.ts` a datový model se nemění, `version` zůstává `1`.
 
 **Rizika**
-- Nalezení cyklů napříč řadami a co nejméně kopií je hlavní algoritmická práce; bez náhodných testů (AC16) se chyby snadno přehlédnou.
-- ELK může kartu navíc umístit daleko od ostatních karet téže osoby nebo vést dlouhé čáry; přehlednost posoudí uživatel.
-- Náhodné testy mohou odhalit splývající čáry i ve složitých grafech; AC16 je proto nevyžaduje, požaduje je jen AC10 pro ukázky.
-- Pravidlo výběru karty navíc nesmí změnit rozvržení běžné rodiny (AC2).
-- Náhodné testy nesmí výrazně zpomalit `npm test` (rozvržení 100 osob trvá řádově stovky ms).
+- Hlavní práce je pořadí v řadě a vedení čar pod ní; chyby se ukážou až u kombinací, proto náhodný test musí kontrolovat i AC8.
+- Při mnoha partnerech vznikne široký blok, vyšší řady a dlouhé čáry; u 10 partnerů bude čitelnost slabší. Posoudí uživatel.
+- Křížení čáry k dětem s čárou k dalšímu partnerovi může vypadat jako spoj.
+- Široký blok může u rodičů jednotlivých partnerů vést k dlouhým a křížícím se čarám shora.
+- Proveditelnost je posouzena jen čtením kódu, bez zkoušky s knihovnou.
+- Starší sestavení nový soubor s třemi partnery odmítne srozumitelnou hláškou; data se neztratí.
 
-**Velikost a rozdělení:** s doporučenými variantami jde o jeden přískok. Zvolí-li uživatel v R1 nebo R2 dlouhé čáry místo karet navíc, je potřeba vlastní vedení čar a doporučuji rozdělit: **011a** tři a více partnerů, kruh, opakovaná dvojice, přepínač (S1–S3, S5) a **011b** vztahy napříč generacemi (S4). Obě před 004.
+**Rozdělení:** není potřeba. Povolení v úpravách bez zobrazení nemá samostatnou hodnotu a zobrazení bez povolení nejde vyzkoušet.
 
 ## Bezpečnostní poznámky
-- Nová ukázka obsahuje jen smyšlené osoby.
-- Volba ukázky a vybraná osoba žijí jen v paměti (ne URL, úložiště, log).
-- Data jdou do stránky jen jako text; knihovna dostává jen pořadová id a rozměry. CSP se nemění.
+- Zkušební soubory obsahují jen smyšlené osoby.
+- Kontrola souboru se uvolňuje jen o počet partnerů; ostatní kontroly i limity (5 MB, 1000 osob) zůstávají. Osoba s velmi mnoha partnery nesmí rozvržení shodit ani zacyklit.
+- Data jdou do stránky jen jako text, CSP se nemění, nic se neodesílá ani neloguje.
 
 ## Body k rozhodnutí
 
-**R1 – Jak ukázat třetího a dalšího partnera (a uzavřít kruh partnerů)?**
-Na jedné řadě může mít karta souseda jen vlevo a vpravo.
-- a) Osoba se zobrazí znovu vedle dalšího partnera, obě karty se značkou `2×`: čáry zůstávají krátké a přehledné, stejné pravidlo pro všechny složité případy. Může to na první pohled vypadat jako dva různí lidé.
-- b) Osoba jen jednou, ke vzdálenějšímu partnerovi vede delší čára pod řadou: nikdo se neopakuje, ale čáry se při třech a více partnerech kříží a hůř se pozná, čí je které dítě. Víc práce, asi rozdělení na dva přískoky.
+**R1 – Jak ukázat třetího a dalšího partnera?**
+- a) Osoba jen jednou, ke vzdálenějším partnerům vede čára pod řadou (obrázek výše). Nikdo se neopakuje a hledání i detail fungují jako dnes; čáry jsou delší a čára k dětem může jinou čáru křížit.
+- b) Osoba se zobrazí znovu vedle dalšího partnera, obě karty se značkou `2×`. Čáry jsou krátké a bez křížení, ale vypadá to jako dva lidé, mění se legenda, výběr, hledání a ovládání klávesnicí a je to víc práce.
 - Doporučení: **a**.
-- Rozhodnutí uživatele:
+- Rozhodnutí uživatele: a, v místě křížení oblouček (2026-12-30).
 
-**R2 – A když jeden partner je potomkem druhého (muž se ženou i s její dcerou)?**
-Partneři nemohou být ve stejné řadě, protože matka a dcera jsou v různých řadách.
-- a) Muž se zobrazí dvakrát: vedle matky a znovu v řadě vedle dcery: stejné jako R1a, řady dál znamenají generace.
-- b) Jen jednou, s dlouhou šikmou nebo zalomenou čárou mezi řadami: je vidět, že jde o jednu osobu, ale čára vede napříč stromem a partneři nestojí vedle sebe.
+**R2 – V jakém pořadí mají partneři stát?**
+- a) Po obou stranách osoby: první sňatek vlevo, druhý vpravo, třetí dál vlevo, čtvrtý dál vpravo. Čáry jsou nejkratší, ale pořadí se nečte zleva doprava.
+- b) Osoba vlevo a partneři vpravo od ní v pořadí sňatků. Čte se přirozeně, ale čáry jsou delší a řady vyšší; u dvou partnerů by se dnešní vzhled neměnil.
 - Doporučení: **a**.
-- Rozhodnutí uživatele:
+- Rozhodnutí uživatele: a (2026-12-30).
 
-**R3 – Stejná dvojice zapsaná dvakrát (sňatek, rozvod, nový sňatek): jak ji ve stromu ukázat?**
-- a) Jedna spojnice a pod ní všechny děti; oba sňatky jsou vidět v detailu osoby: klidný strom, ale ze stromu nepoznáte, ze kterého sňatku dítě je.
-- b) Dvě čáry nad sebou mezi partnery, každá se svými dětmi: rozlišení je ve stromu vidět, čáry jsou hustší.
-- c) Dvojice se zobrazí dvakrát vedle sebe: nejzřetelnější, ale působí to jako čtyři lidé.
-- Doporučení: **a**; rodiče jsou tíž a strom ukazuje hlavně příbuzenství.
-- Rozhodnutí uživatele:
-
-**R4 – Jak si tyto případy vyzkoušíte, dokud nejde otevřít soubor?**
-- a) Druhá smyšlená ukázka „Složité vztahy“ a přepínač nad stromem: dnešní strom zůstane, jak jste ho schválil, případy jsou malé a přehledné. Ve story 004 se rozhodne, zda přepínač zůstane.
-- b) Doplnit případy do dnešní ukázky: žádný nový ovládací prvek, ale strom se změní, zvětší a případy se budou hledat mezi asi 135 osobami.
-- c) Skrytá adresa (např. `?ukazka=slozite`): stránka vypadá stejně, ale adresu musíte znát a přepsat.
+**R3 – Na čem to vyzkoušíte?**
+- a) Zkušební soubory v `examples/011/` a přidání partnera v ukázce; vestavěná ukázka se nemění.
+- b) Přidat do vestavěné ukázky jednu smyšlenou osobu se třemi partnery: je to vidět hned po otevření, ale změní se dosavadní strom (a s ním AC11).
 - Doporučení: **a**.
-- Rozhodnutí uživatele:
-
-**R5 – Potřebujete se v detailu přepnout na druhou kartu téže osoby?** (jen při R1a nebo R2a)
-- a) Zatím ne: všechny karty mají rámeček a najdete je po „Zobrazit celý strom“. Menší přískok.
-- b) Tlačítko „Ukázat další kartu“ v detailu: strom se posune na další kartu; pohodlnější u velkého stromu, o něco víc práce.
-- Doporučení: **a**; přidat lze s vyhledáváním (008).
-- Rozhodnutí uživatele:
+- Rozhodnutí uživatele: a (2026-12-30).
 
 ## Implementační poznámky
-(vyplní vývojář)
+**Co a proč**
+- `model/rules.ts`: kód `thirdPartner` zrušen; `partnerChains` nahradily `partnerGroups` (souvislé skupiny, řetěz vychází ve stejném pořadí jako dřív) a `ringMember` (sjednocování množin, vrací osobu z kruhu).
+- `model/partnerRow.ts` (nový): pořadí partnerů v řadě podle R2a.
+- `model/layout.ts`: čáry pod kartami v úrovních, vlastní místa pro jejich konce a začátky čar k dětem, poloha kroužků (`Link.rings`). Bez takové čáry se výpočet nemění.
+- `ui/linkPath.ts`: obloučky (AC15) pro všechny čáry stromu.
+- Změna data sňatku strom znovu rozvrhne, jen když má někdo tři a více partnerů.
+- Texty o dvou partnerech zrušeny. „Novou osobu jako rodiče přidat nelze“ zůstalo pro formulář otevřený u osoby se všemi rodiči; z detailu se tam dnes dostat nedá.
+- AC11: `model/fixtures/layoutBefore011.json` je rozvržení ukázky a osmi smyšlených rodin spočítané kódem z `main`. Ukázka ani `examples/004/ok-mala-rodina.json` nemají žádné křížení, takže se ani nakreslením nezmění.
+- `examples/004/chyba-tri-partneri.json` je přesunutý do `examples/011/ok-tri-partneri.json` a doplněný o data a děti.
+
+**Omezení**
+- Děti vzdálené dvojice vedou z čáry pod partnerem s menším počtem partnerství, ne ze středu čáry.
+- U dvou osob se třemi a více partnery drží pořadí podle data ta prostřední (nejvíce partnerů, při shodě první v datech); u partnera, který ji má jako souseda, stojí všichni ostatní partneři směrem ven.
+- Křížení čar téhož partnerství oblouček nemá.
+- Od zhruba 30 čar u jedné karty by si byly konce blíž než 4 body; 10 partnerů je ověřeno.
+
+**Jak ručně vyzkoušet:** testovací scénáře výše. V `ok-dva-s-tremi-partnery.json` je uprostřed Adam; vlevo od něj stojí Berta se svými partnery a Ema (jeho třetí sňatek) je na levém kraji řady. Pořadí podle data v tomto souboru vychází u obou.
 
 ## Recenze
-(vyplní recenzent)
+**1. kolo (developer-a, 2026-12-30): PŘEPRACOVAT** – jedna blokující výhrada (dokumentace), kód samotný blokující vadu nemá. Lint, typecheck, testy (803) a build prošly.
+
+**Blokující**
+1. `docs/ai/backlog.md:28` (AC14): odstavec „Omezení MVP“ dál tvrdí, že aplikace neumí zobrazit tři a více partnerů a že takovou úpravu i soubor musí odmítnout. AC14 ho výslovně jmenuje. Návrh: ponechat jen kruh partnerů, stejnou dvojici dvakrát a partnera potomkem druhého (i přes další partnerství) a doplnit, že počet partnerů od story 011 omezen není.
+
+**Drobnosti** (doporučené, neblokují)
+
+2. `src/ui/PersonForm.tsx:82`, `src/ui/LinkFields.tsx:37`, `src/ui/strings.ts:54`: `newAllowed` je při otevření z detailu vždy `true`, takže `newUnavailable`, tato vlastnost a výchozí `source = 'existing'` jsou mrtvý kód. Návrh: odstranit i s testem v `story015.test.tsx`.
+3. `src/ui/App.tsx:269`: rozhodnutí „rozvrhnout znovu po změně data“ v `marry` nemá test (testují se jen části). Návrh: přesunout do funkce v `ui/treeState.ts` (např. `marryInTree`) a otestovat i selhání rozvržení.
+4. `src/model/rules.ts:18`: `partnersOf` je nově exportovaná, ale mimo soubor se nepoužívá.
+5. `src/ui/strings.ts:1`: po odstranění konstanty zůstal na začátku souboru prázdný řádek.
+
+**Posouzené odchylky** (přijaty)
+- Čáry k dětem vzdálené dvojice od partnera s menším počtem partnerství: stále vedou z čáry svého partnerství (AC7).
+- Uprostřed řady osoba s nejvíce partnery: odpovídá výjimce v „Pravidlech zobrazení“. Výjimka se ale týká i druhé osoby se třemi a více partnery, která s prostřední partnerem není (jen partner, přes kterého je připojena, může být mimo pořadí); bez křížení čar mezi partnery to jinak nejde a `architecture.md` to popisuje.
+- Křížení čar téhož partnerství bez obloučku: AC15 mluví o čarách, které spolu nesouvisí, takže mu to neodporuje.
+- Cena `linkPaths` a výpočtů v `layout.ts` je u 1000 osob zanedbatelná proti ELK; hloubka rekurze v `partnerRow` a `ringMember` je omezená počtem osob.
+- `marry`: čtení dat, rozvržení i zápis běží pod společným zámkem, při selhání rozvržení se nic nezmění a formulář ukáže důvod, změna se značí jako neuložená.
+
+**2. kolo (developer-a, 2026-12-30): SCHVÁLENO** – ověřeny změny od `abd3ee2`; nálezy 1–5 jsou vyřízené. Lint, typecheck, testy (804) a build prošly.
+
+- Nález 1: „Omezení MVP“ v `backlog.md` už tři a více partnerů nezakazuje.
+- Nálezy 2, 4 a 5: mrtvý kód, export a prázdný řádek odstraněny.
+- Nález 3: `marryInTree` je v `ui/treeState.ts` s testy včetně selhání rozvržení.
+- `ui/story017.test.tsx` s `vi.mock('react')`: přijato. Test je dál potřeba (AC1 story 017: v režimu „Osoba ze stromu“ pole není). Statické vykreslení režim nepřepne a bez mocku by byla nutná úprava produkčního kódu jen kvůli testu. Mock platí jen v tomto souboru, mimo jeden test hodnoty nemění, a když přestane zabírat, test selže na `name="person"`.
 
 ## Výsledek testování
+**Verdikt: PROŠLO** (tester, 2026-12-30)
+
+- `npm run lint`, `typecheck`, `test` (813 testů v 61 souborech) a `build` prošly. Před doplněním testů 804.
+- Doplněné testy: `src/ui/story011.acceptance.test.tsx` (9 testů: AC1, AC2, AC3, AC4, AC12).
+- Prohlížeč: Edge bez okna řízený přes DevTools protokol, `npm run preview` (vlastní server na portu 4183). Scénáře 1–9 prošly. V konzoli jen ladicí zpráva Edge o poli hesla mimo formulář; jediné síťové požadavky byly načtení stránky, skriptu a stylu.
+- AC11 a AC15 navíc ověřeny jednorázovým skriptem (v repozitáři není): 600 náhodných rodin bez tří partnerů má rozvržení totožné s kódem z `main`; ve 404 náhodných a zkušebních rodinách má všech 176 křížení nesouvisejících čar oblouček a žádná čára se nedotýká cizí.
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | SPLNĚNO | Scénáře 2 a 4: třetí (nová) a čtvrtý (ze stromu) partner Karla bez hlášky, fokus zpět na „Přidat partnera“. Testy `addRelative`, `story011` (čtvrtý a pátý ze stromu). |
+| AC2 | SPLNĚNO | Scénář 5: Anna se dvěma partnery dostala přes dítě třetího. Testy `addRelative`, `story015`, `story011` (existující osoba). |
+| AC3 | SPLNĚNO | Scénář 7: šifrovaně i nešifrovaně uloženo a po obnovení stránky otevřeno, stejné karty i čáry. Špatné heslo i upravený soubor odmítnuty, strom se nezměnil, zašifrovaný soubor neobsahuje jména. Testy `story011`, `layout.partners`. |
+| AC4 | SPLNĚNO | Scénář 9: kruh, potomek partnera a už existující dvojice vysvětleny, strom beze změny; tři soubory `chyba-*` odmítnuty s hláškou a jménem. Testy `rules`, `linkRelative`, `story011`. |
+| AC5 | SPLNĚNO | `layout.partners` (3, 4, 10). Snímky `ok-tri-partneri` a `ok-deset-partneru` (i zvětšený): každou čáru lze sledovat od karty ke kartě. |
+| AC6 | SPLNĚNO | `layout.partners` (střídání, bez data na konec). V prohlížeči změna data sňatku na 1930 strom přerozvrhla a partnerku posunula vedle osoby; fokus zůstal na „Upravit sňatek“. |
+| AC7 | SPLNĚNO | `layout.partners`; scénář 3 a `ok-tri-partneri`: adoptované dítě přerušovaně od své čáry, dítě bez druhého rodiče od karty. |
+| AC8 | SPLNĚNO | `layout.partners`: 150 náhodných rodin a zkušební soubory. |
+| AC9 | SPLNĚNO | `TreeDrawing.test`; snímky: kroužky leží na své čáře. U deseti partnerů jsou čtyři dvojice kroužků těsně nad sebou, přiřadit je k čáře lze. |
+| AC10 | SPLNĚNO | `ok-dva-s-tremi-partnery` v prohlížeči (13 osob, 14 čar, 7 dvojic kroužků); `layout.partners` (partneři partnerů). |
+| AC11 | SPLNĚNO | `layout.partners` proti referenci, vlastní porovnání s `main` (viz výše). Scénář 6: po zrušení přidaného partnerství žádná čára pod řadou, po smazání přidaných osob ukázka totožná s původní. |
+| AC12 | SPLNĚNO | `story011`, `addRelative.test`; v prohlížeči „S kým“ nabízí všechny tři partnerky a děti jsou po skupinách. |
+| AC13 | SPLNĚNO | `package.json` beze změny závislostí; `layout.ts` dává ELK pořadová id a rozměry; lint, typecheck, test a build prošly. |
+| AC14 | SPLNĚNO | Přečten rozdíl `docs/ai/` proti `main`: všechny čtyři dokumenty odpovídají. Stav 011 v backlogu upraví orchestrátor. |
+| AC15 | SPLNĚNO | `linkPath.test`, vlastní kontrola křížení (viz výše), snímky. |
+
+**Poznámky (neblokují)**
+1. „Implementační poznámky“ tvrdí, že v `ok-dva-s-tremi-partnery.json` stojí Ema vpravo na konci řady. Ve skutečnosti stojí vlevo na kraji (Ema, Filip, Cyril, Berta, Adam, Dana, Gustav, Hana) a pořadí podle data v tomto souboru drží u Adama i u Berty.
+2. Dítě nově přidané partnerky se v ukázce může zobrazit daleko od rodičů s dlouhou přerušovanou čárou (ve scénáři 3 asi o 1000 bodů vlevo). Kritéria to neporušuje.
 
 ## Návod pro uživatelský test
-(doplní se po testování)
+Spuštění: `npm run build`, `npm run preview`, otevřít `http://localhost:4173/`. Když na portu už běží starší preview, stačí obnovit stránku (Ctrl+F5).
+
+1. Ukázka po načtení vypadá jako dřív.
+2. Karel Vzorný → „Přidat partnera“, datum sňatku 1960. Nová partnerka je dál od Karla a vede k ní čára pod kartami s kroužky.
+3. Přidejte mu dvě děti (s novou partnerkou adoptované, s Marií) a zkontrolujte, odkud vedou čáry.
+4. U nové partnerky změňte sňatek na 1930: přesune se hned vedle Karla.
+5. Uložte, obnovte stránku, otevřete soubor: strom je stejný.
+6. Otevřete tři soubory z `examples/011/`. Posuďte hlavně čitelnost u `ok-deset-partneru.json` (mnoho rovnoběžných čar, kroužky těsně nad sebou) a `ok-dva-s-tremi-partnery.json`.
+7. Soubory `chyba-kruh-partneru`, `chyba-dvojice-dvakrat` a `chyba-partner-potomek` z `examples/004/` se dál odmítnou.
+
+Pořadí partnerů: první sňatek vlevo vedle osoby, druhý vpravo, třetí dál vlevo, čtvrtý dál vpravo. Když mají tři a více partnerů dva lidé, kteří patří k sobě, nemusí pořadí vyjít u obou (ve zkušebním souboru vychází u obou).
 
 ## Rozhodnutí uživatele
-(schváleno / vráceno + připomínky, datum)
+Schváleno k zařazení do `main` (2026-12-30).

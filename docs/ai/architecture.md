@@ -1,6 +1,6 @@
 # Architektura a bezpečnost
 
-> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003), umí soubor otevřít a uložit jako nešifrovaný JSON (004), založit nový rodokmen a přidat osobu bez vztahů (005), osobu upravit a smazat a z detailu jí přidat rodiče, partnera nebo dítě (006), existující vazby rušit, upravit datum sňatku a typ dítěte (014) a propojit dvě osoby, které už ve stromu jsou (015). Soubor se ukládá zašifrovaný heslem (007). Ovládání je v jedné liště s nabídkou „Soubor“, přiblížení v rohu plochy (018). Osobu lze najít podle jména nebo rodného příjmení (008, 017) a nechat si ji ukázat uprostřed stromu. Osoba může mít rodné příjmení (017): je ve formuláři, v detailu a v seznamech osob, na kartě ve stromu ne. Ovládání je v jedné liště s nabídkou „Soubor“, přiblížení v rohu plochy a legenda v hlavičce (018). Aktualizuj po každém přískoku.
+> Stav: aplikace zobrazuje ukázkový strom nebo otevřený soubor s posunem a přiblížením (002), detail osoby ke čtení (003), umí soubor otevřít a uložit jako nešifrovaný JSON (004), založit nový rodokmen a přidat osobu bez vztahů (005), osobu upravit a smazat a z detailu jí přidat rodiče, partnera nebo dítě (006), existující vazby rušit, upravit datum sňatku a typ dítěte (014) a propojit dvě osoby, které už ve stromu jsou (015). Soubor se ukládá zašifrovaný heslem (007). Ovládání je v jedné liště s nabídkou „Soubor“, přiblížení v rohu plochy (018). Osobu lze najít podle jména nebo rodného příjmení (008, 017) a nechat si ji ukázat uprostřed stromu. Osoba smí mít libovolný počet partnerů (011). Osoba může mít rodné příjmení (017): je ve formuláři, v detailu a v seznamech osob, na kartě ve stromu ne. Ovládání je v jedné liště s nabídkou „Soubor“, přiblížení v rohu plochy a legenda v hlavičce (018). Aktualizuj po každém přískoku.
 
 ## Cíl
 Jeden uživatel upravuje rodokmen (do cca 100 osob, bez fotek). Data jsou v souboru; aplikace ho otevře, zobrazí strom, umožní detail osoby a úpravy a uloží zpět.
@@ -60,7 +60,7 @@ Zásada: logika (model, io) je nezávislá na UI a pokrytá unit testy.
 - Najednou se připravuje jen jeden strom (`oneAtATime`): během startu, otevírání a přidávání jsou „Nový rodokmen“, „Otevřít soubor“ a „Přidat osobu“ vypnuté (`aria-disabled`, aby tlačítko neztratilo fokus; klik se ignoruje).
 - Chyby jsou kódy s údaji (bez textů); českou větu skládá `ui/errorMessage.ts`. Chyby dekodéru a `JSON.parse` se nezobrazují ani nelogují.
 - Hlášení leží nad stránkou (mimo tok), aby nezměnilo velikost plochy a nepohnulo stromem.
-- `checkRelations` vrací id dotčené osoby; používá ho i přidání příbuzného. Řetězy partnerů (`partnerChains`) sdílí s rozvržením; test ověřuje, že kontrolu projde právě to, co jde rozvrhnout.
+- `checkRelations` vrací id dotčené osoby; používá ho i přidání příbuzného. Skupiny partnerů (`partnerGroups`) a hledání kruhu (`ringMember`) sdílí s rozvržením; test ověřuje, že kontrolu projde právě to, co jde rozvrhnout.
 - Uložení (`io/saveFile.ts`): `serializeFamily` → (šifrování a zkušební rozšifrování s porovnáním) → `Blob` → odkaz s `download`. Název: otevřený bez `.json`/`.rodokmen` a s novou příponou. Pořadí polí určuje `model/fields.ts`; prázdná pole se při čtení vypouštějí. Jen když by odsazený soubor přesáhl 5 MB, zapíše se bez mezer, aby šel vždy otevřít; limit všech úprav se měří na tomtéž výstupu (`fitsInFile`).
 
 ## Heslo
@@ -92,7 +92,7 @@ Tlačítka jsou v `PersonPanel` (rozhraní `PersonActions`; „Upravit“ a „S
 Ovládací prvky jsou v `PersonPanel` u rodiče, dítěte, partnera a skupiny rodičů (odebrání a zrušení je „×“ u jména); nedostupné mají důvod jako text (jako u přidání příbuzných).
 
 - `model/editRelations.ts`: `removeParent` (stejná akce z detailu dítěte i rodiče), `dissolvePartnership`, `changeChildType`, `setMarriageDate`. Vstup nemění; výsledek projde `checkRelations` a `fitsInFile`.
-- `relateInTree` (`ui/treeState.ts`) změnu znovu rozvrhne; datum sňatku rozvržení nemění, takže se nepřepočítává.
+- `relateInTree` (`ui/treeState.ts`) změnu znovu rozvrhne. Datum sňatku mění rozvržení jen tehdy, když má někdo tři a více partnerů (stojí podle data, `orderedByDate`); jinak se strom nepřepočítává; rozhoduje o tom `marryInTree` v témže souboru.
 - Dotazy před odebráním a zrušením skládá `ui/relationTexts.ts`, ptá se dialog aplikace; po odmítnutí se nic nestane.
 - `Shown.kept` říká, čí karta má po změně zůstat v pohledu; s `heading` dostane `TreeView` nový výběr, a tím jde fokus na nadpis detailu (tlačítko, které ho mělo, mohlo zmizet), s `still` se jen posune zakrytá karta.
 - Formulář data sňatku (`ui/MarriageForm.tsx`) a formulář osoby sdílejí rámec `ui/FormDialog.tsx` (modální dialog, Esc, dotaz na zahození, návrat fokusu). Fokus se vrací až po překreslení stránky, protože partnerství se řadí podle data a tlačítko se může přesunout.
@@ -116,15 +116,17 @@ Formulář příbuzného (`ui/PersonForm.tsx`) přepíná mezi novou osobou a os
 - Po propojení `linkedShown`: detail zůstává, fokus se vrací na tlačítko v sekci, ukázka je „Upravená“.
 
 ## Tok dat při zobrazení
-Ukázka (`sampleFamily`) nebo data ze souboru → `loadTree` → `layoutTree` (bloky partnerů, generace, graf pro ELK) → `TreeLayout` (polohy karet a lomené čáry) → `TreeDrawing`. Pohled (`View`: posun a měřítko) drží `TreeView` a mění ho čisté funkce z `viewport.ts`; `null` znamená „celý strom“. Přibližování i oddalování drží bod pod ukazatelem. Omezuje se jen měřítko (od „celý strom“ po 2×), poloha ne.
+Ukázka (`sampleFamily`) nebo data ze souboru → `loadTree` → `layoutTree` (skupiny partnerů a jejich pořadí v řadě, generace, graf pro ELK) → `TreeLayout` (polohy karet a lomené čáry) → `TreeDrawing`. Pohled (`View`: posun a měřítko) drží `TreeView` a mění ho čisté funkce z `viewport.ts`; `null` znamená „celý strom“. Přibližování i oddalování drží bod pod ukazatelem. Omezuje se jen měřítko (od „celý strom“ po 2×), poloha ne.
 
 - ELK dostává jen pořadová id a rozměry, žádná data ze souboru.
-- Partneři (řetěz) jsou pro ELK jeden uzel s pevnými porty: nahoře pro rodiče každé osoby, dole pro děti každého partnerství.
+- Partneři (celá souvislá skupina) jsou pro ELK jeden uzel s pevnými porty: nahoře pro rodiče každé osoby, dole pro děti každého partnerství.
+- Pořadí v řadě (`model/partnerRow.ts`): řetěz (každý nejvýše dva partneři) stojí v pořadí řetězu. Jinak je uprostřed osoba s nejvíce partnery (při shodě první v datech), partneři se kolem ní střídají podle data sňatku (vlevo, vpravo, …) a za každým partnerem stojí směrem ven ti, které si přivádí. Čáry mezi partnery se tak jen vnořují. Druhá osoba se třemi a více partnery, která není vedle té prostřední, drží pořadí podle data, jen partner, přes kterého je připojena, může být mimo pořadí.
+- Partneři, kteří nestojí vedle sebe, jsou spojeni čarou pod kartami ve vlastní úrovni (`LEVEL_STEP`; širší čára je pod užšími, které překlenuje). Konce čar a začátky čar k dětem pod takovou kartou mají každý vlastní místo; děti vzdálené dvojice vedou od partnera s menším počtem partnerství. Všechny bloky jsou stejně vysoké (ELK by jinak posunul karty v řadě) a výšku přidávají jen tehdy, když taková čára ve stromu je. Kde budou kroužky, určuje rozvržení (`Link.rings`): na nejdelším úseku, který nic nekříží.
 - Partnerství s biologickými i adoptovanými dětmi má dva začátky čar, aby plný kmen nepřekryl přerušovanou čáru.
-- Rozvržení odmítne (chyba) tři a více partnerů, kruh partnerů, zdvojenou dvojici, cyklus předků a řetěz partnerů, v němž je jeden potomkem druhého (např. vztah s matkou i s její dcerou). Chyba se neloguje, mohla by obsahovat data.
+- Rozvržení odmítne (chyba) kruh partnerů, zdvojenou dvojici, cyklus předků a skupinu partnerů, v níž je jeden potomkem druhého (např. vztah s matkou i s její dcerou). Chyba se neloguje, mohla by obsahovat data.
 - Výpočet běží v hlavním vlákně a s počtem osob rychle roste (řádově 100 osob pod 1 s, 200 osob přes 10 s).
 - Rozvržení se počítá jen při načtení; posun a zoom mění jen `transform` (kresba je `memo`) a polohu teček podkladu (`ui/dotGrid.ts`, SVG `pattern` v souřadnicích obrazovky; u malého měřítka se rozteč zdvojuje).
-- Zaoblení kolen přidává až kreslení (`ui/linkPath.ts`), body z rozvržení se nemění. Koleno zabere nejvýš polovinu sousedních úseků. Snubní kroužky se kreslí jen na čáry mezi partnery (`Link` bez `childId`), jejichž partnerství má `married`; rozhoduje o tom `TreeDrawing` podle dat, protože datum sňatku rozvržení nepřepočítává.
+- Zaoblení kolen a „můstky“ přidává až kreslení (`ui/linkPath.ts`), body z rozvržení se nemění. Koleno zabere nejvýš polovinu sousedních úseků. Kde se kříží čáry dvou různých partnerství, vodorovná má oblouček nad svislou; čáry téhož partnerství se považují za spoj. Snubní kroužky se kreslí jen na čáry mezi partnery (`Link` bez `childId`), jejichž partnerství má `married`; rozhoduje o tom `TreeDrawing` podle dat, protože datum sňatku rozvržení nepřepočítává.
 
 ## Detail osoby
 `TreeView` drží vybranou osobu jen v paměti a vykresluje `PersonPanel`; příbuzné mu skládá čistá funkce `relativesOf` (`model/relatives.ts`).

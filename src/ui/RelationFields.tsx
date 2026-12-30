@@ -3,7 +3,6 @@ import { useId, type ReactNode, type Ref } from 'react'
 import type { ParentType, Relation, RelationOptions } from '../model/addRelative'
 import { fullName } from '../model/format'
 import type { Person } from '../model/types'
-import { reasonText } from './reasonText'
 import { strings } from './strings'
 
 const text = strings.form
@@ -125,8 +124,7 @@ export function RelationFields({ options, relation, onChange, firstChoice, exist
     const reasons = Object.fromEntries(
       TYPES.flatMap((type) => {
         const other = options.parent[type]
-        if (other.allowed || (existing && other.reason !== 'twoParents')) return []
-        return [[type, reasonText(other, type)]]
+        return other.allowed ? [] : [[type, strings.twoParents[type]]]
       }),
     )
     return (

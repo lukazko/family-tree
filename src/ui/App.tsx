@@ -7,7 +7,6 @@ import {
   changeChildType,
   dissolvePartnership,
   removeParent,
-  setMarriageDate,
   type RelationChange,
   type RelationChangeProblem,
 } from '../model/editRelations'
@@ -58,6 +57,7 @@ import {
   deleteFromTree,
   linkRelativeInTree,
   loadTree,
+  marryInTree,
   oneAtATime,
   openFamily,
   relateInTree,
@@ -256,9 +256,9 @@ export function App() {
     })
 
   const marry = async (id: string, unionId: string, input: string, initial: string) => {
-    let failure: RelationChangeProblem | undefined
+    let failure: RelationChangeProblem | 'layout' | undefined
     await run(async () => {
-      const result = setMarriageDate(latest.current.data, unionId, initial, input)
+      const result = await marryInTree(latest.current.data, unionId, initial, input)
       if (!result.ok) {
         failure = result.error
         return
@@ -266,7 +266,7 @@ export function App() {
       if (result.changed) {
         // Without the union there is no button to return the focus to.
         const gone = !result.data.unions.some((union) => union.id === unionId)
-        setShown((previous) => marriedShown(previous, result.data, id, gone))
+        setShown((previous) => marriedShown(previous, result.data, id, gone, result.tree))
         setError(null)
       }
       setMarriage(null)

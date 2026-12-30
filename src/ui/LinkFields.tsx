@@ -11,8 +11,6 @@ export type Source = 'new' | 'existing'
 interface Props {
   source: Source
   onSource: (source: Source) => void
-  /** False when only a person of the tree can still be related this way. */
-  newAllowed: boolean
   /** Everybody who can be chosen. */
   choices: PersonChoice[]
   chosen: string
@@ -22,7 +20,7 @@ interface Props {
   select: Ref<HTMLSelectElement>
 }
 
-export function LinkFields({ source, onSource, newAllowed, choices, chosen, onChoose, reason, select }: Props) {
+export function LinkFields({ source, onSource, choices, chosen, onChoose, reason, select }: Props) {
   const group = useId()
   const selectId = useId()
   const reasonId = useId()
@@ -34,7 +32,6 @@ export function LinkFields({ source, onSource, newAllowed, choices, chosen, onCh
           group={group}
           label={text.newPerson}
           checked={source === 'new'}
-          reason={newAllowed ? undefined : text.newUnavailable}
           onSelect={() => onSource('new')}
         />
         <Radio

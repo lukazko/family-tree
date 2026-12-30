@@ -30,7 +30,7 @@ export interface Relatives {
 const sortKey = (date: string | undefined) => /^(?:about\s+)?(\d{4}.*)$/.exec(date ?? '')?.[1]
 
 /** Oldest first; items without a date stay at the end in their original order. */
-function byDate<T>(items: T[], date: (item: T) => string | undefined): T[] {
+export function byDate<T>(items: T[], date: (item: T) => string | undefined): T[] {
   return [...items].sort((a, b) => {
     const [first, second] = [sortKey(date(a)), sortKey(date(b))]
     if (first === second) return 0

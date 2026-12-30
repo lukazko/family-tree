@@ -82,7 +82,6 @@ describe('errorMessage', () => {
         'repeatedInUnion',
         'parentsTwice',
         'ownAncestor',
-        'thirdPartner',
         'partnerRing',
         'repeatedCouple',
         'partnerDescendant',

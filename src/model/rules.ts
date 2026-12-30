@@ -1,13 +1,12 @@
 // Rules about relationships that a family must keep to be shown. Meant for opening a file now
 // and for editing later.
-import type { FamilyData } from './types'
+import type { FamilyData, Union } from './types'
 
 export type RelationProblem =
   | 'repeatedInUnion'
   | 'parentsTwice'
   | 'ownAncestor'
   | 'repeatedCouple'
-  | 'thirdPartner'
   | 'partnerRing'
   | 'partnerDescendant'
 
@@ -27,25 +26,50 @@ function partnersOf({ persons, unions }: FamilyData): Map<string, string[]> {
   return partners
 }
 
-/** Partners standing side by side; a person without a partner is a chain of one. People in a ring are left out. */
-export function partnerChains(data: FamilyData): string[][] {
+/**
+ * People connected by partnerships; a person without a partner is a group of one. A group starts with
+ * its first person in the data who has at most one partner and goes on from there, so a chain of
+ * partners comes in the order in which it stands. A ring without anybody beside it is left out.
+ */
+export function partnerGroups(data: FamilyData): string[][] {
   const partners = partnersOf(data)
   const placed = new Set<string>()
-  const chain = (start: string) => {
-    const members: string[] = []
-    for (let id: string | undefined = start; id !== undefined; id = partners.get(id)!.find((next) => !placed.has(next))) {
-      members.push(id)
-      placed.add(id)
-    }
-    return members
-  }
-
-  const chains: string[][] = []
-  // Chains start at an end: somebody with at most one partner.
+  const groups: string[][] = []
   for (const person of data.persons) {
-    if (!placed.has(person.id) && partners.get(person.id)!.length < 2) chains.push(chain(person.id))
+    if (placed.has(person.id) || partners.get(person.id)!.length > 1) continue
+    const members = [person.id]
+    placed.add(person.id)
+    for (const id of members) {
+      for (const next of partners.get(id)!) {
+        if (placed.has(next)) continue
+        placed.add(next)
+        members.push(next)
+      }
+    }
+    groups.push(members)
   }
-  return chains
+  return groups
+}
+
+/** Somebody in a ring of partners; the same couple written twice counts as one. */
+export function ringMember(unions: Union[]): string | undefined {
+  // Union-find: a partnership of two who are already connected closes a ring through both of them.
+  const up = new Map<string, string>()
+  const top = (id: string): string => {
+    const parent = up.get(id)
+    if (parent === undefined) return id
+    const found = top(parent)
+    up.set(id, found)
+    return found
+  }
+  for (const { partners } of unions) {
+    const [first, second] = partners
+    if (second === undefined) continue
+    const [a, b] = [top(first), top(second)]
+    if (a === b) return first
+    up.set(a, b)
+  }
+  return undefined
 }
 
 /** An edge that lies on a cycle of the directed graph, if there is one. */
@@ -82,7 +106,7 @@ function cycleEdge<N extends string | string[], E extends { from: N; to: N }>(ed
 
 /** The first broken rule. Expects unique ids and references to existing persons only. */
 export function checkRelations(data: FamilyData): RelationError | undefined {
-  const { persons, unions } = data
+  const { unions } = data
 
   const parentsSeen = { biological: new Set<string>(), adopted: new Set<string>(), step: new Set<string>() }
   for (const union of unions) {
@@ -111,20 +135,16 @@ export function checkRelations(data: FamilyData): RelationError | undefined {
     couples.add(couple)
   }
 
-  const partners = partnersOf(data)
-  const crowded = persons.find(({ id }) => partners.get(id)!.length > 2)
-  if (crowded) return { code: 'thirdPartner', personId: crowded.id }
+  const ringed = ringMember(unions)
+  if (ringed !== undefined) return { code: 'partnerRing', personId: ringed }
 
-  const chains = partnerChains(data)
-  const chainOf = new Map(chains.flatMap((chain) => chain.map((id) => [id, chain] as const)))
-  const ringed = persons.find(({ id }) => !chainOf.has(id))
-  if (ringed) return { code: 'partnerRing', personId: ringed.id }
+  const groupOf = new Map(partnerGroups(data).flatMap((group) => group.map((id) => [id, group] as const)))
 
   // Nobody is their own ancestor, but partners share a row, which may make the rows impossible.
   const rows = unions.flatMap((union) =>
     union.children.map((child) => ({
-      from: chainOf.get(union.partners[0])!,
-      to: chainOf.get(child.id)!,
+      from: groupOf.get(union.partners[0])!,
+      to: groupOf.get(child.id)!,
       childId: child.id,
     })),
   )
