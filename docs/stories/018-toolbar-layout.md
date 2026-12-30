@@ -1,6 +1,6 @@
 # Story 018 – Redesign, část 2: přeskupení ovládání
 
-**Stav:** plánováno (čeká na rozhodnutí bodů H1–H4)
+**Stav:** rozpracováno
 **Větev:** `story/018-toolbar-layout`
 **Implementátor / recenzent:** developer-a / developer-b
 **Návrh vzhledu:** [`docs/design/018-mockup.html`](../design/018-mockup.html) (otevřít dvojklikem v prohlížeči)
@@ -103,7 +103,7 @@ Varianty jsou nakreslené v návrhu pod stejným označením. Kritéria výše p
 - B: plovoucí v levém horním rohu plochy. Je u čar, ale může zakrýt karty.
 - Doporučení: A.
 
-Rozhodnutí uživatele: zatím žádné.
+Rozhodnutí uživatele (2026-12-30): H1 A, H2 A, H3 A, H4 A („vše podle doporučení“). AC platí beze změny.
 
 ## Implementační poznámky
 (vyplní vývojář)
