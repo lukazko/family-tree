@@ -9,6 +9,7 @@ export function toInput(person: Person): PersonInput {
   return {
     firstName: person.firstName ?? '',
     lastName: person.lastName ?? '',
+    birthSurname: person.birthSurname ?? '',
     sex: person.sex ?? '',
     birthDate: inputDate(person.birth?.date ?? ''),
     birthPlace: person.birth?.place ?? '',
@@ -43,6 +44,7 @@ function changedPerson(person: Person, initial: PersonInput, input: PersonInput)
     id: person.id,
     firstName: value('firstName', person.firstName),
     lastName: value('lastName', person.lastName),
+    birthSurname: value('birthSurname', person.birthSurname),
     sex: input.sex === initial.sex ? person.sex : input.sex || undefined,
     birth: event(person.birth, 'birthDate', 'birthPlace'),
     death: event(person.death, 'deathDate', 'deathPlace'),

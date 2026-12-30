@@ -8,6 +8,7 @@ export const FIELDS = {
     id: true,
     firstName: true,
     lastName: true,
+    birthSurname: true,
     sex: true,
     birth: true,
     death: true,

@@ -7,6 +7,7 @@ import type { FamilyData, LifeEvent, Person, Sex } from './types'
 export interface PersonInput {
   firstName: string
   lastName: string
+  birthSurname: string
   sex: Sex | ''
   birthDate: string
   birthPlace: string
@@ -19,6 +20,7 @@ export interface PersonInput {
 export const emptyInput: PersonInput = {
   firstName: '',
   lastName: '',
+  birthSurname: '',
   sex: '',
   birthDate: '',
   birthPlace: '',
@@ -86,6 +88,7 @@ function toPerson(input: PersonInput, id: string): Person {
     id,
     firstName: optional(input.firstName),
     lastName: optional(input.lastName),
+    birthSurname: optional(input.birthSurname),
     sex: input.sex || undefined,
     birth: event(input.birthDate, input.birthPlace),
     death: event(input.deathDate, input.deathPlace),

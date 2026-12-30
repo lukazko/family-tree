@@ -116,6 +116,7 @@ describe('the remembered password', () => {
 const emptyInput = {
   firstName: '',
   lastName: '',
+  birthSurname: '',
   sex: '' as const,
   birthDate: '',
   birthPlace: '',

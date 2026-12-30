@@ -107,6 +107,19 @@ describe('addPerson', () => {
     expect(data.persons[0]).toStrictEqual({ id, firstName: 'Jan', death: { place: 'Brno' } })
   })
 
+  it('stores the birth surname trimmed, also one equal to the last name, and leaves out a blank one (story 017)', () => {
+    const { data, id } = added(undefined, { lastName: 'Zkušební', birthSurname: '  Zkušební  ' })
+    expect(data.persons[0]).toStrictEqual({ id, lastName: 'Zkušební', birthSurname: 'Zkušební' })
+
+    const blank = added(undefined, { firstName: 'Jan', birthSurname: '   ' })
+    expect(blank.data.persons[0]).toStrictEqual({ id: blank.id, firstName: 'Jan' })
+  })
+
+  it('is not satisfied by a birth surname alone (story 017)', () => {
+    expect(addPerson(undefined, input({ birthSurname: 'Modelová' }))).toEqual({ ok: false, error: 'noName' })
+    expect(isBlank(input({ birthSurname: 'Modelová' }))).toBe(false)
+  })
+
   it('requires a first or a last name', () => {
     expect(addPerson(undefined, input({ firstName: '  ', occupation: 'x' }))).toEqual({ ok: false, error: 'noName' })
   })
