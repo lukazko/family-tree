@@ -165,11 +165,14 @@ describe('controls', () => {
         </>,
       ).replace(/<svg.*?<\/svg>/g, '')
 
+    const button = (busy: boolean, label: string) =>
+      new RegExp(`<button type="button"[^>]*aria-disabled="${busy}"[^>]*>${label}</button>`)
     for (const text of [strings.newTree, strings.openFile, strings.saveFile, strings.savePlain, strings.addPerson]) {
-      expect(bar(false)).toContain(`<button type="button" aria-disabled="false">${text}</button>`)
+      expect(bar(false)).toMatch(button(false, text))
       // Not really disabled, which would take the focus away from the button.
-      expect(bar(true)).toContain(`<button type="button" aria-disabled="true">${text}</button>`)
+      expect(bar(true)).toMatch(button(true, text))
     }
+    expect(bar(true)).not.toContain(' disabled')
     // At the start the sample is being prepared.
     const app = renderToStaticMarkup(<App />).replace(/<svg.*?<\/svg>/g, '')
     expect(app).toContain(`aria-disabled="true">${strings.addPerson}`)
@@ -178,7 +181,8 @@ describe('controls', () => {
 
   it('ignores a click on a button that is unavailable', () => {
     const started: string[] = []
-    let bar!: ReactElement<{ children: ReactNode }>
+    type Clickable = ReactElement<{ children?: ReactNode; onClick?: (event: object) => void }>
+    let bar!: Clickable
     const Probe = () =>
       (bar = FileBar({
         busy: true,
@@ -194,10 +198,23 @@ describe('controls', () => {
     renderToStaticMarkup(<AddProbe />)
     add.props.onClick({})
 
-    // Opening would throw here: there is no file field to click without a DOM.
-    for (const child of Children.toArray(bar.props.children)) {
-      if (isValidElement<{ onClick?: (event: object) => void }>(child)) child.props.onClick?.({})
+    // Opening would throw here: there is no file field to click without a DOM. The button of the
+    // menu is left out, the menu may be opened.
+    let clicked = 0
+    const click = (node: ReactNode) => {
+      for (const child of Children.toArray(node)) {
+        if (!isValidElement(child)) continue
+        const { props } = child as Clickable
+        if (props.onClick && !('aria-haspopup' in props)) {
+          props.onClick({})
+          clicked++
+        }
+        click(props.children)
+      }
     }
+    click(bar.props.children)
+    // Five items of the menu and the button for saving.
+    expect(clicked).toBe(6)
     expect(started).toEqual([])
   })
 

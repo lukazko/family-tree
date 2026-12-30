@@ -2,6 +2,7 @@ const tooManyPartners = 'Aplikace neumí zobrazit tři a více partnerů jedné 
 
 export const strings = {
   appTitle: 'Rodokmen',
+  fileMenu: 'Soubor',
   sampleNotice: 'Ukázková data: všechny osoby, místa a data jsou smyšlené.',
   extendedSampleNotice: 'Ukázková data doplněná o přidané osoby',
   editedSampleNotice: 'Upravená ukázková data',
