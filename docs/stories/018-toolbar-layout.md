@@ -156,11 +156,52 @@ Posouzen jen commit `4500abd`. Lint, typecheck a build prošly, testy 763/763.
 Nové blokující ani drobné výhrady nejsou.
 
 ## Výsledek testování
+Tester, 2026-12-30, commit `1a8ecf0`. **Verdikt: PROŠLO.** Závady: žádné.
+
+**Automatické kontroly:** `npm run lint` bez chyb, `npm run typecheck` bez chyb, `npm test` 763/763 (59 souborů, 17 s), `npm run build` prošel (jen dřívější upozornění na velikost balíčku).
+
+**Prohlížeč:** bezhlavý Microsoft Edge (DevTools protokol, skutečné události klávesnice a myši) nad čerstvě sestaveným `dist`. `vite preview` druhou instanci nepustí, dokud na portu 4173 běží cizí server, proto `dist` servíroval dočasný statický server na portu 4191 (po testu zastaven, server na 4173 zůstal). Ověřeno, že se načetly soubory právě z tohoto sestavení. Nové automatické testy jsem nepřidával, `story018.test.tsx` a `menuState.test.ts` pokrývají vše, co jde ověřit bez prohlížeče.
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | SPLNĚNO | `story018.test.tsx` (obsah a pořadí lišty); v 1280 × 720 a 800 × 600 je lišta na jednom řádku, i s dlouhým názvem souboru; nad plochou není nic dalšího (scénář 1). |
+| AC2 | SPLNĚNO | `story018.test.tsx`; po spuštění zavřená, položky s ikonkami, oddělovač, „Uložit bez šifrování“ tlumenou barvou; „Změnit heslo“ přibylo po uložení s heslem. |
+| AC3 | SPLNĚNO | Scénář 2: druhý klik a klik na prázdnou plochu, kartu, pole hledání i hlavičku nabídku zavřel; transformace stromu a rozměr plochy po otevření beze změny; nabídka leží nad detailem. |
+| AC4 | SPLNĚNO | `menuState.test.ts`; scénáře 3 a 4: Enter, mezerník a šipka dolů na první položku, šipka nahoru na poslední, šipky dokola, Home, End, Enter a mezerník spouštějí, Escape zavře jen nabídku (detail zůstal, druhý Escape ho zavřel), Tab a Shift+Tab nabídku zavřou, strom se nepohnul, rámeček fokusu 3 px. |
+| AC5 | SPLNĚNO | Fokus na „Soubor“ po zrušeném formuláři, výběru souboru, dotazu na zahození, dotazu před nešifrovaným uložením i jeho potvrzení, dialogu změny hesla (zrušeném i dokončeném), dialogu hesla u otevírání a po neplatném souboru; nikdy nezůstal na skryté položce. |
+| AC6 | SPLNĚNO | „Neuložené změny“ vidět při otevřené nabídce; dotaz „Zahodit změny?“ u „Nový rodokmen“ i „Otevřít soubor“ (Zrušit nic nezmění, Zahodit pokračuje); nešifrovaný soubor se stáhl až po potvrzení; znovunačtení stránky s otevřenou nabídkou vyvolalo varování `beforeunload`. |
+| AC7 | SPLNĚNO | Testy „a busy page“; stav přípravy (pozdržené `setTimeout`): všech pět prvků `aria-disabled`, průhlednost 0,5, dostupné klávesnicí, Enter, mezerník ani klik nic nespustily (žádný dialog, výběr souboru ani stažení), nabídka jde otevřít. Otevírání a ukládání v prohlížeči zvlášť nezkoušeno, používají stejný příznak `busy`. |
+| AC8 | SPLNĚNO | Testy „loading“ a „error“; při přípravě v 1280 × 720, 800 × 600 a 600 × 700 má lišta stejnou polohu a výšku jako s hotovým stromem, fokus na „Uložit soubor“ po dokončení zůstal. Stav chyby rozvržení ověřuje jen automatický test. |
+| AC9 | SPLNĚNO | Test „the zoom buttons“; scénář 9: tlačítka dávají stejnou transformaci jako klávesy +, −, 0 (i s detailem), tažení začaté na tlačítku ani klik na okraj skupiny strom ani detail nezmění, kolečko funguje. |
+| AC10 | SPLNĚNO | 800 × 600 s detailem: tlačítka končí na x = 70, detail začíná na x = 431, nic je nepřekrývá. |
+| AC11 | SPLNĚNO | Test „the legend“; snímky: v hlavičce vpravo, oba vzory čar, při přípravě neviditelná. |
+| AC12 | SPLNĚNO | Tab: „Soubor“, „Uložit soubor“, „Přidat osobu“, hledání, plocha, „+“, „−“, „celý strom“; s otevřeným detailem následuje „Zavřít detail“. Položky zavřené nabídky v pořadí nejsou. |
+| AC13 | SPLNĚNO | 1280 × 720, 800 × 600 a 600 × 700 s dlouhým názvem souboru a detailem: bez posuvníku, žádný prvek mimo okno, uříznutý ani překrývající jiný; nabídka i seznam hledání (`vzorn`, `zkuš`) celé v okně. Při 600 px má hledání vlastní řádek. |
+| AC14 | SPLNĚNO | `git diff main...HEAD`: v `strings.ts` jen `fileMenu`, beze změny `package.json`, `src/model`, `src/io`; konzole bez chyb a porušení CSP; jen požadavky na vlastní soubory aplikace; testy 763/763. |
+
+**Soubory a šifrování (kontrola navíc):** špatné heslo i soubor se změněným bajtem odmítnuty hlášením „Špatné heslo, nebo je soubor poškozený.“, stažený šifrovaný soubor neobsahuje jméno čitelně, žádný odchozí požadavek s daty.
+
+**Krátká regrese:** přidání osoby, založení nového rodokmenu, hledání s přechodem na osobu, detail, otevření šifrovaného souboru; hledání se s novým stromem vymazalo.
+
+**Poznámka (není závada této story):** po „Zavřít hlášení“ u neplatného souboru zůstane fokus na stránce, ne na některém tlačítku. `LoadError.tsx` se v této story neměnil.
+
+**Neověřeno:** Firefox a Safari, čtečka obrazovky, skutečné systémové okno výběru souboru a jeho zrušení (v testu jen zachycen požadavek na něj), velký strom (rozvržení se neměnilo).
 
 ## Návod pro uživatelský test
-(doplní se po testování)
+Spuštění: `npm run build`, pak `npm run preview` a otevřít adresu, kterou příkaz vypíše (pokud už starý náhled běží, nejdřív ho ukončete). Zkoušejte jen se smyšlenými daty.
+
+1. Prohlédněte obrazovku: nahoře název a legenda čar, pod nimi jedna lišta, vlevo dole na ploše tlačítka „+“, „−“ a „celý strom“. Porovnejte s `docs/design/018-mockup.html`.
+2. Otevřete a zavřete „Soubor“; zkuste i klik mimo nabídku. Strom se nemá pohnout.
+3. Klávesnicí: Tab na „Soubor“, Enter, šipky, Escape.
+4. Otevřete detail osoby, pak nabídku: první Escape zavře nabídku, druhý detail.
+5. Přidejte osobu, pak „Soubor“ a „Nový rodokmen“: má přijít dotaz na zahození, „Zrušit“ nic nezmění.
+6. „Soubor“ a „Otevřít soubor“: okno výběru zavřete bez výběru, potom otevřete `examples/004/chyba-neni-json.json` a hlášení zavřete.
+7. „Uložit soubor“ se zkušebním heslem: v nabídce přibude „Změnit heslo“. Vyzkoušejte „Uložit bez šifrování“, zrušit i potvrdit.
+8. Vyzkoušejte tlačítka přiblížení, také s otevřeným detailem.
+9. Zúžete okno (zhruba na polovinu obrazovky) a hledejte `vzorn`: nic nemá být uříznuté ani mimo okno.
+10. S neuloženou změnou zkuste zavřít záložku: prohlížeč má varovat.
+
+Pokud používáte Firefox nebo Safari, projděte v něm body 2 a 3, tam to ověřeno není.
 
 ## Rozhodnutí uživatele
 (zatím žádné)
