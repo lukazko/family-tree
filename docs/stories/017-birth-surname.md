@@ -1,6 +1,6 @@
 # Story 017 – Rodné příjmení
 
-**Stav:** rozpracováno (body B1–B5 rozhodnuty, probíhá vývoj)
+**Stav:** implementováno, čeká na recenzi
 **Větev:** `story/017-birth-surname`
 **Implementátor / recenzent:** developer-b / developer-a
 
@@ -127,6 +127,19 @@ Výchozí stav: aplikace s ukázkovým stromem.
   - Rozhodnutí uživatele: a) (2026-12-30)
 
 ## Implementační poznámky
+**Co a proč**
+- `birthSurname` je v `Person` a `FIELDS.person` hned za `lastName` (tím i pořadí v souboru). Čtení, přidání a úprava ho přebírají v `readPerson`, `toPerson`, `toInput` a `changedPerson`; každé místo má vlastní test. Ostatní operace osoby nepřestavují, jen je předávají dál (test v `ui/story017.test.tsx`).
+- Hledání přidává rodné příjmení k prohledávanému textu; položka seznamů je „Jméno Příjmení (roz. X), roky, místo“ (jméno nejvýš 80 znaků, rodné příjmení 40).
+- `fullName`, karty, rozvržení, nadpisy, dotazy a `io/` se neměnily.
+- Sloupec popisků v detailu (`styles.css`) se neměnil: „Rodné příjmení“ se zalomí na dva řádky, což pravidlo dovoluje.
+- Ukázková data: Marie „Modelová“, Anna „Zkušební“, Jarmila „Náhradní“, Radim „Pomyslný“, Ota „<u>Pokus</u>“.
+- Upravené starší testy: počet polí formuláře 9 → 10 (`addPerson.test.tsx`), úplný vstup formuláře ve `story007.test.tsx`.
+
+**Jak ručně vyzkoušet:** `npm run build`, `npm run preview` a testovací scénáře výše.
+
+**Ověřeno:** `npm run lint`, `npm run typecheck`, `npm test` (748 testů v 57 souborech), `npm run build` (jen dřívější varování o velikosti balíku).
+
+**Neověřeno (bez prohlížeče):** vzhled zalomeného popisku v detailu, velmi dlouhé hodnoty v detailu, seznamu hledání a výběru osoby (AC12, scénář 9), dotaz na zahození po kliknutí na „Zrušit“, že se strom po úpravě nehne, a scénář 13 (starší sestavení).
 
 ## Recenze
 

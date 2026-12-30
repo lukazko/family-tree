@@ -1,12 +1,12 @@
 # Datový model
 
-> Stav: typy jsou v `src/model/types.ts`; soubor se ukládá zašifrovaný (`*.rodokmen`), volitelně jako čitelný JSON (`*.json`); otevřít jdou oba. Při změně zvyš `version` a popiš migraci. Novou položku doplň i do `src/model/fields.ts` (jinak se nepřeloží).
+> Stav: typy jsou v `src/model/types.ts`; soubor se ukládá zašifrovaný (`*.rodokmen`), volitelně jako čitelný JSON (`*.json`); otevřít jdou oba. `version` se zvyšuje při změně, kterou starší sestavení nepozná z položek samotných (mění význam nebo tvar toho, co už v souboru je); pak popiš migraci. Nová nepovinná položka verzi nezvyšuje: starší sestavení soubor, v němž je, odmítne jako neznámou položku a nic nepřepíše. Novou položku doplň i do `src/model/fields.ts` (jinak se nepřeloží).
 
 ```json
 {
   "version": 1,
   "persons": [
-    { "id": "p1", "firstName": "Jan", "lastName": "Novák", "sex": "M",
+    { "id": "p1", "firstName": "Jan", "lastName": "Novák", "birthSurname": "Zkušební", "sex": "M",
       "birth": { "date": "1921", "place": "Brno" },
       "death": { "date": "1990-05-02", "place": "Praha" },
       "occupation": "", "notes": "" }
@@ -21,6 +21,7 @@
 - Osoby a partnerství jsou oddělené (více sňatků, nevlastní sourozenci, adopce – `type`: `biological` | `adopted` | `step`).
 - U osoby je povinné jen `id`; ostatní pole smějí chybět nebo být prázdná.
 - `sex` je `M`, `F`, nebo chybí.
+- `birthSurname` (rodné příjmení, story 017) je nepovinný text u kterékoli osoby, v souboru hned za `lastName`; smí být shodné s `lastName`. Jméno osoby netvoří: nestačí k pojmenování (viz „Zápis z formuláře“).
 - `unions[].partners` má 1 nebo 2 id; 1 znamená, že druhý rodič není znám.
 - Tatáž osoba smí být dítětem ve dvou partnerstvích (biologickém a adoptivním).
 - Typ dítěte `step` se zatím nepoužívá (nevlastní vztahy vyplývají z partnerství) a soubor s ním se odmítne; aplikace ho nenabízí: nevlastní vztah vzniká tak, že dítě patří jen jednomu z partnerů (rozhodnutí ve story 006).
@@ -28,7 +29,7 @@
 - Id jsou neprůhledné řetězce, generují se v aplikaci, nikdy se nepřepoužívají.
 
 ## Zápis z formuláře
-Texty se oříznou, prázdné položky se vynechají; povinné je `firstName` nebo `lastName` (soubor to nevyžaduje). Datum (`normalizeDate`) se převede, jinak se uloží doslova (jen oříznuté):
+Texty se oříznou, prázdné položky se vynechají; povinné je `firstName` nebo `lastName` (soubor to nevyžaduje; samotné `birthSurname` nestačí). Datum (`normalizeDate`) se převede, jinak se uloží doslova (jen oříznuté):
 
 | Zapsáno | Uloženo |
 |---|---|

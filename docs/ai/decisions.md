@@ -106,6 +106,11 @@ Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – 
 - **Rozhodnutí:** žádný backend, data jen v lokálním souboru, šifrovaném heslem; CSP blokuje síťová spojení.
 - **Důsledky:** žádný přenos dat po síti; žádná společná úprava více lidmi; zapomenuté heslo = ztráta dat.
 
+## 2026-12-30 – Rodné příjmení (story 017)
+- **Kontext:** nová nepovinná položka osoby `birthSurname`; datový model dosud říkal zvýšit `version` při každé změně.
+- **Rozhodnutí (uživatel):** ukazuje se v detailu a v seznamech osob („roz. …“) a hledá se podle něj (doplňuje rozhodnutí ze story 008); na kartě ve stromu není. K pojmenování osoby nestačí. `version` zůstává `1`, verze se zvyšuje jen při změně, kterou nelze poznat z položek nebo která mění význam.
+- **Důsledky:** starší sestavení odmítne soubor s rodným příjmením hlášením o neznámé položce; soubory bez něj otevře.
+
 ## 2026-12-29 – Redesign (story 016)
 - **Kontext:** nový vzhled; první verzi uživatel při testu vrátil (barva, strom, ovládání).
 - **Rozhodnutí:** zelená hlavní barva, jen světlý vzhled; strom ve stylu „Listy papíru“ se značkou pohlaví v rohu a kroužky jen u dvojic s datem sňatku; vlastní dialogy místo `confirm`/`alert`; ikonky jako vlastní inline SVG bez závislosti. Šířku textu na kartě odhaduje aplikace z tabulek změřených šířek znaků.
