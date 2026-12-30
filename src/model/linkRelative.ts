@@ -9,7 +9,6 @@ import { freshUnionId, meaningless, withSingleParent } from './unions'
 /** Why two persons cannot be linked, with those the reason is about. */
 export type LinkProblem =
   | { code: 'alreadyPartners'; ids: [string, string] }
-  | { code: 'thirdPartner'; personId: string }
   | { code: 'partnerRing' }
   | { code: 'partnerDescendant' }
   | { code: 'alreadyChild'; childId: string; parentId: string }
@@ -147,8 +146,7 @@ export function linkRelative(
   // The same check as for an opened file.
   const broken = checkRelations(data)
   if (broken) {
-    const { code, personId } = broken
-    if (code === 'thirdPartner') return { ok: false, error: { code, personId } }
+    const { code } = broken
     if (code === 'partnerRing' || code === 'partnerDescendant') return { ok: false, error: { code } }
     return { ok: false, error: { code: 'unsupported' } }
   }

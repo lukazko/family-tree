@@ -40,7 +40,6 @@ function reason(error: OpenError): string {
     case 'repeatedInUnion':
     case 'parentsTwice':
     case 'ownAncestor':
-    case 'thirdPartner':
     case 'partnerRing':
     case 'repeatedCouple':
     case 'partnerDescendant':

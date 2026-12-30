@@ -1,14 +1,20 @@
 {
   "version": 1,
   "persons": [
-    {"id": "a", "firstName": "Adam", "lastName": "Zkušební"},
-    {"id": "b", "firstName": "Běla", "lastName": "Zkušební"},
-    {"id": "c", "firstName": "Cyril", "lastName": "Zkušební"},
-    {"id": "d", "firstName": "Dana", "lastName": "Zkušební"}
+    {"id": "a", "firstName": "Adam", "lastName": "Zkušební", "sex": "M", "birth": {"date": "1920"}},
+    {"id": "b", "firstName": "Běla", "lastName": "Zkušební", "sex": "F", "birth": {"date": "1922"}},
+    {"id": "c", "firstName": "Cecílie", "lastName": "Zkušební", "sex": "F", "birth": {"date": "1925"}},
+    {"id": "d", "firstName": "Dana", "lastName": "Zkušební", "sex": "F", "birth": {"date": "1930"}},
+    {"id": "e", "firstName": "Emil", "lastName": "Zkušební", "sex": "M", "birth": {"date": "1943"}},
+    {"id": "f", "firstName": "Františka", "lastName": "Zkušební", "sex": "F", "birth": {"date": "1949"}},
+    {"id": "g", "firstName": "Gita", "lastName": "Zkušební", "sex": "F", "birth": {"date": "1953"}},
+    {"id": "h", "firstName": "Hynek", "lastName": "Zkušební", "sex": "M", "birth": {"date": "1956"}},
+    {"id": "i", "firstName": "Ivo", "lastName": "Zkušební", "sex": "M", "birth": {"date": "1946"}}
   ],
   "unions": [
-    {"id": "u1", "partners": ["a", "b"], "children": []},
-    {"id": "u2", "partners": ["a", "c"], "children": []},
-    {"id": "u3", "partners": ["a", "d"], "children": []}
+    {"id": "u1", "partners": ["a", "b"], "married": "1942", "children": [{"id": "e", "type": "biological"}]},
+    {"id": "u2", "partners": ["a", "c"], "married": "1948", "children": [{"id": "f", "type": "biological"}, {"id": "g", "type": "adopted"}]},
+    {"id": "u3", "partners": ["a", "d"], "married": "1955", "children": [{"id": "h", "type": "biological"}]},
+    {"id": "u4", "partners": ["a"], "children": [{"id": "i", "type": "biological"}]}
   ]
 }

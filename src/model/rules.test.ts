@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { layoutTree } from './layout'
-import { checkRelations, partnerChains, type RelationProblem } from './rules'
+import { checkRelations, partnerGroups, ringMember, type RelationProblem } from './rules'
 import { sampleFamily } from './sampleFamily'
 import type { Child, FamilyData, Union } from './types'
 
@@ -35,12 +35,29 @@ describe('checkRelations', () => {
     ['somebody being their own ancestor', family([['a'], ['b']], [['b'], ['a']]), 'ownAncestor', ['a', 'b']],
     ['a longer circle of descent', family([['a'], ['b']], [['b'], ['c']], [['c'], ['a']]), 'ownAncestor', ['a', 'b', 'c']],
     ['the same couple twice', family([['a', 'b']], [['b', 'a']]), 'repeatedCouple', ['a', 'b']],
-    ['a third partner', family([['a', 'b']], [['c', 'a']], [['a', 'd']]), 'thirdPartner', ['a']],
     ['a ring of partners', family([['a', 'b']], [['b', 'c']], [['c', 'a']]), 'partnerRing', ['a', 'b', 'c']],
     ['a partner descending from another', family([['a', 'b'], ['c']], [['b', 'c']]), 'partnerDescendant', ['c']],
     // Nobody descends from their partner, yet each couple would be above the other.
     ['two couples above each other', family([['a'], ['c']], [['d'], ['b']], [['a', 'b']], [['c', 'd']]), 'partnerDescendant', ['b', 'c']],
   ])('finds %s and names somebody concerned', (_, data, code, concerned) => {
+    const error = checkRelations(data)
+
+    expect(error?.code).toBe(code)
+    expect(concerned).toContain(error?.personId)
+  })
+
+  it('accepts three and more partners, also of partners', () => {
+    const data = family([['a', 'b']], [['c', 'a']], [['a', 'd']], [['b', 'e']], [['b', 'f']])
+
+    expect(checkRelations(data)).toBeUndefined()
+  })
+
+  it.each<[string, FamilyData, RelationProblem, string[]]>([
+    // d has one partner and a four, none of them in the ring.
+    ['a ring beside many partners', family([['a', 'd']], [['a', 'b']], [['b', 'c']], [['c', 'a']], [['a', 'e']]), 'partnerRing', ['a', 'b', 'c']],
+    ['the same couple with many partners', family([['a', 'b']], [['a', 'c']], [['a', 'd']], [['d', 'a']]), 'repeatedCouple', ['a', 'd']],
+    ['a partner descending from one of many', family([['a', 'b'], ['e']], [['a', 'c']], [['a', 'd']], [['d', 'e']]), 'partnerDescendant', ['e']],
+  ])('still finds %s', (_, data, code, concerned) => {
     const error = checkRelations(data)
 
     expect(error?.code).toBe(code)
@@ -54,11 +71,12 @@ describe('checkRelations', () => {
   })
 })
 
-describe('partnerChains', () => {
-  it('puts partners next to each other and leaves a ring out', () => {
+describe('partnerGroups', () => {
+  it('lists a chain of partners in its order and leaves a ring out', () => {
     const data = family([['b', 'a']], [['b', 'c']], [['d', 'e']], [['e', 'f']], [['f', 'd']])
 
-    expect(partnerChains(data)).toEqual([['a', 'b', 'c']])
+    expect(partnerGroups(data)).toEqual([['a', 'b', 'c']])
+    expect(['d', 'e', 'f']).toContain(ringMember(data.unions))
   })
 })
 

@@ -5,7 +5,6 @@ import { formatDate, fullName, lifeYears, truncate } from '../model/format'
 import { relativesOf } from '../model/relatives'
 import type { FamilyData, LifeEvent, Person } from '../model/types'
 import { Icon, type IconName } from './Icon'
-import { reasonText } from './reasonText'
 import { strings } from './strings'
 
 /** A new object for every opening, so that choosing a person again also moves the focus. */
@@ -116,16 +115,12 @@ interface AddProps {
 
 // Why a relative of the kind cannot be added at all.
 function addReason(data: FamilyData, id: string, kind: RelativeKind): string | undefined {
-  const { parent, partner } = relationOptions(data, id)
-  if (kind === 'partner') return partner.allowed ? undefined : strings.tooManyPartners
-  if (kind === 'child') return undefined
+  if (kind !== 'parent') return undefined
   // Only when neither type of parent can be added, not even one who is already in the tree.
-  const reasons = TYPES.flatMap((type) => {
-    const option = parent[type]
-    return !option.allowed && option.reason === 'twoParents'
-      ? [`${strings.form.parentTypes[type]}: ${reasonText(option, type)}`]
-      : []
-  })
+  const { parent } = relationOptions(data, id)
+  const reasons = TYPES.flatMap((type) =>
+    parent[type].allowed ? [] : [`${strings.form.parentTypes[type]}: ${strings.twoParents[type]}`],
+  )
   return reasons.length === TYPES.length ? reasons.join(' ') : undefined
 }
 

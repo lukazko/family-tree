@@ -73,7 +73,6 @@ describe('limits of the file', () => {
 
 describe('AC10: relationships that cannot be shown name a person', () => {
   it.each([
-    'chyba-tri-partneri.json',
     'chyba-kruh-partneru.json',
     'chyba-dvojice-dvakrat.json',
     'chyba-partner-potomek.json',

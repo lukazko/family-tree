@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "persons": [
+    {"id": "a", "firstName": "Adam", "lastName": "Vymyšlený", "sex": "M", "birth": {"date": "1930"}},
+    {"id": "b", "firstName": "Berta", "lastName": "Vymyšlená", "sex": "F", "birth": {"date": "1932"}},
+    {"id": "c", "firstName": "Cyril", "lastName": "Vymyšlený", "sex": "M", "birth": {"date": "1928"}},
+    {"id": "d", "firstName": "Dana", "lastName": "Vymyšlená", "sex": "F", "birth": {"date": "1934"}},
+    {"id": "e", "firstName": "Ema", "lastName": "Vymyšlená", "sex": "F", "birth": {"date": "1938"}},
+    {"id": "f", "firstName": "Filip", "lastName": "Vymyšlený", "sex": "M", "birth": {"date": "1933"}},
+    {"id": "g", "firstName": "Gustav", "lastName": "Vymyšlený", "sex": "M", "birth": {"date": "1931"}},
+    {"id": "h", "firstName": "Hana", "lastName": "Vymyšlená", "sex": "F", "birth": {"date": "1936"}},
+    {"id": "i", "firstName": "Ivan", "lastName": "Vymyšlený", "sex": "M", "birth": {"date": "1953"}},
+    {"id": "j", "firstName": "Jitka", "lastName": "Vymyšlená", "sex": "F", "birth": {"date": "1957"}},
+    {"id": "k", "firstName": "Karel", "lastName": "Vymyšlený", "sex": "M", "birth": {"date": "1961"}},
+    {"id": "l", "firstName": "Lenka", "lastName": "Vymyšlená", "sex": "F", "birth": {"date": "1955"}},
+    {"id": "m", "firstName": "Milan", "lastName": "Vymyšlený", "sex": "M", "birth": {"date": "1959"}}
+  ],
+  "unions": [
+    {"id": "u1", "partners": ["a", "b"], "married": "1952", "children": [{"id": "i", "type": "biological"}]},
+    {"id": "u2", "partners": ["a", "d"], "married": "1956", "children": [{"id": "j", "type": "biological"}]},
+    {"id": "u3", "partners": ["a", "e"], "married": "1960", "children": [{"id": "k", "type": "biological"}]},
+    {"id": "u4", "partners": ["b", "c"], "married": "1950", "children": [{"id": "l", "type": "biological"}]},
+    {"id": "u5", "partners": ["b", "f"], "married": "1958", "children": [{"id": "m", "type": "biological"}]},
+    {"id": "u6", "partners": ["d", "g"], "married": "1954", "children": []},
+    {"id": "u7", "partners": ["g", "h"], "married": "1962", "children": []}
+  ]
+}

@@ -1,4 +1,3 @@
-const tooManyPartners = 'Aplikace neumí zobrazit tři a více partnerů jedné osoby.'
 
 export const strings = {
   appTitle: 'Rodokmen',
@@ -16,12 +15,10 @@ export const strings = {
   addParent: 'Přidat rodiče',
   addPartner: 'Přidat partnera',
   addChild: 'Přidat dítě',
-  tooManyPartners,
   twoParents: {
     biological: 'Osoba už má dva biologické rodiče.',
     adopted: 'Osoba už má dva adoptivní rodiče.',
   },
-  parentHasTwoPartners: (name: string) => `Rodič ${name} už má dva partnery. ${tooManyPartners}`,
   relations: {
     removeParentLabel: (name: string) => `Odebrat vazbu s rodičem ${name}`,
     removeChildLabel: (name: string) => `Odebrat vazbu s dítětem ${name}`,
@@ -54,8 +51,8 @@ export const strings = {
     existing: 'Osoba ze stromu',
     person: 'Osoba',
     choose: 'vyberte osobu',
-    nobodyElse: 'Ve stromu není žádná další osoba.',
     newUnavailable: 'Novou osobu jako rodiče přidat nelze.',
+    nobodyElse: 'Ve stromu není žádná další osoba.',
     secondParent: (parent: string, beside: string, child: string) =>
       `${parent} bude druhým rodičem dítěte ${child} vedle osoby ${beside}.`,
     newCouple: (first: string, second: string) => `Osoby ${first} a ${second} se tím stanou partnery.`,
@@ -63,7 +60,6 @@ export const strings = {
       `${child} už má jednoho rodiče (${parent}), druhý rodič se přidá vedle něj.`,
     reasons: {
       alreadyPartners: (first: string, second: string) => `Osoby ${first} a ${second} už partnery jsou.`,
-      thirdPartner: (name: string) => `${name} už má dva partnery. ${tooManyPartners}`,
       partnerRing: 'Aplikace neumí zobrazit partnery spojené do kruhu.',
       partnerDescendant:
         'Aplikace neumí zobrazit vztah, ve kterém je jeden z partnerů potomkem druhého, i přes další partnerství.',
@@ -166,7 +162,6 @@ export const strings = {
     repeatedInUnion: (name: string) => `Chybné partnerství: osoba „${name}“ je v něm uvedena dvakrát.`,
     parentsTwice: (name: string) => `Osoba „${name}“ má více rodičovských párů téhož druhu.`,
     ownAncestor: (name: string) => `Osoba „${name}“ je svým vlastním předkem.`,
-    thirdPartner: (name: string) => `Aplikace neumí zobrazit tři a více partnerů jedné osoby (osoba „${name}“).`,
     partnerRing: (name: string) => `Aplikace neumí zobrazit partnery spojené do kruhu (osoba „${name}“).`,
     repeatedCouple: (name: string) => `Aplikace neumí zobrazit stejnou dvojici uvedenou dvakrát (osoba „${name}“).`,
     partnerDescendant: (name: string) =>

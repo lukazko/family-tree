@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "persons": [
+    {"id": "a", "firstName": "Adam", "lastName": "Pokusný", "sex": "M", "birth": {"date": "1900"}},
+    {"id": "p0", "firstName": "Božena", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1902"}},
+    {"id": "c0", "firstName": "Lada", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1921"}},
+    {"id": "p1", "firstName": "Cecílie", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1903"}},
+    {"id": "c1", "firstName": "Mirek", "lastName": "Pokusný", "sex": "M", "birth": {"date": "1923"}},
+    {"id": "p2", "firstName": "Dana", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1904"}},
+    {"id": "c2", "firstName": "Nina", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1925"}},
+    {"id": "p3", "firstName": "Eliška", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1905"}},
+    {"id": "c3", "firstName": "Oto", "lastName": "Pokusný", "sex": "M", "birth": {"date": "1927"}},
+    {"id": "p4", "firstName": "Františka", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1906"}},
+    {"id": "c4", "firstName": "Pavla", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1929"}},
+    {"id": "p5", "firstName": "Gita", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1907"}},
+    {"id": "c5", "firstName": "Radim", "lastName": "Pokusný", "sex": "M", "birth": {"date": "1931"}},
+    {"id": "p6", "firstName": "Helena", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1908"}},
+    {"id": "c6", "firstName": "Soňa", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1933"}},
+    {"id": "p7", "firstName": "Irena", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1909"}},
+    {"id": "c7", "firstName": "Tibor", "lastName": "Pokusný", "sex": "M", "birth": {"date": "1935"}},
+    {"id": "p8", "firstName": "Jarmila", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1910"}},
+    {"id": "c8", "firstName": "Ula", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1937"}},
+    {"id": "p9", "firstName": "Květa", "lastName": "Pokusná", "sex": "F", "birth": {"date": "1911"}},
+    {"id": "c9", "firstName": "Vít", "lastName": "Pokusný", "sex": "M", "birth": {"date": "1939"}}
+  ],
+  "unions": [
+    {"id": "u0", "partners": ["a", "p0"], "married": "1920", "children": [{"id": "c0", "type": "biological"}]},
+    {"id": "u1", "partners": ["a", "p1"], "married": "1922", "children": [{"id": "c1", "type": "biological"}]},
+    {"id": "u2", "partners": ["a", "p2"], "married": "1924", "children": [{"id": "c2", "type": "biological"}]},
+    {"id": "u3", "partners": ["a", "p3"], "married": "1926", "children": [{"id": "c3", "type": "adopted"}]},
+    {"id": "u4", "partners": ["a", "p4"], "married": "1928", "children": [{"id": "c4", "type": "biological"}]},
+    {"id": "u5", "partners": ["a", "p5"], "married": "1930", "children": [{"id": "c5", "type": "biological"}]},
+    {"id": "u6", "partners": ["a", "p6"], "married": "1932", "children": [{"id": "c6", "type": "biological"}]},
+    {"id": "u7", "partners": ["a", "p7"], "married": "1934", "children": [{"id": "c7", "type": "biological"}]},
+    {"id": "u8", "partners": ["a", "p8"], "married": "1936", "children": [{"id": "c8", "type": "biological"}]},
+    {"id": "u9", "partners": ["a", "p9"], "married": "1938", "children": [{"id": "c9", "type": "biological"}]}
+  ]
+}

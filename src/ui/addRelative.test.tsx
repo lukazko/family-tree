@@ -60,16 +60,17 @@ describe('the scenarios of the example file', () => {
     expect(opened.ok && opened.data).toEqual(data)
   })
 
-  it('offers no third partner and says why (AC22)', async () => {
+  it('offers a third partner and every partner for a child (story 011)', async () => {
     const data = await add(await example(), 'p1', 'Dana', { kind: 'partner', married: '' })
     const html = detail(data, 'p1')
 
-    expect(button(html, strings.addPartner)).toContain('aria-disabled="true"')
-    expect(button(html, strings.addPartner)).toContain('aria-describedby=')
-    expect(html).toContain(strings.tooManyPartners)
+    expect(button(html, strings.addPartner)).toContain('aria-disabled="false"')
     expect(button(html, strings.addChild)).toContain('aria-disabled="false"')
     // A child of Bedřich needs a choice between the two.
-    expect(form(data, 'p1', 'child').match(/type="radio"[^>]*checked=""/g)).toHaveLength(2)
+    const child = form(data, 'p1', 'child')
+    expect(child.match(/type="radio"[^>]*checked=""/g)).toHaveLength(2)
+    expect(child).toContain('Květa Zkušební')
+    expect(child).toContain('Dana')
   })
 
   it('chooses the only partner of a parent in advance (AC25)', async () => {

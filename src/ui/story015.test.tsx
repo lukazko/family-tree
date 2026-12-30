@@ -176,52 +176,34 @@ describe('the form', () => {
     expect(html).toContain(strings.link.nobodyElse)
   })
 
-  it('links a second parent whom a new person could not become (AC13)', async () => {
+  it('offers a new and an existing second parent to a parent with two partners (story 011)', async () => {
     const data = without(await example(), 'u1', 'p3', 'p1')
     data.unions.push({ id: 'x', partners: ['p2', 'p8'], children: [] })
 
     expect(detail(data, 'p3')).toMatch(/aria-disabled="false">Přidat rodiče/)
-    expect(form(data, 'p3', 'parent')).toContain(strings.parentHasTwoPartners('Květa Zkušební'))
+    expect(form(data, 'p3', 'parent')).toContain(strings.form.secondParent('Květa Zkušební'))
     const relation: Relation = { kind: 'parent', type: 'biological', married: '' }
     expect(fields(data, 'p3', 'p1', relation)).not.toContain('aria-disabled')
     expect(linking(data, 'p3', 'p1', relation).link?.ok).toBe(true)
-    expect(linking(data, 'p3', 'p7', relation).reason).toContain('Květa Zkušební už má dva partnery.')
+    // p7 is the partner of a child of p2, so they cannot be partners.
+    expect(linking(data, 'p3', 'p7', relation).link).toEqual({ ok: false, error: { code: 'partnerDescendant' } })
   })
 
-  it('starts with a type and a mode that can still be used (AC13)', async () => {
-    // Biological parents only for a person of the tree, adoptive ones full.
+  it('starts with the type of parent that can still be used (AC13)', () => {
     const data: FamilyData = {
       version: 1,
-      persons: ['c', 'p', 'q', 'r', 's', 't'].map((id) => ({ id, firstName: id })),
-      unions: [
-        { id: 'u', partners: ['p'], children: [{ id: 'c', type: 'biological' }] },
-        { id: 'v', partners: ['p', 'q'], children: [] },
-        { id: 'w', partners: ['p', 'r'], children: [] },
-        { id: 'x', partners: ['s', 't'], children: [{ id: 'c', type: 'adopted' }] },
-      ],
+      persons: ['c', 's', 't'].map((id) => ({ id, firstName: id })),
+      unions: [{ id: 'x', partners: ['s', 't'], children: [{ id: 'c', type: 'adopted' }] }],
     }
-    const html = form(data, 'c', 'parent')
+    const { parent } = relationOptions(data, 'c')
 
-    expect(html).toMatch(/checked=""[^>]*\/><label[^>]*>Osoba ze stromu/)
-    expect(html).toMatch(/checked=""[^>]*\/><label[^>]*>biologický/)
-    expect(html).toContain(strings.link.newUnavailable)
-    expect(html).toContain('<select')
-    expect(html).not.toContain(strings.form.firstName)
-  })
-
-  it('derives the type of the parent from the mode until the user picks one (AC13)', async () => {
-    // The only biological parent has two partners: no new second one, but one of the tree.
-    const data = without(await example(), 'u1', 'p3', 'p1')
-    data.unions.push({ id: 'x', partners: ['p2', 'p8'], children: [] })
-    const { parent } = relationOptions(data, 'p3')
-
-    expect(parentType(parent, 'new')).toBe('adopted')
-    expect(parentType(parent, 'existing')).toBe('biological')
+    expect(parentType(parent)).toBe('biological')
     // A type the user has picked stays where it can be used.
-    expect(parentType(parent, 'existing', 'adopted')).toBe('adopted')
-    expect(parentType(parent, 'new', 'biological')).toBe('adopted')
-    expect(parentType(parent, 'existing', 'biological')).toBe('biological')
-    expect(form(data, 'p3', 'parent')).toMatch(/checked=""[^>]*\/><label[^>]*>adoptivní/)
+    expect(parentType(parent, 'adopted')).toBe('biological')
+    const html = form(data, 'c', 'parent')
+    expect(html).toMatch(/checked=""[^>]*\/><label[^>]*>Nová osoba/)
+    expect(html).toMatch(/checked=""[^>]*\/><label[^>]*>biologický/)
+    expect(html).toContain(strings.twoParents.adopted)
   })
 
   it('says who becomes the second parent and whether they become partners (AC6, AC8)', async () => {

@@ -81,10 +81,10 @@ export function PersonForm({ task, busy, opener, onSubmit, onCancel }: Props) {
   )
   const newAllowed = draft?.kind !== 'parent' || Object.values(options!.parent).some(({ allowed }) => allowed)
   const [source, setSource] = useState<Source>(newAllowed ? 'new' : 'existing')
-  // Only a type the user has picked; until then it follows the mode.
+  // Only a type the user has picked.
   const [chosenType, setChosenType] = useState<ParentType>()
   const relation: Relation | undefined =
-    draft?.kind === 'parent' ? { ...draft, type: parentType(options!.parent, source, chosenType) } : draft
+    draft?.kind === 'parent' ? { ...draft, type: parentType(options!.parent, chosenType) } : draft
   const [otherId, setOtherId] = useState('')
   const [choices] = useState(() => (task.kind === 'relative' ? personChoices(task.data, task.person.id) : []))
   const personSelect = useRef<HTMLSelectElement>(null)
