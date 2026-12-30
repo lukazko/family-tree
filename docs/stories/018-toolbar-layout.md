@@ -145,6 +145,16 @@ Lint, typecheck a build prošly, testy 761/761 (první běh trval přes dvě hod
 
 **Bez výhrad:** klávesy a fokus nabídky, nedostupné položky, pole souboru mimo nabídku a `click()` přímo z kliknutí, `opener` pro dialogy, lišta mimo `TreeContent` a `TreeHandle`, vymazání hledání s novým stromem, tlačítka měřítka mimo plochu, bezpečnost (CSP, práce s daty a heslem beze změny, žádná nová závislost). Úpravy starých testů ověřování neoslabily: odstraněné testy pořadí a „druhé lišty“ nahrazuje `story018.test.tsx` (stavy ready, loading, error, s heslem i bez), test kliknutí na nedostupná tlačítka je po úpravě prochází i vnořená a hlídá jejich počet.
 
+**2. kolo (developer-b, 2026-12-30): SCHVÁLENO**
+
+Posouzen jen commit `4500abd`. Lint, typecheck a build prošly, testy 763/763.
+
+- Blokující 1 (AC8): vyřešeno. Legenda je v hlavičce ve všech stavech se stejným obsahem, takže se hlavička po přípravě nezalomí jinak; bez stromu je skrytá přes `visibility: hidden` i pro čtečku (AC11). V prohlížeči recenzent znovu neměřil, opírá se o kód a měření v implementačních poznámkách.
+- Drobnost 1 (nabídka pod dialogem): vyřešeno přes `onBlur` a `focusLeft`. Přesun fokusu uvnitř nabídky, Tab, klik na položku i ztráta fokusu „do ničeho“ se chovají jako dřív (AC4, AC5).
+- Drobnost 2 (osamocený oddělovač): vyřešeno; pravidlo platí jen pod 800 px, takže jeden řádek v 800 × 600 nemění (AC13).
+
+Nové blokující ani drobné výhrady nejsou.
+
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
 |---|---|---|
