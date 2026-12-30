@@ -3,7 +3,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Keyb
 import { createSearch } from '../model/search'
 import type { FamilyData } from '../model/types'
 import { personChoices, type PersonChoice } from './personChoices'
-import { emptySearch, entered, left, popupHeight, searchKey, typed } from './searchState'
+import { emptySearch, entered, left, popupHeight, popupShift, searchKey, typed } from './searchState'
 import { strings } from './strings'
 
 const text = strings.search
@@ -23,12 +23,14 @@ export function SearchPopup({ listId, found, active, onChoose }: PopupProps) {
   const results = found?.slice(0, MAX_RESULTS) ?? []
   const message =
     found && (found.length === 0 ? text.none : found.length > MAX_RESULTS && text.more(found.length, MAX_RESULTS))
-  // A popup reaching below the window would give the page a scrollbar, which resizes the stage.
+  // A popup reaching out of the window would give the page a scrollbar, which resizes the stage.
   const popup = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const fit = () => {
       const element = popup.current!
-      const { top } = element.getBoundingClientRect()
+      element.style.left = '0'
+      const { top, left, width } = element.getBoundingClientRect()
+      element.style.left = `${popupShift(document.documentElement.clientWidth, left, width)}px`
       element.style.maxHeight = `${popupHeight(document.documentElement.clientHeight, top)}px`
     }
     fit()

@@ -1,36 +1,25 @@
 import {
   useEffect,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
   type PointerEvent,
-  type ReactNode,
+  type Ref,
 } from 'react'
 import { flushSync } from 'react-dom'
 import { CARD_HEIGHT, CARD_WIDTH, type TreeLayout } from '../model/layout'
 import type { FamilyData } from '../model/types'
 import { centerOn, fitView, keepOneVisible, nearestToCentre, pan, reveal, zoomAt, type Size, type View } from '../model/viewport'
 import { dotGrid } from './dotGrid'
-import { Icon } from './Icon'
+import { Icon, type IconName } from './Icon'
 import { clickTarget, keyAction, movePress, startPress, wheelFactor, zoomIn, zoomOut, type Press } from './input'
 import { PersonPanel, type PersonActions, type Selection } from './PersonPanel'
-import { PersonSearch } from './PersonSearch'
 import type { Kept } from './shown'
 import { strings } from './strings'
 import { TreeDrawing } from './TreeDrawing'
-
-function LegendItem({ className, label }: { className: string; label: string }) {
-  return (
-    <li>
-      <svg width="40" height="8" aria-hidden="true">
-        <path className={className} d="M0 4H40" />
-      </svg>
-      {label}
-    </li>
-  )
-}
 
 const CARD = { width: CARD_WIDTH, height: CARD_HEIGHT }
 // Distance of the frame of the selected card from the card, in tree coordinates.
@@ -38,7 +27,23 @@ const FRAME_GAP = 6
 
 const cardAt = (element: Element) => element.closest('[data-person]')?.getAttribute('data-person') ?? null
 
+// Only a symbol: the name is in the tooltip and for a screen reader.
+function ZoomButton({ icon, label, onClick }: { icon: IconName; label: string; onClick: () => void }) {
+  return (
+    <button type="button" aria-label={label} title={label} onClick={onClick}>
+      <Icon name={icon} />
+    </button>
+  )
+}
+
+export interface TreeHandle {
+  /** Shows a found person in the middle and opens their detail. */
+  goTo: (id: string) => void
+  closeDetail: () => void
+}
+
 interface Props {
+  ref?: Ref<TreeHandle>
   tree: TreeLayout
   data: FamilyData
   /** The person added last, to be shown. */
@@ -48,10 +53,9 @@ interface Props {
   /** Whose relationships changed: the card stays in view and their detail open. */
   kept?: Kept
   actions: PersonActions
-  addButton?: ReactNode
 }
 
-export function TreeView({ tree, data, added, removed, kept, actions, addButton }: Props) {
+export function TreeView({ ref, tree, data, added, removed, kept, actions }: Props) {
   const stage = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
   const press = useRef<Press | null>(null)
@@ -166,6 +170,12 @@ export function TreeView({ tree, data, added, removed, kept, actions, addButton 
     setSelection(null)
     stage.current!.focus({ preventScroll: true })
   }
+  useImperativeHandle(ref, () => ({
+    goTo,
+    closeDetail: () => {
+      if (selection) close()
+    },
+  }))
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
@@ -245,91 +255,69 @@ export function TreeView({ tree, data, added, removed, kept, actions, addButton 
   }
 
   return (
-    <>
-      <div className="toolbar">
-        {addButton && (
-          <>
-            {addButton}
-            <span className="separator" aria-hidden="true" />
-          </>
-        )}
-        <PersonSearch data={data} onSelect={goTo} />
-        <span className="separator" aria-hidden="true" />
-        <button type="button" onClick={() => zoom(zoomIn.factor)}>
-          <Icon name="zoomIn" />
-          {strings.zoomIn}
-        </button>
-        <button type="button" onClick={() => zoom(zoomOut.factor)}>
-          <Icon name="zoomOut" />
-          {strings.zoomOut}
-        </button>
-        <button type="button" onClick={fit}>
-          <Icon name="fit" />
-          {strings.fit}
-        </button>
-        <ul className="legend">
-          <LegendItem className="link" label={strings.legendBiological} />
-          <LegendItem className="link link-adopted" label={strings.legendAdopted} />
-        </ul>
+    <div className="workspace" onKeyDown={onEscape}>
+      <div
+        ref={stage}
+        className="stage"
+        tabIndex={0}
+        role="group"
+        aria-label={strings.stageLabel}
+        onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={cancelPress}
+        onLostPointerCapture={cancelPress}
+      >
+        <svg width="100%" height="100%">
+          {dots && (
+            <>
+              <pattern
+                id={dotsId}
+                patternUnits="userSpaceOnUse"
+                x={dots.x}
+                y={dots.y}
+                width={dots.spacing}
+                height={dots.spacing}
+              >
+                <circle className="paper-dot" cx={2} cy={2} r={dots.radius} />
+              </pattern>
+              <rect width="100%" height="100%" fill={`url(#${dotsId})`} />
+            </>
+          )}
+          {shown && (
+            <g transform={`translate(${shown.x} ${shown.y}) scale(${shown.scale})`}>
+              <TreeDrawing tree={tree} persons={data.persons} unions={data.unions} />
+              {selected && (
+                <rect
+                  className="selection"
+                  x={selected.x - FRAME_GAP}
+                  y={selected.y - FRAME_GAP}
+                  rx={10}
+                  width={CARD_WIDTH + 2 * FRAME_GAP}
+                  height={CARD_HEIGHT + 2 * FRAME_GAP}
+                />
+              )}
+            </g>
+          )}
+        </svg>
       </div>
-      <div className="workspace" onKeyDown={onEscape}>
-        <div
-          ref={stage}
-          className="stage"
-          tabIndex={0}
-          role="group"
-          aria-label={strings.stageLabel}
-          onKeyDown={onKeyDown}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={cancelPress}
-          onLostPointerCapture={cancelPress}
-        >
-          <svg width="100%" height="100%">
-            {dots && (
-              <>
-                <pattern
-                  id={dotsId}
-                  patternUnits="userSpaceOnUse"
-                  x={dots.x}
-                  y={dots.y}
-                  width={dots.spacing}
-                  height={dots.spacing}
-                >
-                  <circle className="paper-dot" cx={2} cy={2} r={dots.radius} />
-                </pattern>
-                <rect width="100%" height="100%" fill={`url(#${dotsId})`} />
-              </>
-            )}
-            {shown && (
-              <g transform={`translate(${shown.x} ${shown.y}) scale(${shown.scale})`}>
-                <TreeDrawing tree={tree} persons={data.persons} unions={data.unions} />
-                {selected && (
-                  <rect
-                    className="selection"
-                    x={selected.x - FRAME_GAP}
-                    y={selected.y - FRAME_GAP}
-                    rx={10}
-                    width={CARD_WIDTH + 2 * FRAME_GAP}
-                    height={CARD_HEIGHT + 2 * FRAME_GAP}
-                  />
-                )}
-              </g>
-            )}
-          </svg>
-        </div>
-        {selection && (
-          <PersonPanel
-            ref={panel}
-            data={data}
-            selection={selection}
-            onSelect={open}
-            onClose={close}
-            actions={actions}
-          />
-        )}
+      {/* Beside the stage, not in it: a press on them must not start a drag. */}
+      <div className="zoom-buttons">
+        <ZoomButton icon="zoomIn" label={strings.zoomIn} onClick={() => zoom(zoomIn.factor)} />
+        <ZoomButton icon="zoomOut" label={strings.zoomOut} onClick={() => zoom(zoomOut.factor)} />
+        <ZoomButton icon="fit" label={strings.fit} onClick={fit} />
       </div>
-    </>
+      {selection && (
+        <PersonPanel
+          ref={panel}
+          data={data}
+          selection={selection}
+          onSelect={open}
+          onClose={close}
+          actions={actions}
+        />
+      )}
+    </div>
   )
 }

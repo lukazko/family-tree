@@ -112,17 +112,14 @@ button:hover:not([aria-disabled='true']) {
   background: var(--hover);
 }
 
-/* The file bar is told apart by position: "Uložit soubor" follows the hidden file field. */
-button.primary,
-.file-bar .file-field + button {
+button.primary {
   border-color: var(--accent);
   background: var(--accent);
   color: #fff;
   font-weight: 600;
 }
 
-button.primary:hover:not([aria-disabled='true']),
-.file-bar .file-field + button:hover:not([aria-disabled='true']) {
+button.primary:hover:not([aria-disabled='true']) {
   background: var(--accent-dark);
 }
 
@@ -131,23 +128,9 @@ button.danger {
   color: var(--error);
 }
 
-/* "Uložit bez šifrování", the last button. */
-.file-bar button:last-child {
-  border-color: transparent;
-  background: transparent;
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.file-bar button:last-child:hover:not([aria-disabled='true']) {
-  background: var(--hover);
-  color: var(--ink);
-}
-
-/* The buttons of the two bars and of the detail have an icon before the label. */
-.file-bar > button,
+/* The buttons of the toolbar, of its menu and of the detail have an icon before the label. */
 .toolbar > button,
+.file-menu button,
 .person-panel-bar button,
 .person-actions button,
 .section-actions button,
@@ -219,14 +202,60 @@ input[type='radio'] {
   background: var(--control);
 }
 
-.file-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+.file-menu {
+  position: relative;
 }
 
-/* The button next to it opens the dialog of this field. */
+/* Over the stage, the detail and the search results, without resizing anything. */
+.menu {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 15rem;
+  padding: 4px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 12px 30px rgb(30 25 15 / 22%);
+  white-space: nowrap;
+}
+
+/* The display above would otherwise win over the attribute. */
+.menu[hidden] {
+  display: none;
+}
+
+.menu button {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+}
+
+.menu button.quiet {
+  color: var(--muted);
+}
+
+.menu button:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.menu button:focus,
+.menu button:hover:not([aria-disabled='true']) {
+  background: var(--accent-soft);
+}
+
+.menu hr {
+  margin: 4px 6px;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* The menu item "Otevřít soubor" opens the dialog of this field. */
 .file-field {
   display: none;
 }
@@ -268,17 +297,22 @@ input[type='radio'] {
   gap: 0.5rem;
 }
 
+/* Takes the rest of the row: the field gives way a little before the toolbar wraps. */
 .search {
   position: relative;
   display: flex;
-  flex-wrap: wrap;
+  flex: 1 1 18rem;
   align-items: center;
   gap: 0.5rem;
 }
 
+.search label {
+  white-space: nowrap;
+}
+
 .search input {
-  width: 14rem;
-  max-width: 100%;
+  flex: 0 1 14rem;
+  min-width: 0;
 }
 
 /* Over the page, so that the results do not resize the stage and move the tree. */
@@ -289,8 +323,8 @@ input[type='radio'] {
   left: 0;
   display: flex;
   flex-direction: column;
-  /* Narrower than the window by what precedes the field in its bar. */
-  width: min(28rem, 100vw - 14rem);
+  /* The component moves it to the left as far as is needed to keep it in the window. */
+  width: min(28rem, 100vw - 2rem);
   /* The height is limited by the component. The list gives way first; in a very low window all of it scrolls. */
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -362,6 +396,26 @@ input[type='radio'] {
   display: flex;
   flex: 1;
   flex-direction: column;
+}
+
+/* In the bottom left corner of the stage, which the detail never covers. */
+.zoom-buttons {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.zoom-buttons button {
+  display: flex;
+  padding: 7px;
 }
 
 .stage {

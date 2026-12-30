@@ -27,10 +27,10 @@ describe('TreeContent', () => {
     expect(render(state)).toContain(`<p role="alert">${strings.layoutError}</p>`)
   })
 
-  it('offers the controls and the legend with the tree', async () => {
+  it('offers the controls with the tree', async () => {
     const html = render(await loadTree(sampleFamily, layoutTree))
 
-    for (const text of [strings.zoomIn, strings.zoomOut, strings.fit, strings.search.label, strings.legendBiological, strings.legendAdopted]) {
+    for (const text of [strings.zoomIn, strings.zoomOut, strings.fit]) {
       expect(html).toContain(text)
     }
     expect(html).toContain('tabindex="0"')

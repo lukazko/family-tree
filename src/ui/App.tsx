@@ -18,12 +18,14 @@ import type { FamilyData } from '../model/types'
 import { AddPersonButton } from './AddPersonButton'
 import { AskContext } from './askContext'
 import { FileBar } from './FileBar'
+import { Legend } from './Legend'
 import { LoadError } from './LoadError'
 import { MarriageForm } from './MarriageForm'
 import type { PasswordFailure, PasswordTask } from './password'
 import { PasswordDialog } from './PasswordDialog'
 import { PersonForm, type FormError, type FormTask } from './PersonForm'
 import type { PersonActions } from './PersonPanel'
+import { PersonSearch } from './PersonSearch'
 import type { Prompt } from './prompts'
 import { QuestionDialog } from './QuestionDialog'
 import {
@@ -63,6 +65,7 @@ import {
   type Opened,
   type OpenError,
 } from './treeState'
+import type { TreeHandle } from './TreeView'
 import { useDialogs } from './useDialogs'
 import { warnBeforeUnload } from './unload'
 
@@ -75,6 +78,7 @@ export function App() {
   const [working, setWorking] = useState(false)
   const [exclusive] = useState(oneAtATime)
   const { prompt, ask, notify } = useDialogs()
+  const tree = useRef<TreeHandle>(null)
   const busy = working || shown.state.status === 'loading'
 
   // What is shown after an await, which may differ from what was shown before it.
@@ -342,20 +346,35 @@ export function App() {
           <p className="unsaved" role="status">
             {shown.unsaved && strings.unsaved}
           </p>
+          {shown.state.status === 'ready' && <Legend />}
         </header>
-        <FileBar
-          busy={busy}
-          onNew={(opener) =>
-            void exclusive(async () => {
-              if (await mayReplace(opener)) setForm({ task: { kind: 'add', fresh: true }, opener })
-            })
-          }
-          onOpen={(file, opener) => void open(file, opener)}
-          onSave={save}
-          onSavePlain={savePlain}
-          onChangePassword={shown.passwordKey && ((opener) => setAsked({ task: { kind: 'change' }, opener }))}
-        />
+        {/* Outside TreeContent, so that a new tree does not take the focus from its buttons. */}
+        <div className="toolbar">
+          <FileBar
+            busy={busy}
+            onNew={(opener) =>
+              void exclusive(async () => {
+                if (await mayReplace(opener)) setForm({ task: { kind: 'add', fresh: true }, opener })
+              })
+            }
+            onOpen={(file, opener) => void open(file, opener)}
+            onSave={save}
+            onSavePlain={savePlain}
+            onChangePassword={shown.passwordKey && ((opener) => setAsked({ task: { kind: 'change' }, opener }))}
+            onEscape={() => tree.current?.closeDetail()}
+          />
+          <span className="separator" aria-hidden="true" />
+          <AddPersonButton busy={busy} onAdd={(opener) => setForm({ task: { kind: 'add', fresh: false }, opener })} />
+          {shown.state.status === 'ready' && (
+            <>
+              <span className="separator" aria-hidden="true" />
+              {/* A new tree empties the field. */}
+              <PersonSearch key={shown.id} data={shown.data} onSelect={(id) => tree.current!.goTo(id)} />
+            </>
+          )}
+        </div>
         <TreeContent
+          ref={tree}
           key={shown.id}
           state={shown.state}
           data={shown.data}
@@ -363,9 +382,6 @@ export function App() {
           removed={shown.removed}
           kept={shown.kept}
           actions={actions}
-          addButton={
-            <AddPersonButton busy={busy} onAdd={(opener) => setForm({ task: { kind: 'add', fresh: false }, opener })} />
-          }
         />
         {error && <LoadError error={error} onClose={() => setError(null)} />}
         {asked && (
