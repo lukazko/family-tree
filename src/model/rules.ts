@@ -15,7 +15,7 @@ export interface RelationError {
   personId: string
 }
 
-export function partnersOf({ persons, unions }: FamilyData): Map<string, string[]> {
+function partnersOf({ persons, unions }: FamilyData): Map<string, string[]> {
   const partners = new Map<string, string[]>(persons.map((person) => [person.id, []]))
   for (const union of unions) {
     const [first, second] = union.partners

@@ -79,8 +79,7 @@ export function PersonForm({ task, busy, opener, onSubmit, onCancel }: Props) {
   const [draft, setRelation] = useState(() =>
     task.kind === 'relative' ? defaultRelation(task.relation, options!) : undefined,
   )
-  const newAllowed = draft?.kind !== 'parent' || Object.values(options!.parent).some(({ allowed }) => allowed)
-  const [source, setSource] = useState<Source>(newAllowed ? 'new' : 'existing')
+  const [source, setSource] = useState<Source>('new')
   // Only a type the user has picked.
   const [chosenType, setChosenType] = useState<ParentType>()
   const relation: Relation | undefined =
@@ -196,7 +195,6 @@ export function PersonForm({ task, busy, opener, onSubmit, onCancel }: Props) {
             setSource(next)
             setFailure(undefined)
           }}
-          newAllowed={newAllowed}
           choices={choices}
           chosen={otherId}
           onChoose={(id) => {

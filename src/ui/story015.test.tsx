@@ -146,7 +146,6 @@ describe('the list of persons', () => {
       <LinkFields
         source="existing"
         onSource={() => {}}
-        newAllowed
         choices={[{ id: 'a', label: '<img src=x>' }]}
         chosen=""
         onChoose={() => {}}

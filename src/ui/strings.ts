@@ -1,4 +1,3 @@
-
 export const strings = {
   appTitle: 'Rodokmen',
   fileMenu: 'Soubor',
@@ -51,7 +50,6 @@ export const strings = {
     existing: 'Osoba ze stromu',
     person: 'Osoba',
     choose: 'vyberte osobu',
-    newUnavailable: 'Novou osobu jako rodiče přidat nelze.',
     nobodyElse: 'Ve stromu není žádná další osoba.',
     secondParent: (parent: string, beside: string, child: string) =>
       `${parent} bude druhým rodičem dítěte ${child} vedle osoby ${beside}.`,
