@@ -176,6 +176,13 @@ Testy, které dnes očekávají odmítnutí třetího partnera, se upraví (`rul
 - Cena `linkPaths` a výpočtů v `layout.ts` je u 1000 osob zanedbatelná proti ELK; hloubka rekurze v `partnerRow` a `ringMember` je omezená počtem osob.
 - `marry`: čtení dat, rozvržení i zápis běží pod společným zámkem, při selhání rozvržení se nic nezmění a formulář ukáže důvod, změna se značí jako neuložená.
 
+**2. kolo (developer-a, 2026-12-30): SCHVÁLENO** – ověřeny změny od `abd3ee2`; nálezy 1–5 jsou vyřízené. Lint, typecheck, testy (804) a build prošly.
+
+- Nález 1: „Omezení MVP“ v `backlog.md` už tři a více partnerů nezakazuje.
+- Nálezy 2, 4 a 5: mrtvý kód, export a prázdný řádek odstraněny.
+- Nález 3: `marryInTree` je v `ui/treeState.ts` s testy včetně selhání rozvržení.
+- `ui/story017.test.tsx` s `vi.mock('react')`: přijato. Test je dál potřeba (AC1 story 017: v režimu „Osoba ze stromu“ pole není). Statické vykreslení režim nepřepne a bez mocku by byla nutná úprava produkčního kódu jen kvůli testu. Mock platí jen v tomto souboru, mimo jeden test hodnoty nemění, a když přestane zabírat, test selže na `name="person"`.
+
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
 |---|---|---|
