@@ -1,6 +1,6 @@
 # Story 016 – Redesign, část 1: vizuální základ
 
-**Stav:** čeká na uživatele
+**Stav:** hotovo
 **Větev:** `story/016-redesign`
 **Implementátor / recenzent:** developer-a / developer-b
 **Návrh vzhledu:** [`docs/design/016-mockup.html`](../design/016-mockup.html) (otevřít dvojklikem v prohlížeči)
@@ -383,3 +383,5 @@ Ověřena jen závada 1 z 2. kola (commit `4cde5c9`); ostatní verdikty z 1. a 2
 - R5: „Přidat osobu“ se přesune na první místo druhého řádku lišty, před hledání, a je od něj oddělené svislou čárou. Má přednost před AC4; seznam hledání nesmí vyjet z okna ani v 800 × 600 (AC13).
 - R6: ikonky dostanou i tlačítka v detailu osoby (stejný styl jako R1, popisky zůstávají; bubliny se jmény příbuzných jen křížek).
 - R7: snubní kroužky jen na čáře dvojice s vyplněným datem sňatku (`married`, stačí i rok nebo přibližné datum); ostatní dvojice mají jen obyčejnou čáru.
+
+**2026-12-30: schváleno**, uživatel dal pokyn sloučit do `main`.
