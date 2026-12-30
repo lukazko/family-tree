@@ -1,6 +1,6 @@
 # Story 018 – Redesign, část 2: přeskupení ovládání
 
-**Stav:** rozpracováno
+**Stav:** čeká na uživatele
 **Větev:** `story/018-toolbar-layout`
 **Implementátor / recenzent:** developer-a / developer-b
 **Návrh vzhledu:** [`docs/design/018-mockup.html`](../design/018-mockup.html) (otevřít dvojklikem v prohlížeči)
