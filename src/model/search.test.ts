@@ -29,6 +29,11 @@ describe('createSearch', () => {
     for (const query of ['', '   ', '\u0301']) expect(search(query)).toBeNull()
   })
 
+  it('finds by the birth surname, also together with the other names (story 017)', () => {
+    for (const query of ['MODELOVA', 'marie model', 'modelova vzorna']) expect(found(query)).toEqual(['marie'])
+    expect(found('pomyslny radim')).toEqual(['radim'])
+  })
+
   it('searches a first or a last name alone', () => {
     const persons: Person[] = [
       { id: 'a', firstName: 'Ada' },
