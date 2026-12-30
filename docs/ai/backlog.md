@@ -25,4 +25,4 @@ Pořadí je orientační, analytik může navrhnout změnu. Každá položka se 
 
 Poznámka: skutečná rodinná data se začnou zadávat až po story 007 (šifrování).
 
-Omezení MVP (rozhodnutí uživatele, 2026-12-25): aplikace neumí zobrazit tři a více partnerů jedné osoby, kruh partnerů, stejnou dvojici dvakrát ani řetěz partnerů, v němž je jeden potomkem druhého (viz `architecture.md`). Takový strom se nezobrazí. Aplikace takový strom nesmí dovolit ani vytvořit: story 006 a 014 (a každá další, která mění vztahy) takovou úpravu zakáže se srozumitelným vysvětlením; story 004 takový soubor srozumitelně odmítne.
+Omezení MVP (rozhodnutí uživatele, 2026-12-25; tři a více partnerů jedné osoby řeší story 011): aplikace neumí zobrazit kruh partnerů, stejnou dvojici dvakrát ani řetěz partnerů, v němž je jeden potomkem druhého (viz `architecture.md`). Takový strom se nezobrazí. Aplikace takový strom nesmí dovolit ani vytvořit: story 006 a 014 (a každá další, která mění vztahy) takovou úpravu zakáže se srozumitelným vysvětlením; story 004 takový soubor srozumitelně odmítne.
