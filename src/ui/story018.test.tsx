@@ -1,0 +1,155 @@
+// Story 018: one toolbar, the menu "Soubor", zoom buttons in the corner and the legend in the header.
+// Focus, keys, positions and sizes in a browser are covered by the scenarios of the story.
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+import { sampleFamily } from '../model/sampleFamily'
+import { App } from './App'
+import { FileBar } from './FileBar'
+import { popupShift } from './searchState'
+import type { Shown } from './shown'
+import { strings } from './strings'
+import { noActions } from './testActions'
+import { TreeContent } from './TreeContent'
+import { loadTree, type TreeState } from './treeState'
+
+const page = vi.hoisted(() => ({}) as { state: Shown['state'] })
+
+vi.mock('./shown', async (original) => {
+  const module = await original<typeof import('./shown')>()
+  return {
+    ...module,
+    // Read at every render, so that each test can set up its own page.
+    get initialShown() {
+      return { ...module.initialShown, state: page.state }
+    },
+  }
+})
+
+const ready = await loadTree(sampleFamily)
+const failed: TreeState = { status: 'error' }
+const loading: Shown['state'] = { status: 'loading' }
+
+const app = (state: Shown['state']) => {
+  page.state = state
+  return renderToStaticMarkup(<App />).replace(/<svg.*?<\/svg>/g, '')
+}
+// The labels of the buttons and of the search field and the separators, in the order of the page.
+const parts = (html: string) =>
+  [...html.matchAll(/<(?:button|label)[^>]*>([^<]*)|<span class="separator"|<hr\/>/g)].map(
+    ([match, label]) => label ?? (match.startsWith('<hr') ? '[line]' : '|'),
+  )
+const between = (html: string, start: string, end: string) => html.slice(html.indexOf(start), html.indexOf(end))
+
+const bar = (busy: boolean, onChangePassword?: () => void) =>
+  renderToStaticMarkup(
+    <FileBar
+      busy={busy}
+      onNew={() => {}}
+      onOpen={() => {}}
+      onSave={() => {}}
+      onSavePlain={() => {}}
+      onChangePassword={onChangePassword}
+    />,
+  ).replace(/<svg.*?<\/svg>/g, '')
+
+const items = (html: string) => [...html.matchAll(/<button[^>]*role="menuitem"[^>]*>/g)].map(([tag]) => tag)
+
+describe('the toolbar (AC1, AC8)', () => {
+  const file = [
+    strings.fileMenu,
+    strings.newTree,
+    strings.openFile,
+    '[line]',
+    strings.savePlain,
+    strings.saveFile,
+    '|',
+    strings.addPerson,
+  ]
+
+  it('is one, with the menu, saving, adding and searching', () => {
+    const html = app(ready)
+
+    expect(html.match(/class="toolbar"/g)).toHaveLength(1)
+    expect(parts(between(html, 'class="toolbar"', 'class="workspace"'))).toEqual([...file, '|', strings.search.label])
+  })
+
+  it.each([
+    ['loading', loading],
+    ['error', failed],
+  ])('has no search, zoom buttons and legend without a tree: %s', (_, state) => {
+    const html = app(state)
+
+    expect(parts(html.slice(html.indexOf('class="toolbar"')))).toEqual(file)
+    expect(html).not.toContain('zoom-buttons')
+    expect(html).not.toContain('class="legend"')
+  })
+})
+
+describe('the legend (AC11)', () => {
+  it('is in the header', () => {
+    const header = between(app(ready), '<header>', '</header>')
+
+    expect(header).toContain(strings.legendBiological)
+    expect(header).toContain(strings.legendAdopted)
+  })
+})
+
+describe('the menu (AC2, AC12)', () => {
+  it('starts closed, with its items out of the order of Tab', () => {
+    const html = bar(false, () => {})
+
+    expect(html).toContain('aria-haspopup="menu" aria-expanded="false"')
+    expect(html).toMatch(/role="menu"[^>]*hidden=""/)
+    expect(items(html)).toHaveLength(4)
+    for (const tag of items(html)) expect(tag).toContain('tabindex="-1"')
+  })
+
+  it('offers changing the password after opening the file, and saving unencrypted as the quiet item', () => {
+    const menu = between(bar(false, () => {}), 'role="menu"', 'type="file"')
+
+    expect(parts(menu)).toEqual([strings.newTree, strings.openFile, strings.changePassword, '[line]', strings.savePlain])
+    expect(menu).toMatch(new RegExp(`class="quiet"[^>]*>${strings.savePlain}<`))
+    expect(menu).not.toContain(strings.saveFile)
+    expect(bar(false)).not.toContain(strings.changePassword)
+  })
+
+  it('keeps the file field outside, so that it stays while the menu is closed', () => {
+    expect(bar(false)).toMatch(/<\/div><\/div><input [^>]*type="file"/)
+  })
+})
+
+describe('a busy page (AC7)', () => {
+  it('has the items and saving unavailable, but the menu can be opened', () => {
+    const html = bar(true)
+
+    for (const tag of items(html)) expect(tag).toContain('aria-disabled="true"')
+    expect(html).toMatch(/<button[^>]*class="primary" aria-disabled="true">/)
+    expect(/<button[^>]*aria-haspopup="menu"[^>]*>/.exec(html)![0]).not.toContain('disabled')
+  })
+})
+
+describe('the zoom buttons (AC9, AC12)', () => {
+  const html = renderToStaticMarkup(<TreeContent state={ready} data={sampleFamily} actions={noActions} />)
+
+  it('follow the stage without being inside it, each named only by its attributes', () => {
+    const zoom = html.slice(html.indexOf('<div class="zoom-buttons">'))
+
+    // The stage is closed before them.
+    expect(html).toContain('</svg></div><div class="zoom-buttons">')
+    const buttons = [...zoom.matchAll(/<button type="button" aria-label="([^"]*)" title="([^"]*)"><svg.*?<\/svg><\/button>/g)]
+    expect(buttons.map(([, label]) => label)).toEqual([strings.zoomIn, strings.zoomOut, strings.fit])
+    for (const [, label, title] of buttons) expect(title).toBe(label)
+  })
+})
+
+describe('popupShift (AC13)', () => {
+  it('leaves a popup which fits where it is', () => {
+    expect(popupShift(1280, 400, 448)).toBe(0)
+  })
+
+  it('moves one which would reach over the right edge to the left, keeping a margin', () => {
+    expect(popupShift(800, 500, 448)).toBe(-164)
+    // As wide as the window allows: it starts at the margin.
+    expect(popupShift(600, 16 + 300, 568)).toBe(-300)
+  })
+})
