@@ -1,6 +1,6 @@
 # Story 011 – Tři a více partnerů jedné osoby
 
-**Stav:** implementováno, čeká na recenzi; body R1–R3 rozhodnuty 2026-12-30. Analýza přepracována 2026-12-30 podle stavu po story 018.
+**Stav:** čeká na uživatele (recenze schválena, test prošel); body R1–R3 rozhodnuty 2026-12-30. Analýza přepracována 2026-12-30 podle stavu po story 018.
 **Větev:** `story/011-complex-partnerships`
 **Implementátor / recenzent:** developer-b / developer-a
 
@@ -154,7 +154,7 @@ Testy, které dnes očekávají odmítnutí třetího partnera, se upraví (`rul
 - Křížení čar téhož partnerství oblouček nemá.
 - Od zhruba 30 čar u jedné karty by si byly konce blíž než 4 body; 10 partnerů je ověřeno.
 
-**Jak ručně vyzkoušet:** testovací scénáře výše. V `ok-dva-s-tremi-partnery.json` je uprostřed Adam; Ema (jeho třetí sňatek) proto stojí vpravo na konci řady, protože vlevo od Adama stojí Berta se svými partnery.
+**Jak ručně vyzkoušet:** testovací scénáře výše. V `ok-dva-s-tremi-partnery.json` je uprostřed Adam; vlevo od něj stojí Berta se svými partnery a Ema (jeho třetí sňatek) je na levém kraji řady. Pořadí podle data v tomto souboru vychází u obou.
 
 ## Recenze
 **1. kolo (developer-a, 2026-12-30): PŘEPRACOVAT** – jedna blokující výhrada (dokumentace), kód samotný blokující vadu nemá. Lint, typecheck, testy (803) a build prošly.
