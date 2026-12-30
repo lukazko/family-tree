@@ -315,6 +315,17 @@ input[type='radio'] {
   min-width: 0;
 }
 
+/* In a narrow window the search has its own row, so no separator is left hanging at the end of the first. */
+@media (width < 800px) {
+  .search {
+    flex-basis: 100%;
+  }
+
+  .separator:has(+ .search) {
+    display: none;
+  }
+}
+
 /* Over the page, so that the results do not resize the stage and move the tree. */
 .search-popup {
   position: absolute;
@@ -383,6 +394,11 @@ input[type='radio'] {
   list-style: none;
   color: var(--muted);
   font-size: 13px;
+}
+
+/* Unlike display, this keeps the place; screen readers skip it too. */
+.legend.unseen {
+  visibility: hidden;
 }
 
 .legend li {

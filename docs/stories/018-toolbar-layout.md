@@ -107,11 +107,13 @@ Rozhodnutí uživatele (2026-12-30): H1 A, H2 A, H3 A, H4 A („vše podle dopor
 
 ## Implementační poznámky
 **Co a proč**
-- `App` drží jednu lištu mimo `TreeContent`; strom jí dává `goTo` a `closeDetail` přes `ref` (`TreeHandle`). Legenda je v `ui/Legend.tsx` v hlavičce.
+- `App` drží jednu lištu mimo `TreeContent`; strom jí dává `goTo` a `closeDetail` přes `ref` (`TreeHandle`). Legenda je v `ui/Legend.tsx` v hlavičce; bez stromu je vykreslená neviditelně, aby si držela místo a lišta po přípravě neposkočila (AC8).
 - `ui/FileBar.tsx`: nabídka „Soubor“ (menu button) a „Uložit soubor“; rozhraní `Props` zachováno, přibylo jen nepovinné `onEscape`. Klávesy řeší `ui/menuState.ts`.
 - `ui/TreeView.tsx`: tlačítka měřítka jako sourozenec plochy.
 - Seznam hledání posouvá doleva `popupShift`, pole se v užším okně trochu zúží (jinak by se lišta v okně 800 px zalomila o 4 px).
 - Hlavní a nenápadné tlačítko má třídu místo selektoru podle pozice.
+- Nabídka se zavře i tehdy, když fokus převezme něco jiného (typicky dialog během otevírání souboru). Ztráta fokusu „do ničeho“ (klik na tlačítko v Safari a Firefoxu) ji nezavírá.
+- V okně užším než 800 px má hledání vlastní řádek a oddělovač před ním se skryje (jen CSS).
 
 **Nad rámec znění AC (kvůli scénáři 4):** Escape na tlačítku „Soubor“ se zavřenou nabídkou zavře detail. Bez toho by po zavření nabídky druhý Escape neudělal nic, protože fokus je mimo plochu a detail.
 
@@ -119,7 +121,9 @@ Rozhodnutí uživatele (2026-12-30): H1 A, H2 A, H3 A, H4 A („vše podle dopor
 
 **Ověřeno při vývoji v bezhlavém Edge na sestavené aplikaci:** jeden řádek lišty v 1280 × 720 a 800 × 600 (i s dlouhým názvem souboru), bez posuvníku i při 600 px, nabídka a hledání v okně, tlačítka měřítka s otevřeným detailem, klávesy a pořadí Tab podle AC4 a AC12, klik mimo, fokus po formuláři, dotazu, dialogu hesla a neplatném souboru, stažení nešifrované i šifrované, varování při opuštění stránky; konzole bez porušení CSP.
 
-**Neověřeno:** Firefox a Safari, čtečka obrazovky, skutečné systémové okno výběru souboru a jeho zrušení (v bezhlavém prohlížeči jen ověřeno, že se vyžádá a fokus je na „Soubor“), stav přípravy a chyba rozvržení v prohlížeči (kryjí testy).
+**Neověřeno:** Firefox a Safari, čtečka obrazovky, skutečné systémové okno výběru souboru a jeho zrušení (v bezhlavém prohlížeči jen ověřeno, že se vyžádá a fokus je na „Soubor“), zavírání nabídky klikem v Safari a Firefoxu (jen napodobeno odebráním fokusu).
+
+**Po recenzi (1. kolo), ověřeno v bezhlavém Edge na sestavené aplikaci:** tlačítka lišty mají ve stavech příprava, chyba i hotový strom shodné souřadnice v 1280 × 720, 800 × 600 a 600 × 700 (stavy příprava a chyba vyvolány náhradou `setTimeout`); bez posuvníku. Nabídka se zavře po zobrazení dialogu hesla, fokus se pak vrátí na „Soubor“.
 
 **Jak ručně vyzkoušet:** `npm run build`, `npm run preview` a testovací scénáře 1–11 výše.
 

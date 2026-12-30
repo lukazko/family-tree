@@ -7,6 +7,14 @@ export type MenuAction =
   /** As 'close', and the browser then moves the focus on from the button. */
   | { type: 'leave' }
 
+/**
+ * Whether the focus has gone from the menu and its button to something else. Null, nothing took it,
+ * does not count: some browsers blur a button when it is clicked.
+ */
+export function focusLeft(menu: Pick<Node, 'contains'>, next: EventTarget | null): boolean {
+  return next !== null && !menu.contains(next as Node)
+}
+
 /** `focused` is the item with the focus, -1 for the button. Null leaves the key to the browser. */
 export function menuKey(key: string, open: boolean, focused: number, count: number): MenuAction | null {
   const focus = (index: number) => ({ type: 'focus', index }) as const

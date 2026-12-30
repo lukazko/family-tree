@@ -76,19 +76,21 @@ describe('the toolbar (AC1, AC8)', () => {
   it.each([
     ['loading', loading],
     ['error', failed],
-  ])('has no search, zoom buttons and legend without a tree: %s', (_, state) => {
+  ])('has no search and zoom buttons, and an unseen legend, without a tree: %s', (_, state) => {
     const html = app(state)
 
     expect(parts(html.slice(html.indexOf('class="toolbar"')))).toEqual(file)
     expect(html).not.toContain('zoom-buttons')
-    expect(html).not.toContain('class="legend"')
+    // In its place, so that the header does not wrap differently once the tree is there.
+    expect(html).toContain('<ul class="legend unseen">')
   })
 })
 
 describe('the legend (AC11)', () => {
-  it('is in the header', () => {
+  it('is in the header, seen with the tree', () => {
     const header = between(app(ready), '<header>', '</header>')
 
+    expect(header).toContain('<ul class="legend">')
     expect(header).toContain(strings.legendBiological)
     expect(header).toContain(strings.legendAdopted)
   })

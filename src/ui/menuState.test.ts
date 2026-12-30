@@ -1,6 +1,6 @@
 // Story 018, AC4: the keys of the "Soubor" menu.
 import { describe, expect, it } from 'vitest'
-import { menuKey } from './menuState'
+import { focusLeft, menuKey } from './menuState'
 
 const focus = (index: number) => ({ type: 'focus', index })
 
@@ -33,5 +33,19 @@ describe('menuKey', () => {
   it('leaves other keys and a closed menu to the browser', () => {
     for (const key of ['Enter', ' ', 'a']) expect(menuKey(key, true, 0, 3)).toBeNull()
     for (const key of ['Escape', 'Tab', 'Home', 'End']) expect(menuKey(key, false, -1, 3)).toBeNull()
+  })
+})
+
+describe('focusLeft', () => {
+  const inside = new EventTarget()
+  const menu = { contains: (node: unknown) => node === inside }
+
+  it('is true only when something outside the menu takes the focus', () => {
+    expect(focusLeft(menu, new EventTarget())).toBe(true)
+    expect(focusLeft(menu, inside)).toBe(false)
+  })
+
+  it('is false when nothing takes it, as after a click on the button in some browsers', () => {
+    expect(focusLeft(menu, null)).toBe(false)
   })
 })

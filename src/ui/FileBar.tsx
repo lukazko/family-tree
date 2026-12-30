@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent
 import { flushSync } from 'react-dom'
 import { Icon, type IconName } from './Icon'
 import { takeFile } from './input'
-import { menuKey } from './menuState'
+import { focusLeft, menuKey } from './menuState'
 import { heldKey } from './prompts'
 import { strings } from './strings'
 
@@ -114,7 +114,15 @@ export function FileBar({ busy, onNew, onOpen, onSave, onSavePlain, onChangePass
 
   return (
     <>
-      <div ref={container} className="file-menu" onKeyDown={onKeyDown}>
+      <div
+        ref={container}
+        className="file-menu"
+        onKeyDown={onKeyDown}
+        // A dialog, shown while a file is being opened, takes the focus and the menu would stay under it.
+        onBlur={(event) => {
+          if (focusLeft(event.currentTarget, event.relatedTarget)) setOpen(false)
+        }}
+      >
         <button
           ref={trigger}
           id={triggerId}

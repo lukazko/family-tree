@@ -346,7 +346,7 @@ export function App() {
           <p className="unsaved" role="status">
             {shown.unsaved && strings.unsaved}
           </p>
-          {shown.state.status === 'ready' && <Legend />}
+          <Legend visible={shown.state.status === 'ready'} />
         </header>
         {/* Outside TreeContent, so that a new tree does not take the focus from its buttons. */}
         <div className="toolbar">

@@ -11,10 +11,13 @@ function LegendItem({ className, label }: { className: string; label: string }) 
   )
 }
 
-/** What the two kinds of lines in the tree mean. */
-export function Legend() {
+/**
+ * What the two kinds of lines in the tree mean. Without a tree it is not seen, but keeps its place:
+ * appearing later, it could wrap the header and push the toolbar down.
+ */
+export function Legend({ visible }: { visible: boolean }) {
   return (
-    <ul className="legend">
+    <ul className={visible ? 'legend' : 'legend unseen'}>
       <LegendItem className="link" label={strings.legendBiological} />
       <LegendItem className="link link-adopted" label={strings.legendAdopted} />
     </ul>
