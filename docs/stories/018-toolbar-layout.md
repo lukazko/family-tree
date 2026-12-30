@@ -1,6 +1,6 @@
 # Story 018 – Redesign, část 2: přeskupení ovládání
 
-**Stav:** čeká na uživatele
+**Stav:** hotovo
 **Větev:** `story/018-toolbar-layout`
 **Implementátor / recenzent:** developer-a / developer-b
 **Návrh vzhledu:** [`docs/design/018-mockup.html`](../design/018-mockup.html) (otevřít dvojklikem v prohlížeči)
@@ -224,3 +224,4 @@ Pokud používáte Firefox nebo Safari, projděte v něm body 2 a 3, tam to ově
 
 ## Rozhodnutí uživatele
 2026-12-30, po uživatelském testu: vráceno k úpravě – „Uložit soubor“ má být i v nabídce „Soubor“ (H1 se mění z A na C), tlačítko v liště zůstává. Upraveno AC2.
+2026-12-30: schváleno („schvaluji, zařaď do main“).

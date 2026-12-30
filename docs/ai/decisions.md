@@ -115,3 +115,8 @@ Nejnovější nahoře. Formát: datum – téma – kontext – rozhodnutí – 
 - **Kontext:** nový vzhled; první verzi uživatel při testu vrátil (barva, strom, ovládání).
 - **Rozhodnutí:** zelená hlavní barva, jen světlý vzhled; strom ve stylu „Listy papíru“ se značkou pohlaví v rohu a kroužky jen u dvojic s datem sňatku; vlastní dialogy místo `confirm`/`alert`; ikonky jako vlastní inline SVG bez závislosti. Šířku textu na kartě odhaduje aplikace z tabulek změřených šířek znaků.
 - **Důsledky:** dvojice bez data sňatku vypadá jako nesezdaná (stav vztahu se neukládá); na neověřených záložních písmech může velmi široký text přesáhnout a karta ho ořízne.
+
+## 2026-12-30 – Přeskupení ovládání (story 018)
+- **Kontext:** tři řádky ovládání nad stromem ubíraly místo.
+- **Rozhodnutí (uživatel):** hlavička s legendou a pod ní jedna lišta; nabídka „Soubor“; tlačítka přiblížení vlevo dole. „Uložit soubor“ je v liště i v nabídce (po uživatelském testu).
+- **Důsledky:** uložení má dvě místa; tlačítka v rohu mohou při zobrazení celého stromu překrýt kartu.
