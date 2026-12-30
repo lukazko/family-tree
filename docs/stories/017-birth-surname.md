@@ -142,6 +142,18 @@ Výchozí stav: aplikace s ukázkovým stromem.
 **Neověřeno (bez prohlížeče):** vzhled zalomeného popisku v detailu, velmi dlouhé hodnoty v detailu, seznamu hledání a výběru osoby (AC12, scénář 9), dotaz na zahození po kliknutí na „Zrušit“, že se strom po úpravě nehne, a scénář 13 (starší sestavení).
 
 ## Recenze
+**Verdikt: SCHVÁLENO** (developer-a, 2026-12-30). Blokující výhrady žádné.
+
+**Ověřeno**
+- `npm run lint`, `npm run typecheck`, `npm test` (748 testů v 57 souborech) a `npm run build` prošly (jen dřívější varování o velikosti balíku).
+- Diff odpovídá AC a pravidlům. Osoba se skládá jen v `readPerson`, `toPerson` (i pro příbuzného) a `changedPerson`; všechny tři hodnotu přebírají a mají test, ostatní operace osobu předávají celou. Pořadí v souboru plyne z `FIELDS`.
+- Bezpečnost: hodnota se vykresluje jen jako text, v seznamech se zkracuje, pole nemá doplňování ani kontrolu pravopisu; `io/`, šifrování ani CSP se neměnily.
+- Dlouhá hodnota v detailu i v seznamu hledání dědí `overflow-wrap: anywhere`. Skutečný vzhled (i výběr osoby a zalomený popisek) musí ověřit tester v prohlížeči.
+
+**Drobnosti** (neblokují)
+1. `src/ui/personChoices.ts:21` – rozklad `({ birthSurname, ...person })` je zbytečný, `fullName` rodné příjmení nečte; stačí `(person: Person)` a `person.birthSurname`.
+2. `docs/ai/decisions.md:109` – záhlaví říká „Nejnovější nahoře“, nový záznam je ale téměř na konci (pořadí v souboru bylo porušené už dřív). Přesunout nahoru.
+3. `src/ui/PersonForm.tsx:243` – nápověda „Vyplňte jméno nebo příjmení.“ je teď až pod polem „Rodné příjmení“ a může působit, že se ho týká. Ke zvážení při ručním testu; pravidla story tím porušena nejsou.
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
