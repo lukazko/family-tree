@@ -157,7 +157,24 @@ Testy, které dnes očekávají odmítnutí třetího partnera, se upraví (`rul
 **Jak ručně vyzkoušet:** testovací scénáře výše. V `ok-dva-s-tremi-partnery.json` je uprostřed Adam; Ema (jeho třetí sňatek) proto stojí vpravo na konci řady, protože vlevo od Adama stojí Berta se svými partnery.
 
 ## Recenze
-(vyplní recenzent)
+**1. kolo (developer-a, 2026-12-30): PŘEPRACOVAT** – jedna blokující výhrada (dokumentace), kód samotný blokující vadu nemá. Lint, typecheck, testy (803) a build prošly.
+
+**Blokující**
+1. `docs/ai/backlog.md:28` (AC14): odstavec „Omezení MVP“ dál tvrdí, že aplikace neumí zobrazit tři a více partnerů a že takovou úpravu i soubor musí odmítnout. AC14 ho výslovně jmenuje. Návrh: ponechat jen kruh partnerů, stejnou dvojici dvakrát a partnera potomkem druhého (i přes další partnerství) a doplnit, že počet partnerů od story 011 omezen není.
+
+**Drobnosti** (doporučené, neblokují)
+
+2. `src/ui/PersonForm.tsx:82`, `src/ui/LinkFields.tsx:37`, `src/ui/strings.ts:54`: `newAllowed` je při otevření z detailu vždy `true`, takže `newUnavailable`, tato vlastnost a výchozí `source = 'existing'` jsou mrtvý kód. Návrh: odstranit i s testem v `story015.test.tsx`.
+3. `src/ui/App.tsx:269`: rozhodnutí „rozvrhnout znovu po změně data“ v `marry` nemá test (testují se jen části). Návrh: přesunout do funkce v `ui/treeState.ts` (např. `marryInTree`) a otestovat i selhání rozvržení.
+4. `src/model/rules.ts:18`: `partnersOf` je nově exportovaná, ale mimo soubor se nepoužívá.
+5. `src/ui/strings.ts:1`: po odstranění konstanty zůstal na začátku souboru prázdný řádek.
+
+**Posouzené odchylky** (přijaty)
+- Čáry k dětem vzdálené dvojice od partnera s menším počtem partnerství: stále vedou z čáry svého partnerství (AC7).
+- Uprostřed řady osoba s nejvíce partnery: odpovídá výjimce v „Pravidlech zobrazení“. Výjimka se ale týká i druhé osoby se třemi a více partnery, která s prostřední partnerem není (jen partner, přes kterého je připojena, může být mimo pořadí); bez křížení čar mezi partnery to jinak nejde a `architecture.md` to popisuje.
+- Křížení čar téhož partnerství bez obloučku: AC15 mluví o čarách, které spolu nesouvisí, takže mu to neodporuje.
+- Cena `linkPaths` a výpočtů v `layout.ts` je u 1000 osob zanedbatelná proti ELK; hloubka rekurze v `partnerRow` a `ringMember` je omezená počtem osob.
+- `marry`: čtení dat, rozvržení i zápis běží pod společným zámkem, při selhání rozvržení se nic nezmění a formulář ukáže důvod, změna se značí jako neuložená.
 
 ## Výsledek testování
 | AC | Verdikt | Důkaz |
