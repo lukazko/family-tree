@@ -207,8 +207,8 @@ describe('controls', () => {
     )
     const fields = html.match(/<(input|textarea|select)\b[^>]*>/g)!
 
-    expect(fields).toHaveLength(9)
-    expect(html.match(/<label>/g)).toHaveLength(9)
+    expect(fields).toHaveLength(10)
+    expect(html.match(/<label>/g)).toHaveLength(10)
     for (const field of fields) {
       expect(field).toContain('autoComplete="off"')
       expect(field).toMatch(/ id="[^"]+"/)

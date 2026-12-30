@@ -183,6 +183,7 @@ export function PersonPanel({ data, selection, onSelect, onClose, actions, ref }
   const { busy } = actions
   const text = strings.relations
   const facts = [
+    [strings.birthSurname, person.birthSurname],
     [strings.sex, person.sex && strings.sexes[person.sex]],
     [strings.birth, eventText(person.birth)],
     [strings.death, eventText(person.death)],

@@ -245,6 +245,8 @@ export const strings = {
     'prosinec',
   ],
   closeDetail: 'Zavřít detail',
+  birthSurname: 'Rodné příjmení',
+  withBirthSurname: (name: string) => `(roz. ${name})`,
   sex: 'Pohlaví',
   sexes: { M: 'muž', F: 'žena' },
   birth: 'Narození',

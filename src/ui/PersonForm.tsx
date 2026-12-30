@@ -236,6 +236,10 @@ export function PersonForm({ task, busy, opener, onSubmit, onCancel }: Props) {
             {text.lastName}
             <input type="text" {...nameProps} {...PRIVATE} {...bind('lastName')} />
           </label>
+          <label>
+            {strings.birthSurname}
+            <input type="text" {...PRIVATE} {...bind('birthSurname')} />
+          </label>
           {needsName && (
             <p id={nameHintId} className="hint">
               {text.nameHint}
