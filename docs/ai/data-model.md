@@ -62,7 +62,8 @@ Kontroluje `model/parse.ts` a `model/rules.ts`; první chyba odmítne celý soub
 - Partneři a děti odkazují na existující osoby; táž osoba není v partnerství dvakrát; `type` je `biological` nebo `adopted`.
 - Každý je nejvýše jednou biologickým a nejvýše jednou adoptovaným dítětem a není svým vlastním předkem.
 - V jednom objektu nesmí být tatáž položka dvakrát.
-- Aplikace neumí (a odmítne): tři a více partnerů, kruh partnerů, stejnou dvojici dvakrát, partnery v neslučitelných generacích (jeden potomkem druhého, i přes další partnerství).
+- Počet partnerů jedné osoby není omezen.
+- Aplikace neumí (a odmítne): kruh partnerů, stejnou dvojici dvakrát, partnery v neslučitelných generacích (jeden potomkem druhého, i přes další partnerství).
 
 ## Uložený soubor
 UTF-8 bez BOM, odsazení dvěma mezerami, konce řádků LF, pevné pořadí polí; prázdná pole a prázdné `birth`/`death` se vypouštějí. Pořadí osob, partnerství, partnerů a dětí se zachovává. Kdyby tak soubor přesáhl 5 MB, uloží se bez odsazení, mezer a koncového řádku.

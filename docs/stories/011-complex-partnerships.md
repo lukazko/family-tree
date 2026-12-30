@@ -1,6 +1,6 @@
 # Story 011 – Tři a více partnerů jedné osoby
 
-**Stav:** rozpracováno; body R1–R3 rozhodnuty 2026-12-30. Analýza přepracována 2026-12-30 podle stavu po story 018.
+**Stav:** implementováno, čeká na recenzi; body R1–R3 rozhodnuty 2026-12-30. Analýza přepracována 2026-12-30 podle stavu po story 018.
 **Větev:** `story/011-complex-partnerships`
 **Implementátor / recenzent:** developer-b / developer-a
 
@@ -138,7 +138,23 @@ Testy, které dnes očekávají odmítnutí třetího partnera, se upraví (`rul
 - Rozhodnutí uživatele: a (2026-12-30).
 
 ## Implementační poznámky
-(vyplní vývojář)
+**Co a proč**
+- `model/rules.ts`: kód `thirdPartner` zrušen; `partnerChains` nahradily `partnerGroups` (souvislé skupiny, řetěz vychází ve stejném pořadí jako dřív) a `ringMember` (sjednocování množin, vrací osobu z kruhu).
+- `model/partnerRow.ts` (nový): pořadí partnerů v řadě podle R2a.
+- `model/layout.ts`: čáry pod kartami v úrovních, vlastní místa pro jejich konce a začátky čar k dětem, poloha kroužků (`Link.rings`). Bez takové čáry se výpočet nemění.
+- `ui/linkPath.ts`: obloučky (AC15) pro všechny čáry stromu.
+- Změna data sňatku strom znovu rozvrhne, jen když má někdo tři a více partnerů.
+- Texty o dvou partnerech zrušeny. „Novou osobu jako rodiče přidat nelze“ zůstalo pro formulář otevřený u osoby se všemi rodiči; z detailu se tam dnes dostat nedá.
+- AC11: `model/fixtures/layoutBefore011.json` je rozvržení ukázky a osmi smyšlených rodin spočítané kódem z `main`. Ukázka ani `examples/004/ok-mala-rodina.json` nemají žádné křížení, takže se ani nakreslením nezmění.
+- `examples/004/chyba-tri-partneri.json` je přesunutý do `examples/011/ok-tri-partneri.json` a doplněný o data a děti.
+
+**Omezení**
+- Děti vzdálené dvojice vedou z čáry pod partnerem s menším počtem partnerství, ne ze středu čáry.
+- U dvou osob se třemi a více partnery drží pořadí podle data ta prostřední (nejvíce partnerů, při shodě první v datech); u partnera, který ji má jako souseda, stojí všichni ostatní partneři směrem ven.
+- Křížení čar téhož partnerství oblouček nemá.
+- Od zhruba 30 čar u jedné karty by si byly konce blíž než 4 body; 10 partnerů je ověřeno.
+
+**Jak ručně vyzkoušet:** testovací scénáře výše. V `ok-dva-s-tremi-partnery.json` je uprostřed Adam; Ema (jeho třetí sňatek) proto stojí vpravo na konci řady, protože vlevo od Adama stojí Berta se svými partnery.
 
 ## Recenze
 (vyplní recenzent)
