@@ -156,9 +156,44 @@ Výchozí stav: aplikace s ukázkovým stromem.
 3. `src/ui/PersonForm.tsx:243` – nápověda „Vyplňte jméno nebo příjmení.“ je teď až pod polem „Rodné příjmení“ a může působit, že se ho týká. Ke zvážení při ručním testu; pravidla story tím porušena nejsou.
 
 ## Výsledek testování
+**Verdikt: PROŠLO** (tester, 2026-12-30). Závady žádné.
+
+`npm run lint` (bez varování), `npm run typecheck`, `npm test` (748 testů v 57 souborech) a `npm run build` prošly (jen dřívější varování o velikosti balíku). Další automatické testy nebyly potřeba. V prohlížeči: Microsoft Edge 159 (bez okna, ovládaný skriptem) nad `npm run preview`.
+
 | AC | Verdikt | Důkaz |
 |---|---|---|
+| AC1 | SPLNĚNO | `ui/story017.test.tsx` „form“ (úprava, přidání, první osoba, rodič, partner, dítě; v „Osoba ze stromu“ pole není). V prohlížeči scénáře 5 a 7. |
+| AC2 | SPLNĚNO | `addPerson.test.ts`, `updatePerson.test.ts`; „  Zkouškový  “ se uložilo jako „Zkouškový“. |
+| AC3 | SPLNĚNO | `updatePerson.test.ts`; předvyplnění, změna i vymazání v prohlížeči, „Neuložené změny“, posunutí a měřítko stromu po obou uloženích beze změny. |
+| AC4 | SPLNĚNO | `updatePerson.test.ts` (bajt po bajtu), `story017.test.tsx` „changes of other persons and relations“; scénář 3 (Marii po změně povolání zůstala „Modelová“). |
+| AC5 | SPLNĚNO | `addPerson.test.ts`, `updatePerson.test.ts`; přidání i úprava jen s rodným příjmením odmítnuty, „Zrušit“ se zeptalo „Zahodit rozepsanou osobu?“, po zahození stejný počet karet (98). |
+| AC6 | SPLNĚNO | `story017.test.tsx` „detail“; scénář 1: první řádek u Marie, u Karla řádek chybí. Popisek se s hodnotou nepřekrývá (šířky 1280 i 360 px). |
+| AC7 | SPLNĚNO | `story017.test.tsx` „tree“ (stejné rozvržení i vykreslení s rodnými příjmeními a bez nich). |
+| AC8 | SPLNĚNO | `search.test.ts`; `modelova` i `marie model` najdou jen Marii, Enter ji ukáže. |
+| AC9 | SPLNĚNO | `story017.test.tsx` „lists of persons“; „(roz. …)“ v hledání i ve výběru „Osoba ze stromu“, u ostatních osob nic. |
+| AC10 | SPLNĚNO | `story017.test.tsx` „saved file“; stažený soubor: `version` 1, `birthSurname` za `lastName`, Karel položku nemá; otevření nešifrovaného i šifrovaného souboru dalo stejné údaje, v šifrovaném není čitelný text. |
+| AC11 | SPLNĚNO | `parse.test.ts`; `ok-mala-rodina.json` se otevřel (8 osob, žádný řádek) a po uložení položku nemá; `5`, `null`, `{}` odmítnuty hlášením „chybná položka „birthSurname“ (osoba „Marie Vzorná“)“, strom zůstal; `""` se otevře bez řádku. |
+| AC12 | SPLNĚNO | `story017.test.tsx` (text, `autoComplete`, `spellCheck`, zkrácení na 40 znaků); `<u>Pokus</u>` doslova; 600 znaků bez mezer: detail, hledání ani výběr se nerozšíří a stránka nemá vodorovný posuvník (1280 i 360 px). Síť: jen soubory aplikace z `localhost` a vložená `data:` ikona, žádný odchozí požadavek. |
+| AC13 | SPLNĚNO | `sampleFamily.test.ts`; v uloženém ukázkovém stromu Marie, Anna, Jarmila, Radim a Ota (`<u>Pokus</u>`). |
+
+**Další ověření**
+- Špatné heslo i upravený šifrovaný soubor odmítnuty („Špatné heslo, nebo je soubor poškozený.“), strom se nezměnil.
+- Regrese: nový rodokmen, smazání osoby, přiblížení, oddálení a celý strom fungují. Konzole bez chyb a varování (jen dřívější informativní hláška prohlížeče o poli hesla mimo formulář).
+
+**Poznámky (nejsou závady)**
+- Popisek „Rodné příjmení“ se v Edge na Windows vešel na jeden řádek, nezalomil se.
+- Nápověda „Vyplňte jméno nebo příjmení.“ je těsně pod polem „Rodné příjmení“ a vypadá, jako by patřila k němu (drobnost 3 z recenze); je vidět i u pojmenované osoby s prázdným rodným příjmením. Pravidla story to neporušuje, stojí za posouzení uživatelem.
+
+**Neověřeno:** scénář 13 (nepovinný, starší sestavení z `main`), jiné prohlížeče než Edge.
 
 ## Návod pro uživatelský test
+Spuštění: `npm run build`, `npm run preview`, otevřít http://localhost:4173/.
+
+1. Detail Marie Vzorné: první údaj „Rodné příjmení: Modelová“. Karel Vzorný řádek nemá, karty vypadají jako dřív.
+2. „Upravit“ Karla, vyplnit rodné příjmení, uložit, pak ho zase vymazat. Posuďte, zda vám nevadí umístění nápovědy „Vyplňte jméno nebo příjmení.“ pod novým polem.
+3. „Přidat osobu“ jen s rodným příjmením: přidání se odmítne, „Zrušit“ se zeptá na zahození.
+4. Hledat `modelova`: najde Marii Vzornou (roz. Modelová). Totéž „(roz. …)“ je ve výběru „Osoba ze stromu“.
+5. Uložit (s heslem i bez), soubor znovu otevřít a zkontrolovat, že rodná příjmení zůstala.
+6. Otevřít svůj dříve uložený soubor: otevře se jako dosud. Pozor, soubor s vyplněným rodným příjmením starší verze aplikace neotevře.
 
 ## Rozhodnutí uživatele
