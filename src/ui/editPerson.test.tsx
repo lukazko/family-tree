@@ -38,7 +38,7 @@ describe('detail of a person', () => {
     const data = { version: 1 as const, persons: [person], unions: [] }
     const html = renderToStaticMarkup(
       <PersonPanel data={data} selection={{ id: 'a' }} onSelect={() => {}} onClose={() => {}} actions={noActions} />,
-    )
+    ).replace(/<svg.*?<\/svg>/g, '')
 
     for (const label of [strings.editPerson, strings.deletePerson]) {
       expect(html).toContain(`aria-disabled="false">${label}</button>`)

@@ -1,15 +1,19 @@
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
   type PointerEvent,
+  type ReactNode,
 } from 'react'
 import { flushSync } from 'react-dom'
 import { CARD_HEIGHT, CARD_WIDTH, type TreeLayout } from '../model/layout'
 import type { FamilyData } from '../model/types'
 import { centerOn, fitView, keepOneVisible, nearestToCentre, pan, reveal, zoomAt, type Size, type View } from '../model/viewport'
+import { dotGrid } from './dotGrid'
+import { Icon } from './Icon'
 import { clickTarget, keyAction, movePress, startPress, wheelFactor, zoomIn, zoomOut, type Press } from './input'
 import { PersonPanel, type PersonActions, type Selection } from './PersonPanel'
 import { PersonSearch } from './PersonSearch'
@@ -44,12 +48,14 @@ interface Props {
   /** Whose relationships changed: the card stays in view and their detail open. */
   kept?: Kept
   actions: PersonActions
+  addButton?: ReactNode
 }
 
-export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
+export function TreeView({ tree, data, added, removed, kept, actions, addButton }: Props) {
   const stage = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
   const press = useRef<Press | null>(null)
+  const dotsId = useId()
   const [selection, setSelection] = useState<Selection | null>(null)
   const [size, setSize] = useState<Size | null>(null)
   // null means "show the whole tree", which then follows the size of the window.
@@ -83,6 +89,7 @@ export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
   const beside = ({ width, height }: Size, inset: number): Size => ({ width: width - inset, height })
   const fitted = size && fitView(tree, beside(size, fitInset))
   const shown = view ?? fitted
+  const dots = shown && dotGrid(shown)
   const selected = selection && tree.cards.find((card) => card.personId === selection.id)
 
   const change = (next: (current: View, fitted: View) => View) => {
@@ -231,7 +238,8 @@ export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
   }
   // Escape works from the tree and from the panel, which are siblings.
   const onEscape = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Escape' || !selection) return
+    // A held Escape that has just closed a question must not go on and close the detail.
+    if (event.key !== 'Escape' || event.repeat || !selection) return
     event.preventDefault()
     close()
   }
@@ -239,14 +247,24 @@ export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
   return (
     <>
       <div className="toolbar">
+        {addButton && (
+          <>
+            {addButton}
+            <span className="separator" aria-hidden="true" />
+          </>
+        )}
         <PersonSearch data={data} onSelect={goTo} />
+        <span className="separator" aria-hidden="true" />
         <button type="button" onClick={() => zoom(zoomIn.factor)}>
+          <Icon name="zoomIn" />
           {strings.zoomIn}
         </button>
         <button type="button" onClick={() => zoom(zoomOut.factor)}>
+          <Icon name="zoomOut" />
           {strings.zoomOut}
         </button>
         <button type="button" onClick={fit}>
+          <Icon name="fit" />
           {strings.fit}
         </button>
         <ul className="legend">
@@ -269,14 +287,30 @@ export function TreeView({ tree, data, added, removed, kept, actions }: Props) {
           onLostPointerCapture={cancelPress}
         >
           <svg width="100%" height="100%">
+            {dots && (
+              <>
+                <pattern
+                  id={dotsId}
+                  patternUnits="userSpaceOnUse"
+                  x={dots.x}
+                  y={dots.y}
+                  width={dots.spacing}
+                  height={dots.spacing}
+                >
+                  <circle className="paper-dot" cx={2} cy={2} r={dots.radius} />
+                </pattern>
+                <rect width="100%" height="100%" fill={`url(#${dotsId})`} />
+              </>
+            )}
             {shown && (
               <g transform={`translate(${shown.x} ${shown.y}) scale(${shown.scale})`}>
-                <TreeDrawing tree={tree} persons={data.persons} />
+                <TreeDrawing tree={tree} persons={data.persons} unions={data.unions} />
                 {selected && (
                   <rect
                     className="selection"
                     x={selected.x - FRAME_GAP}
                     y={selected.y - FRAME_GAP}
+                    rx={10}
                     width={CARD_WIDTH + 2 * FRAME_GAP}
                     height={CARD_HEIGHT + 2 * FRAME_GAP}
                   />

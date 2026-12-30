@@ -7,7 +7,16 @@ import { strings } from './strings'
 
 const bar = vi.hoisted(() => ({}) as { open: (file: File) => void; save: () => void })
 
+const dialogs = vi.hoisted(() => ({}) as { confirm: (question: string) => boolean })
+
 vi.mock('../io/saveFile', () => ({ saveFamilyFile: vi.fn() }))
+vi.mock('./useDialogs', () => ({
+  useDialogs: () => ({
+    prompt: null,
+    ask: ({ text }: { text: string }) => Promise.resolve(dialogs.confirm(text)),
+    notify: () => {},
+  }),
+}))
 vi.mock('./FileBar', () => ({
   FileBar: (props: { onOpen: (file: File) => void; onSavePlain: () => void }) => {
     bar.open = props.onOpen
@@ -18,7 +27,7 @@ vi.mock('./FileBar', () => ({
 
 describe('saving while another task runs', () => {
   it('saves nothing before the task is done, even without a new render', async () => {
-    vi.stubGlobal('window', { confirm: () => true })
+    dialogs.confirm = () => true
     renderToStaticMarkup(<App />)
     // A server render never updates, so only the lock can know that a file is being opened.
     bar.open(new File(['not json'], 'a.json'))
@@ -29,12 +38,11 @@ describe('saving while another task runs', () => {
       bar.save()
       expect(saveFamilyFile).toHaveBeenCalledTimes(1)
     })
-    vi.unstubAllGlobals()
   })
 
   it('saves nothing unencrypted when the warning is refused', async () => {
     const confirm = vi.fn(() => false)
-    vi.stubGlobal('window', { confirm })
+    dialogs.confirm = confirm
     vi.mocked(saveFamilyFile).mockClear()
     renderToStaticMarkup(<App />)
 
@@ -42,6 +50,5 @@ describe('saving while another task runs', () => {
 
     await vi.waitFor(() => expect(confirm).toHaveBeenCalledWith(strings.confirmSavePlain))
     expect(saveFamilyFile).not.toHaveBeenCalled()
-    vi.unstubAllGlobals()
   })
 })

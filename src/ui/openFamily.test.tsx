@@ -115,7 +115,7 @@ describe('errorMessage', () => {
 describe('file controls', () => {
   it('offers the buttons and says that saving encrypts', () => {
     const html = renderToStaticMarkup(
-      <FileBar busy={false} onNew={() => {}} onOpen={() => {}} onSave={() => {}} onSavePlain={() => {}} onAdd={() => {}} />,
+      <FileBar busy={false} onNew={() => {}} onOpen={() => {}} onSave={() => {}} onSavePlain={() => {}} />,
     )
 
     for (const text of [strings.openFile, strings.saveFile, strings.savePlain, strings.encryptedNotice]) {
@@ -136,7 +136,6 @@ describe('file controls', () => {
           onSave={() => {}}
           onSavePlain={() => {}}
           onChangePassword={onChangePassword}
-          onAdd={() => {}}
         />,
       )
 

@@ -44,6 +44,7 @@ Zásada: logika (model, io) je nezávislá na UI a pokrytá unit testy.
 ## Otevření a uložení souboru
 `File` → `readFamilyFile` (`io/readFile.ts`: nejvýše 5 MB, u šifrovaného plus 58 bajtů obalu; šifrovaný se pozná podle obsahu a nejdřív rozšifruje; UTF-8 s BOM i bez, `JSON.parse`, kontrola dvakrát zapsané položky v `io/duplicateKey.ts`, protože `JSON.parse` si potichu nechá jen poslední) → `parseFamily` (`model/parse.ts`: struktura, neznámé položky, id a odkazy) → `checkRelations` (`model/rules.ts`) → `loadTree`. Spojuje to `openFamily` (`ui/treeState.ts`).
 
+- „Přidat osobu“ (`ui/AddPersonButton.tsx`) začíná druhou lištu. `App` ho předává přes `TreeContent`, aby tam byl i bez vykresleného stromu (příprava, chyba rozvržení).
 - Zobrazený strom se nahradí jen po úspěchu celého řetězce. `App` pak dá `TreeContent` nový `key`, takže výběr osoby, pohled i odsazení panelu začnou znovu.
 - Najednou se připravuje jen jeden strom (`oneAtATime`): během startu, otevírání a přidávání jsou „Nový rodokmen“, „Otevřít soubor“ a „Přidat osobu“ vypnuté (`aria-disabled`, aby tlačítko neztratilo fokus; klik se ignoruje).
 - Chyby jsou kódy s údaji (bez textů); českou větu skládá `ui/errorMessage.ts`. Chyby dekodéru a `JSON.parse` se nezobrazují ani nelogují.
@@ -66,7 +67,7 @@ Formulář (`ui/PersonForm.tsx`) → `addToTree` (`ui/treeState.ts`) → `addPer
 - Co je zobrazené a zda je to uložené, drží jeden objekt `Shown` s čistými přechody (`ui/shown.ts`). Přidání do stejného stromu nemění jeho `id`, takže `TreeView` si pamatuje pohled; nový rodokmen a otevření souboru `id` mění.
 - Přidanou osobu dostane `TreeView` jako `added`, otevře její detail a ukáže kartu vedle panelu: nastavené přiblížení zůstává (jen se posune), v režimu „celý strom“ se strom vejde do nezakryté části.
 - Formulář je modální `<dialog>`: stránka pod ním je nedostupná, klik vedle ho nezavře, Esc obsluhuje aplikace (prohlížeč by ho při opakování zavřel bez dotazu). Nic se neodesílá (`preventDefault`), pole nemají doplňování ani kontrolu pravopisu.
-- Dotazy na zahození jsou `window.confirm`; u otevření až po úspěšné kontrole souboru. Varování při zavření stránky (`ui/unload.ts`) je zapnuté jen při neuložených změnách nebo vyplněném formuláři.
+- Dotazy na zahození jsou dialogy aplikace (viz „Dotazy a upozornění“); u otevření až po úspěšné kontrole souboru. Varování při zavření stránky (`ui/unload.ts`) je zapnuté jen při neuložených změnách nebo vyplněném formuláři.
 
 ## Úprava, smazání a příbuzní
 Tlačítka jsou v `PersonPanel` (rozhraní `PersonActions`; „Upravit“ a „Smazat“ nahoře, přidání v sekcích „Rodiče“, „Partneři“ a „Děti“, které se ukazují vždy; děti jsou seskupené podle partnerství, tedy podle druhého rodiče), akce skládá `App`; všechny běží pod stejným zámkem jako otevření souboru.
@@ -81,9 +82,18 @@ Ovládací prvky jsou v `PersonPanel` u rodiče, dítěte, partnera a skupiny ro
 
 - `model/editRelations.ts`: `removeParent` (stejná akce z detailu dítěte i rodiče), `dissolvePartnership`, `changeChildType`, `setMarriageDate`. Vstup nemění; výsledek projde `checkRelations` a `fitsInFile`.
 - `relateInTree` (`ui/treeState.ts`) změnu znovu rozvrhne; datum sňatku rozvržení nemění, takže se nepřepočítává.
-- Dotazy před odebráním a zrušením skládá `ui/relationTexts.ts`, ptá se `window.confirm`; po odmítnutí se nic nestane.
+- Dotazy před odebráním a zrušením skládá `ui/relationTexts.ts`, ptá se dialog aplikace; po odmítnutí se nic nestane.
 - `Shown.kept` říká, čí karta má po změně zůstat v pohledu; s `heading` dostane `TreeView` nový výběr, a tím jde fokus na nadpis detailu (tlačítko, které ho mělo, mohlo zmizet), s `still` se jen posune zakrytá karta.
 - Formulář data sňatku (`ui/MarriageForm.tsx`) a formulář osoby sdílejí rámec `ui/FormDialog.tsx` (modální dialog, Esc, dotaz na zahození, návrat fokusu). Fokus se vrací až po překreslení stránky, protože partnerství se řadí podle data a tlačítko se může přesunout.
+
+## Dotazy a upozornění
+Místo oken prohlížeče má aplikace vlastní dialog (`ui/QuestionDialog.tsx`), nejvýš jeden najednou.
+
+- `ui/prompts.ts`: `createPrompts` vrací `ask(prompt, returnTo?): Promise<boolean>`. Odpověď platí jen první; další dotaz, dokud je jeden otevřený, se odmítne (`false`). Upozornění (`notify`) je dotaz bez potvrzovacího tlačítka. Titulky a popisky jsou v `ui/questions.ts`. Bez DOM jde dialog nahradit (`vi.mock('./useDialogs')`).
+- `App` klade dotaz i provádí akci pod jedním zámkem (`confirmed`); `busy` se zapíná až po potvrzení (u otevření souboru už běží, dialog na něm nezávisí). Po odpovědi se čte `latest.current` a ověří, že osoba nebo vazba stále existuje. Mezi potvrzením a stažením souboru se na nic nečeká.
+- Formuláře dostávají `ask` přes `AskContext`; dialog dotazu je v Reactu sourozenec formuláře, takže jeho události do formuláře nebublají. Formulář zavřený prohlížečem se během dotazu znovu neotvírá, až po odpovědi.
+- Fokus: po otevření na bezpečném tlačítku, po zavření na `returnTo` (jinak na prvek, který ho měl). Cíl po provedené akci ho nastaví až potom. Po hesle k souboru se jako `returnTo` předává „Otevřít soubor“.
+- Proti náhodě: opakování držené klávesy se zahodí, klik na potvrzení do 500 ms od otevření nebo jako součást dvojkliku se ignoruje; držený Esc nezavře ani detail pod dialogem.
 
 ## Propojení existujících osob
 Formulář příbuzného (`ui/PersonForm.tsx`) přepíná mezi novou osobou a osobou ze stromu (`ui/LinkFields.tsx`, seznam `ui/personChoices.ts`).
@@ -102,7 +112,8 @@ Ukázka (`sampleFamily`) nebo data ze souboru → `loadTree` → `layoutTree` (b
 - Partnerství s biologickými i adoptovanými dětmi má dva začátky čar, aby plný kmen nepřekryl přerušovanou čáru.
 - Rozvržení odmítne (chyba) tři a více partnerů, kruh partnerů, zdvojenou dvojici, cyklus předků a řetěz partnerů, v němž je jeden potomkem druhého (např. vztah s matkou i s její dcerou). Chyba se neloguje, mohla by obsahovat data.
 - Výpočet běží v hlavním vlákně a s počtem osob rychle roste (řádově 100 osob pod 1 s, 200 osob přes 10 s).
-- Rozvržení se počítá jen při načtení; posun a zoom mění jen `transform` (kresba je `memo`).
+- Rozvržení se počítá jen při načtení; posun a zoom mění jen `transform` (kresba je `memo`) a polohu teček podkladu (`ui/dotGrid.ts`, SVG `pattern` v souřadnicích obrazovky; u malého měřítka se rozteč zdvojuje).
+- Zaoblení kolen přidává až kreslení (`ui/linkPath.ts`), body z rozvržení se nemění. Koleno zabere nejvýš polovinu sousedních úseků. Snubní kroužky se kreslí jen na čáry mezi partnery (`Link` bez `childId`), jejichž partnerství má `married`; rozhoduje o tom `TreeDrawing` podle dat, protože datum sňatku rozvržení nepřepočítává.
 
 ## Detail osoby
 `TreeView` drží vybranou osobu jen v paměti a vykresluje `PersonPanel`; příbuzné mu skládá čistá funkce `relativesOf` (`model/relatives.ts`).
@@ -113,7 +124,7 @@ Ukázka (`sampleFamily`) nebo data ze souboru → `loadTree` → `layoutTree` (b
 - Rámeček vybrané karty je samostatný `rect` nad kresbou, kresba stromu se kvůli němu nepřekresluje.
 
 ## Vyhledávání osoby
-`ui/PersonSearch.tsx` (pole a seznam, vzor combobox/listbox) je první položkou lišty v `TreeView`; vybranou osobu mu `TreeView` předá do `goTo`.
+`ui/PersonSearch.tsx` (pole a seznam, vzor combobox/listbox) stojí v liště v `TreeView` za „Přidat osobu“; vybranou osobu mu `TreeView` předá do `goTo`.
 
 - `model/search.ts`: `createSearch(persons)` jednou připraví jména bez diakritiky a velikosti písmen (jméno ze souboru může mít megabajty) a vrátí funkci, která pro text dá id vyhovujících, nebo `null`, není-li co hledat.
 - Položky (popis, řazení, číslování shodných) jsou `personChoices` bez vyloučené osoby, sdílené s formulářem vazby. Číslují se mezi všemi, takže se číslo při psaní nemění. Ukáže se nejvýš 20.

@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { Icon } from './Icon'
 import { takeFile } from './input'
 import { strings } from './strings'
 
@@ -12,10 +13,9 @@ interface Props {
   onSavePlain: () => void
   /** Only while a password is remembered. */
   onChangePassword?: (opener: HTMLElement) => void
-  onAdd: (opener: HTMLElement) => void
 }
 
-export function FileBar({ busy, onNew, onOpen, onSave, onSavePlain, onChangePassword, onAdd }: Props) {
+export function FileBar({ busy, onNew, onOpen, onSave, onSavePlain, onChangePassword }: Props) {
   const field = useRef<HTMLInputElement>(null)
   const openButton = useRef<HTMLButtonElement>(null)
   const unlessBusy = (start: () => void) => {
@@ -26,6 +26,7 @@ export function FileBar({ busy, onNew, onOpen, onSave, onSavePlain, onChangePass
     <div className="file-bar">
       {/* aria-disabled: a really disabled button would lose the focus. */}
       <button type="button" aria-disabled={busy} onClick={(event) => unlessBusy(() => onNew(event.currentTarget))}>
+        <Icon name="newTree" />
         {strings.newTree}
       </button>
       <button
@@ -34,6 +35,7 @@ export function FileBar({ busy, onNew, onOpen, onSave, onSavePlain, onChangePass
         aria-disabled={busy}
         onClick={() => unlessBusy(() => field.current!.click())}
       >
+        <Icon name="openFile" />
         {strings.openFile}
       </button>
       <input
@@ -49,6 +51,7 @@ export function FileBar({ busy, onNew, onOpen, onSave, onSavePlain, onChangePass
         }}
       />
       <button type="button" aria-disabled={busy} onClick={(event) => unlessBusy(() => onSave(event.currentTarget))}>
+        <Icon name="saveFile" />
         {strings.saveFile}
       </button>
       {onChangePassword && (
@@ -57,14 +60,13 @@ export function FileBar({ busy, onNew, onOpen, onSave, onSavePlain, onChangePass
           aria-disabled={busy}
           onClick={(event) => unlessBusy(() => onChangePassword(event.currentTarget))}
         >
+          <Icon name="changePassword" />
           {strings.changePassword}
         </button>
       )}
       <button type="button" aria-disabled={busy} onClick={() => unlessBusy(onSavePlain)}>
+        <Icon name="savePlain" />
         {strings.savePlain}
-      </button>
-      <button type="button" aria-disabled={busy} onClick={(event) => unlessBusy(() => onAdd(event.currentTarget))}>
-        {strings.addPerson}
       </button>
       <p>{strings.encryptedNotice}</p>
     </div>
