@@ -1,5 +1,6 @@
 // Story 018: one toolbar, the menu "Soubor", zoom buttons in the corner and the legend in the header.
 // Focus, keys, positions and sizes in a browser are covered by the scenarios of the story.
+import { Children, isValidElement, type ReactElement, type ReactNode, type RefObject } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { sampleFamily } from '../model/sampleFamily'
@@ -132,6 +133,43 @@ describe('the menu (AC2, AC12)', () => {
 
     expect(saving).toHaveLength(2)
     expect(saving[0][1]).toBe(saving[1][1])
+  })
+
+  // Without a DOM the items cannot be clicked in a page, so their handlers are called directly.
+  it('starts only the encrypted saving from the item, with the button of the menu as the opener', () => {
+    const started: unknown[] = []
+    type Node_ = ReactElement<{
+      children?: ReactNode
+      label?: string
+      ref?: RefObject<unknown>
+      'aria-haspopup'?: string
+      onClick: () => void
+    }>
+    let tree!: Node_
+    const Probe = () =>
+      (tree = FileBar({
+        busy: false,
+        onNew: () => started.push('new'),
+        onOpen: () => started.push('open'),
+        onSave: (opener) => started.push('save', opener),
+        onSavePlain: () => started.push('savePlain'),
+        onChangePassword: () => started.push('changePassword'),
+      }) as Node_)
+    renderToStaticMarkup(<Probe />)
+    const elements = (node: ReactNode): Node_[] =>
+      Children.toArray(node).flatMap((child) =>
+        isValidElement(child) ? [child as Node_, ...elements((child as Node_).props.children)] : [],
+      )
+    const all = elements(tree.props.children)
+    const focus = vi.fn()
+    const trigger = { focus }
+    all.find(({ props }) => props['aria-haspopup'] === 'menu')!.props.ref!.current = trigger
+
+    all.find(({ props }) => props.label === strings.saveFile)!.props.onClick()
+
+    expect(started).toEqual(['save', trigger])
+    // The focus is on the button of the menu before the saving starts (AC5).
+    expect(focus).toHaveBeenCalledOnce()
   })
 
   it('keeps the file field outside, so that it stays while the menu is closed', () => {

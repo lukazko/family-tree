@@ -177,7 +177,7 @@ Tester, 2026-12-30, commit `1a8ecf0`. **Verdikt: PROŠLO.** Závady: žádné.
 | AC | Verdikt | Důkaz |
 |---|---|---|
 | AC1 | SPLNĚNO | `story018.test.tsx` (obsah a pořadí lišty); v 1280 × 720 a 800 × 600 je lišta na jednom řádku, i s dlouhým názvem souboru; nad plochou není nic dalšího (scénář 1). |
-| AC2 | SPLNĚNO | `story018.test.tsx`; po spuštění zavřená, položky s ikonkami, oddělovač, „Uložit bez šifrování“ tlumenou barvou; „Změnit heslo“ přibylo po uložení s heslem. |
+| AC2 | SPLNĚNO | `story018.test.tsx`; po spuštění zavřená, položky s ikonkami, oddělovač, „Uložit bez šifrování“ tlumenou barvou; „Změnit heslo“ přibylo po uložení s heslem. „Uložit soubor“ v nabídce ověřeno znovu po úpravě (viz doplnění pod tabulkou). |
 | AC3 | SPLNĚNO | Scénář 2: druhý klik a klik na prázdnou plochu, kartu, pole hledání i hlavičku nabídku zavřel; transformace stromu a rozměr plochy po otevření beze změny; nabídka leží nad detailem. |
 | AC4 | SPLNĚNO | `menuState.test.ts`; scénáře 3 a 4: Enter, mezerník a šipka dolů na první položku, šipka nahoru na poslední, šipky dokola, Home, End, Enter a mezerník spouštějí, Escape zavře jen nabídku (detail zůstal, druhý Escape ho zavřel), Tab a Shift+Tab nabídku zavřou, strom se nepohnul, rámeček fokusu 3 px. |
 | AC5 | SPLNĚNO | Fokus na „Soubor“ po zrušeném formuláři, výběru souboru, dotazu na zahození, dotazu před nešifrovaným uložením i jeho potvrzení, dialogu změny hesla (zrušeném i dokončeném), dialogu hesla u otevírání a po neplatném souboru; nikdy nezůstal na skryté položce. |
@@ -198,6 +198,13 @@ Tester, 2026-12-30, commit `1a8ecf0`. **Verdikt: PROŠLO.** Závady: žádné.
 **Poznámka (není závada této story):** po „Zavřít hlášení“ u neplatného souboru zůstane fokus na stránce, ne na některém tlačítku. `LoadError.tsx` se v této story neměnil.
 
 **Neověřeno:** Firefox a Safari, čtečka obrazovky, skutečné systémové okno výběru souboru a jeho zrušení (v testu jen zachycen požadavek na něj), velký strom (rozvržení se neměnilo).
+
+**Doplnění po úpravě AC2 (tester, 2026-12-30, commit `157d255`): PROŠLO.** Závady: žádné. Ověřena jen položka „Uložit soubor“ v nabídce (AC2, pro ni AC5 a AC7); ostatní verdikty platí z testování výše.
+
+- Lint a typecheck bez chyb, testy 765/765. Přibyl test ve `story018.test.tsx` (drobnost ze 3. kola recenze): položka spustí jen uložení, ne uložení bez šifrování, a jako `opener` předá tlačítko „Soubor“, na které nejdřív přesune fokus.
+- AC7: test nedostupných tlačítek v `addPerson.test.tsx` klikne i na novou položku a nic se nespustí.
+- AC5, bezhlavý Edge nad náhledem na portu 4173 (soubory shodné se sestavením z aktuálního zdroje): položka spuštěná klávesnicí otevřela dialog „Nastavit heslo“, po potvrzení zkušebního hesla se stáhl `rodokmen.rodokmen` (čitelné jméno v něm není) a fokus skončil na „Soubor“; v nabídce přibylo „Změnit heslo“. Druhé uložení myší z nabídky (první soubor předtím smazán) stáhlo soubor bez dialogu, fokus opět na „Soubor“.
+- Konzole bez chyb (jen informativní hlášení Edge o poli hesla mimo formulář), požadavky jen na vlastní soubory aplikace.
 
 ## Návod pro uživatelský test
 Spuštění: `npm run build`, pak `npm run preview` a otevřít adresu, kterou příkaz vypíše (pokud už starý náhled běží, nejdřív ho ukončete). Zkoušejte jen se smyšlenými daty.
