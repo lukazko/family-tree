@@ -108,7 +108,6 @@ export const strings = {
   saveFile: 'Uložit soubor',
   savePlain: 'Uložit bez šifrování',
   changePassword: 'Změnit heslo',
-  encryptedNotice: '„Uložit soubor“ zašifruje rodokmen vaším heslem.',
   confirmSavePlain:
     'Uložit bez šifrování? Soubor nebude šifrovaný a všechny údaje v něm přečte kdokoli, kdo ho získá.',
   saveFailed: 'Soubor se nepodařilo zašifrovat, nic se nestáhlo.',
@@ -117,6 +116,7 @@ export const strings = {
     changeTitle: 'Změnit heslo',
     openTitle: 'Zadejte heslo',
     openFileName: (name: string) => `Soubor ${name} je zašifrovaný.`,
+    encrypts: 'Rodokmen se uloží zašifrovaný tímto heslem.',
     noRecovery: 'Zapomenuté heslo nejde obnovit: bez něj soubor nikdo neotevře.',
     oldFiles: 'Po potvrzení se stáhne nový soubor. Starší soubory si ponechají staré heslo.',
     password: 'Heslo',

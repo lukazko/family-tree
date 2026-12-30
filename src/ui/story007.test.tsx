@@ -171,6 +171,12 @@ describe('PasswordDialog', () => {
     expect(dialog('set')).not.toContain(strings.password.oldFiles)
   })
 
+  it('says that the file will be encrypted only when the password is set', () => {
+    expect(dialog('set')).toContain(strings.password.encrypts)
+    expect(dialog('change')).not.toContain(strings.password.encrypts)
+    expect(dialog('open')).not.toContain(strings.password.encrypts)
+  })
+
   it('asks once when opening and shows the file name only as text', () => {
     const html = dialog('open')
 

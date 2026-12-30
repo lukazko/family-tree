@@ -68,7 +68,6 @@ export function FileBar({ busy, onNew, onOpen, onSave, onSavePlain, onChangePass
         <Icon name="savePlain" />
         {strings.savePlain}
       </button>
-      <p>{strings.encryptedNotice}</p>
     </div>
   )
 }

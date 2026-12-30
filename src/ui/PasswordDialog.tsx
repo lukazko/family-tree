@@ -75,6 +75,7 @@ export function PasswordDialog({ task, busy, opener, onSubmit, onCancel }: Props
       onSubmit={() => void submit()}
       onCancel={onCancel}
     >
+      {task.kind === 'set' && <p>{text.encrypts}</p>}
       {task.kind === 'open' ? (
         <p>{text.openFileName(truncate(task.file.name, 80))}</p>
       ) : (

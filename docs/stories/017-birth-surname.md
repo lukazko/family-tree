@@ -196,4 +196,9 @@ Spuštění: `npm run build`, `npm run preview`, otevřít http://localhost:4173
 5. Uložit (s heslem i bez), soubor znovu otevřít a zkontrolovat, že rodná příjmení zůstala.
 6. Otevřít svůj dříve uložený soubor: otevře se jako dosud. Pozor, soubor s vyplněným rodným příjmením starší verze aplikace neotevře.
 
+## Úprava po uživatelském testu (2026-12-30)
+Na pokyn uživatele zmizela z lišty souboru věta „„Uložit soubor“ zašifruje rodokmen vaším heslem.“. Místo ní dialog „Nastavit heslo“ říká „Rodokmen se uloží zašifrovaný tímto heslem.“; dialogy pro otevření a změnu hesla se nemění.
+
+Vyzkoušení: v liště pod tlačítky žádná věta není a „Uložit bez šifrování“ vypadá dál nenápadně; „Uložit soubor“ bez zapamatovaného hesla ukáže novou větu v dialogu.
+
 ## Rozhodnutí uživatele
