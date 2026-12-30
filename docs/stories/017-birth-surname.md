@@ -1,6 +1,6 @@
 # Story 017 – Rodné příjmení
 
-**Stav:** implementováno, čeká na recenzi
+**Stav:** čeká na uživatele
 **Větev:** `story/017-birth-surname`
 **Implementátor / recenzent:** developer-b / developer-a
 
