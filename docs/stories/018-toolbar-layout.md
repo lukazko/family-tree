@@ -1,0 +1,122 @@
+# Story 018 – Redesign, část 2: přeskupení ovládání
+
+**Stav:** plánováno (čeká na rozhodnutí bodů H1–H4)
+**Větev:** `story/018-toolbar-layout`
+**Implementátor / recenzent:** developer-a / developer-b
+**Návrh vzhledu:** [`docs/design/018-mockup.html`](../design/018-mockup.html) (otevřít dvojklikem v prohlížeči)
+
+## Příběh
+Jako uživatel chci mít ovládání v jedné horní liště, akce se souborem v nabídce „Soubor“ a přiblížení v rohu plochy, abych měl víc místa pro strom a rychleji našel, co potřebuji.
+
+## Rozsah
+Dnes jsou nad stromem tři řádky: hlavička, lišta souboru (4–5 tlačítek) a lišta stromu („Přidat osobu“, hledání, tři tlačítka měřítka, legenda), která se v okně 1280 × 720 láme na další řádek.
+
+V přískoku (ve znění doporučených variant H1–H4, všechny A):
+- hlavička: název, odkud data jsou, „Neuložené změny“ a vpravo legenda čar,
+- jedna lišta: „Soubor ▾“, „Uložit soubor“, „Přidat osobu“, „Hledat osobu“,
+- nabídka „Soubor“: „Nový rodokmen“, „Otevřít soubor“, „Změnit heslo“, oddělovač, „Uložit bez šifrování“,
+- přiblížení, oddálení a celý strom jako tři tlačítka v levém dolním rohu plochy.
+
+**Není v přískoku:**
+- změny dat, formátu souboru, rozvržení stromu a chování funkcí (co která akce udělá, dotazy, formuláře, hesla),
+- nové funkce a klávesové zkratky (např. Ctrl+S), zobrazení procenta přiblížení, posuvník měřítka,
+- změny detailu osoby, dialogů, barev, písem a karet,
+- mobilní zobrazení, dotykové ovládání a tisk (010); okna užší než 600 px,
+- nové závislosti a cizí zdroje.
+
+Tato story nahrazuje dřívější umístění tlačítek ze story 016 (AC4, R5).
+
+## Akceptační kritéria
+- AC1: Pod hlavičkou je jediná lišta s prvky v pořadí „Soubor“, „Uložit soubor“, oddělovač, „Přidat osobu“, oddělovač, „Hledat osobu“. Jiná lišta ani tlačítka měřítka nad plochou nejsou. V oknech 1280 × 720 i 800 × 600 je lišta na jednom řádku.
+- AC2: Nabídka „Soubor“ je po spuštění zavřená. Otevřená obsahuje v tomto pořadí „Nový rodokmen“, „Otevřít soubor“, „Změnit heslo“ (jen když si aplikace heslo pamatuje), oddělovač a ztlumeněji psané „Uložit bez šifrování“; položky mají dnešní ikonky a popisky. „Uložit soubor“ v ní není.
+- AC3: Klik na „Soubor“ nabídku otevře a další klik ji zavře; zavře ji i klik kamkoli mimo ni. Otevřená nabídka leží nad plochou i detailem, nepohne stromem a nezmění velikost plochy.
+- AC4: Klávesnicí: Enter, mezerník a šipka dolů na „Soubor“ otevřou nabídku s fokusem na první položce, šipka nahoru na poslední. Šipky procházejí položky dokola, Home a End skočí na krajní, Enter a mezerník položku spustí. Escape nabídku zavře a vrátí fokus na „Soubor“ (otevřený detail zůstane). Tab a Shift+Tab nabídku zavřou a fokus pokračuje dál. Šipky v nabídce neposouvají strom a fokus je vždy vidět.
+- AC5: Výběr položky nabídku zavře a udělá totéž co dnešní tlačítko. Po zrušeném formuláři, dialogu hesla nebo dotazu a po akci, která jinam fokus neposílá, je fokus na tlačítku „Soubor“; po zrušeném výběru souboru také. Fokus nikdy nezůstane na skryté položce.
+- AC6: „Neuložené změny“ jsou vidět v hlavičce i při otevřené nabídce. Dotaz na zahození („Nový rodokmen“, „Otevřít soubor“), varování před nešifrovaným uložením a varování při zavření záložky fungují beze změny.
+- AC7: Během přípravy stromu, otevírání a ukládání jsou „Uložit soubor“, „Přidat osobu“ a všechny položky nabídky nedostupné: ztlumené, dosažitelné klávesnicí a jejich spuštění nic neudělá. Nabídku samotnou otevřít jde.
+- AC8: Bez vykresleného stromu (příprava, „Strom se nepodařilo zobrazit.“) lišta obsahuje „Soubor“, „Uložit soubor“ a „Přidat osobu“; hledání, tlačítka měřítka ani legenda nejsou vidět. Po chybě jde nabídkou otevřít jiný soubor nebo založit nový. Tlačítka lišty po dokončení přípravy zůstanou na místě a neztratí fokus.
+- AC9: V levém dolním rohu plochy jsou pod sebou tlačítka „+“, „−“ a „celý strom“ (jen symbol; název „Přiblížit“, „Oddálit“, „Zobrazit celý strom“ je v bublině i pro čtečku). Dělají totéž co dnes, klávesy a kolečko myši na ploše také. Jejich stisk nepohne stromem tažením, neotevře ani nezavře detail.
+- AC10: Tlačítka měřítka jsou celá vidět a použitelná i s otevřeným detailem v okně 800 × 600.
+- AC11: Legenda obou čar je v hlavičce vpravo, má stejné texty a vzory čar jako dosud a je vidět jen se stromem.
+- AC12: Tab prochází v pořadí „Soubor“, „Uložit soubor“, „Přidat osobu“, hledání, plocha stromu, „+“, „−“, „celý strom“, detail. Zavřené položky nabídky v pořadí nejsou.
+- AC13: V oknech 1280 × 720, 800 × 600 a při šířce 600 px (tam se lišta smí zalomit) nemá stránka posuvník, nic není uříznuté ani se nepřekrývá a otevřená nabídka i seznam hledání jsou celé v okně, i s dlouhým názvem souboru.
+- AC14: Jediný nový text je „Soubor“. Data, uložený soubor, dotazy a hlášení se nemění, v sestavené aplikaci konzole nehlásí porušení CSP a nepřibyla závislost. Automatické testy projdou; upravit se smí jen to, co čte rozmístění a značky lišt, ne očekávané výsledky akcí.
+
+## Testovací scénáře
+Výchozí stav: sestavená aplikace (`npm run build`, `npm run preview`) s ukázkovým stromem, okno 1280 × 720.
+
+1. Porovnat obrazovku s návrhem → hlavička s legendou, jedna lišta, tlačítka měřítka vlevo dole, strom má víc místa.
+2. Myší otevřít „Soubor“, zavřít druhým klikem; znovu otevřít a kliknout na prázdnou plochu, na kartu a do pole hledání → nabídka se vždy zavře, strom se otevřením nehne.
+3. Jen klávesnicí: Tab od začátku stránky po detail; na „Soubor“ Enter, šipky dokola, Home, End, Escape; znovu šipka nahoru a Tab → pořadí a fokus podle AC4 a AC12.
+4. S otevřeným detailem otevřít nabídku a stisknout Escape → zavře se jen nabídka; další Escape zavře detail.
+5. S neuloženou změnou: z nabídky „Nový rodokmen“ a „Otevřít soubor“ → dotaz; „Zrušit“ nic nezmění, fokus na „Soubor“. „Zahodit“ pokračuje.
+6. „Otevřít soubor“ a zrušit okno výběru; poté otevřít zašifrovaný soubor a dialog hesla zrušit; neplatný soubor z `examples/` → fokus na „Soubor“, u neplatného souboru hlášení, které jde zavřít.
+7. Uložit s heslem → v nabídce přibude „Změnit heslo“; změnit heslo a zrušit dialog; „Uložit bez šifrování“ zrušit i potvrdit → stáhne se jen po potvrzení, fokus na „Soubor“.
+8. Obnovit stránku a hned otevřít nabídku (stav přípravy; chybu rozvržení ověří automatický test) → položky nedostupné, nic nespustí; po přípravě fungují.
+9. „+“, „−“ a „celý strom“ v rohu, také s otevřeným detailem, a klávesy +, −, 0 na ploše → stejné chování jako dosud, detail se nezavře.
+10. Okno 800 × 600 a šířka 600 px, dlouhý název souboru, otevřený detail, nabídka a hledání `vzorn` → AC13.
+11. S neuloženou změnou zavřít záložku s otevřenou nabídkou → varování prohlížeče.
+
+## Technický návrh (stručně)
+- `ui/FileBar.tsx`: tlačítko „Soubor“ s nabídkou (vzor menu button), „Uložit soubor“ vedle. Rozhraní `Props` zachovat (testy komponentu nahrazují). Logiku kláves jako čistou funkci (obdoba `searchState.ts`).
+- Lištu drží `App`, mimo `TreeContent` s `key={shown.id}`, jinak se po otevření souboru znovu vytvoří a ztratí fokus. Hledání potřebuje `goTo` z `TreeView` (např. přes ref) a s novým stromem se má vymazat jako dosud.
+- `ui/TreeView.tsx`: tlačítka měřítka jako sourozenec plochy `.stage` (ne potomek, jinak je zachytí tažení), legenda se přesune do hlavičky.
+- `ui/styles.css`: nabídka a plovoucí tlačítka; styl hlavního a nenápadného tlačítka třídou místo pozice (upravit i `conventions.md`).
+- `ui/strings.ts`: text „Soubor“. Model a `io` beze změny, datový model beze změny.
+
+**Rizika:**
+- Skryté pole `input[type=file]` musí zůstat v stránce i po zavření nabídky a `click()` na něm i stažení musí běžet přímo z kliknutí.
+- Dialogům se jako `opener` předává tlačítko „Soubor“, ne položka; u uložení bez šifrování na něj přesunout fokus před dotazem.
+- Seznam hledání začíná nově dál vpravo, jeho šířka (`100vw - 14rem`) přestane platit.
+- Hlášení o chybě leží dole přes plochu a dočasně zakryje tlačítka měřítka; musí zůstat nad nimi a jít zavřít.
+- Testy čtoucí značky lišt (`story016.acceptance`, `addPerson`, `openFamily`, `App`) bude potřeba upravit.
+
+Po přískoku doplnit `architecture.md` (lišta, nabídka) a `conventions.md`.
+
+## Bezpečnostní poznámky
+- Šifrování, CSP ani práce se soubory se nemění; ikonky jsou dál vlastní inline SVG.
+- „Uložit bez šifrování“ zůstává oddělené, se stejným potvrzením a fokusem na bezpečné volbě; „Uložit soubor“ je viditelné, aby bylo šifrované uložení nejsnazší.
+- Soubor návrhu je samostatná ukázka se smyšlenými jmény, do aplikace se nesestavuje.
+
+## Body k rozhodnutí
+Varianty jsou nakreslené v návrhu pod stejným označením. Kritéria výše platí pro doporučené (A); po rozhodnutí se případně upraví.
+
+**H1. Kde má být „Uložit soubor“?**
+- A: viditelné tlačítko v liště, v nabídce není. Uložení na jeden klik, hned vedle upozornění na neuložené změny.
+- B: jen v nabídce „Soubor“. Nejčistší lišta, ale uložení na dva kliky a snáz se na něj zapomene.
+- C: na obou místech. Dvě stejná tlačítka.
+- Doporučení: A.
+
+**H2. Zůstane název a stav souboru na vlastním řádku?**
+- A: ano, hlavička a pod ní jedna lišta. Dlouhý název souboru nerozbije ovládání.
+- B: všechno v jednom řádku (název, ovládání, stav). Ušetří asi 40 px výšky, ale v užším okně nebo s dlouhým názvem se řádek zalomí a legenda by musela do plochy (H4 B).
+- Doporučení: A.
+
+**H3. Jak a kde mají být tlačítka přiblížení?**
+- A: vlevo dole, pod sebou, jen symboly. Detail je vpravo, takže je nikdy nezakryje.
+- B: vpravo dole, obvyklé z mapových aplikací; při otevřeném detailu se posunou doleva od panelu, takže mění místo.
+- C: vlevo dole vedle sebe s popisky jako dnes. Srozumitelnější, ale zakryje víc stromu.
+- Doporučení: A.
+
+**H4. Kam s legendou čar?**
+- A: do hlavičky vpravo. Nikdy nezakrývá strom.
+- B: plovoucí v levém horním rohu plochy. Je u čar, ale může zakrýt karty.
+- Doporučení: A.
+
+Rozhodnutí uživatele: zatím žádné.
+
+## Implementační poznámky
+(vyplní vývojář)
+
+## Recenze
+(vyplní recenzent)
+
+## Výsledek testování
+| AC | Verdikt | Důkaz |
+|---|---|---|
+
+## Návod pro uživatelský test
+(doplní se po testování)
+
+## Rozhodnutí uživatele
+(zatím žádné)

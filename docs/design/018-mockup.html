@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rodokmen – návrh rozmístění ovládání (story 018)</title>
+<style>
+/* Statický návrh, ne produkční kód. Jen systémová písma, žádné externí zdroje ani skripty. */
+:root {
+  --paper: #f5f3ec; --surface: #fcfbf7; --canvas: #fdfcf6; --ink: #29261f; --muted: #5f5a4e;
+  --rule: #ded9cb; --control: #8a8472; --accent: #2f5d3a; --accent-dark: #23472c; --accent-soft: #e1ece2;
+  --focus: #2563b0; --error: #9e1b32; --line: #6a6d5f; --dot: #dcdecb;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Cambria, Georgia, serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --shadow: 0 1px 2px rgb(60 50 30 / 10%), 0 4px 14px rgb(60 50 30 / 7%);
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: #d9d6cc; color: var(--ink); font: 15px/1.4 var(--sans); }
+.doc { max-width: 1180px; margin: 0 auto; }
+.doc > h1, .doc > h2 { font-family: var(--serif); font-weight: 600; }
+.doc > h2 { margin: 40px 0 8px; }
+.doc > p, .doc > ul { max-width: 90ch; margin: 0 0 12px; }
+.frame { background: var(--paper); border: 1px solid #b9b4a5; border-radius: 12px; overflow: auto; }
+.app { padding: 12px 16px 16px; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 16px; margin-bottom: 8px; color: var(--muted); }
+.head b { font: 600 28px/1.2 var(--serif); color: var(--ink); }
+.unsaved { padding: 2px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; font-size: 13px; }
+.legend { margin-left: auto; display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.sep { width: 1px; height: 24px; margin: 0 4px; background: var(--control); }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px; border: 1px solid var(--control); border-radius: 8px; background: var(--surface); color: var(--ink); white-space: nowrap; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.btn.off { opacity: .5; }
+.focused { outline: 3px solid var(--focus); outline-offset: 2px; }
+.field { display: inline-block; width: 224px; height: 32px; padding: 5px 10px; border: 1px solid var(--control); border-radius: 8px; background: #fff; }
+.icon { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.stage { position: relative; height: 400px; border: 1px solid var(--rule); border-radius: 12px; background-color: var(--canvas); background-image: radial-gradient(var(--dot) 1.2px, transparent 1.6px); background-size: 22px 22px; box-shadow: var(--shadow); overflow: hidden; }
+.stage.low { height: 190px; }
+.stage > svg.tree { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage .msg { position: absolute; top: 12px; left: 14px; color: var(--muted); }
+.stage .msg.err { color: var(--error); font-weight: 600; }
+.zoom { position: absolute; left: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; padding: 4px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); }
+.zoom .btn { padding: 7px; }
+.zoom.row { flex-direction: row; }
+.zoom.row .btn { padding: 5px 10px; }
+.zoom.right { left: auto; right: 12px; }
+.zoom.beside { left: auto; right: 312px; }
+.float-legend { position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; gap: 4px; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--muted); font-size: 13px; }
+.panel { position: absolute; top: 0; right: 0; bottom: 0; width: 300px; padding: 12px 16px; border-left: 1px solid var(--control); background: var(--surface); box-shadow: -6px 0 18px rgb(60 50 30 / 9%); }
+.panel b { display: block; margin-bottom: 8px; font: 600 22px var(--serif); }
+
+.link { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.dashed { stroke-dasharray: 5 4; }
+.card { fill: #fffefb; stroke: #cfd0bf; }
+.shade { fill: rgb(45 50 25 / 12%); }
+.m { fill: #35597d; } .f { fill: #8a5f12; }
+.tree text { fill: var(--ink); text-anchor: middle; font-size: 13px; }
+.tree text.last { font: 700 16px var(--serif); }
+.tree text.years { fill: var(--muted); font-size: 12px; }
+
+.menu-wrap { position: relative; }
+.menu { position: absolute; z-index: 3; top: calc(100% + 4px); left: 0; min-width: 240px; padding: 4px; border: 1px solid var(--control); border-radius: 8px; background: var(--surface); box-shadow: 0 12px 30px rgb(30 25 15 / 22%); }
+.menu div { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
+.menu div.on { background: var(--accent-soft); outline: 3px solid var(--focus); outline-offset: -3px; }
+.menu div.quiet { color: var(--muted); }
+.menu div.off { opacity: .5; }
+.menu hr { margin: 4px 6px; border: 0; border-top: 1px solid var(--rule); }
+
+.tag { display: inline-block; min-width: 22px; margin-right: 4px; border-radius: 99px; background: #111; color: #fff; font: 700 12px/22px var(--sans); text-align: center; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.variant { padding: 12px 14px 14px; border: 1px solid #b9b4a5; border-radius: 12px; background: var(--paper); }
+.variant > strong { display: block; margin-bottom: 8px; }
+.variant .stage { height: 210px; }
+.variant .head b { font-size: 20px; }
+.variant .panel { width: 45%; }
+.variant .zoom.beside { right: calc(45% + 12px); }
+.note { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-new" viewBox="0 0 16 16"><path d="M4 1.5h5L13 5.5v9H4zM9 1.5v4h4M8.5 7.5v5M6 10h5"/></symbol>
+  <symbol id="i-open" viewBox="0 0 16 16"><path d="M1.5 13V3.5h4.5L7.5 5H13v2M1.5 13l2.5-6h11l-2.5 6z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 16 16"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M2.5 13.5h11"/></symbol>
+  <symbol id="i-key" viewBox="0 0 16 16"><path d="M9.5 6.5a3.5 3.5 0 1 1-1-1M8.5 7.5 14 2M11.5 4.5 13.5 6.5"/></symbol>
+  <symbol id="i-plain" viewBox="0 0 16 16"><path d="M4 7.5h8v6.5H4zM5.5 7.5V5a2.5 2.5 0 0 1 4.9-.7"/></symbol>
+  <symbol id="i-add" viewBox="0 0 16 16"><path d="M6 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM1.5 14c0-6 9-6 9 0M12.5 5v5M10 7.5h5"/></symbol>
+  <symbol id="i-in" viewBox="0 0 16 16"><path d="M7 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM10.5 10.5 14 14M7 4.5v5M4.5 7h5"/></symbol>
+  <symbol id="i-out" viewBox="0 0 16 16"><path d="M7 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM10.5 10.5 14 14M4.5 7h5"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 16 16"><path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"/></symbol>
+  <symbol id="tree" viewBox="0 0 620 300">
+    <path class="link" d="M230 66H270M250 66V150H150V190M250 150H350"/>
+    <path class="link dashed" d="M350 150V190"/>
+    <path class="link" d="M225 226H275"/>
+    <g><rect class="shade" x="83" y="33" width="150" height="72" rx="6"/><rect class="card" x="80" y="30" width="150" height="72" rx="6"/><rect class="m" x="80" y="30" width="5" height="72"/><text x="155" y="51">Karel</text><text class="last" x="155" y="70">Vzorný</text><text class="years" x="155" y="90">1931 – 2004</text></g>
+    <g><rect class="shade" x="273" y="33" width="150" height="72" rx="6"/><rect class="card" x="270" y="30" width="150" height="72" rx="6"/><rect class="f" x="270" y="30" width="5" height="72"/><text x="345" y="51">Marie</text><text class="last" x="345" y="70">Vzorná</text><text class="years" x="345" y="90">* asi 1935</text></g>
+    <g><rect class="shade" x="78" y="193" width="150" height="72" rx="6"/><rect class="card" x="75" y="190" width="150" height="72" rx="6"/><rect class="f" x="75" y="190" width="5" height="72"/><text x="150" y="211">Eva</text><text class="last" x="150" y="230">Příkladná</text><text class="years" x="150" y="250">* 1961</text></g>
+    <g><rect class="shade" x="278" y="193" width="150" height="72" rx="6"/><rect class="card" x="275" y="190" width="150" height="72" rx="6"/><rect class="m" x="275" y="190" width="5" height="72"/><text x="350" y="211">Alex</text><text class="last" x="350" y="230">Smyšlený</text><text class="years" x="350" y="250">* 1966</text></g>
+  </symbol>
+</svg>
+
+<div class="doc">
+
+<h1>Rodokmen – návrh rozmístění ovládání (story 018)</h1>
+<p>Statický obrázek, nic v něm není funkční. Jména jsou smyšlená, strom a detail jsou zjednodušené. Barvy, písma, ikonky a popisky zůstávají; mění se jen místo, kde co je. Hlavní ukázky odpovídají doporučeným variantám (A), ostatní jsou v části 6.</p>
+
+<h2>1. Dnes</h2>
+<div class="frame"><div class="app">
+  <div class="head"><b>Rodokmen</b><span>Otevřený soubor: vzorny.rodokmen</span><span class="unsaved">Neuložené změny</span></div>
+  <div class="bar"><span class="tag">1</span>
+    <span class="btn"><svg class="icon"><use href="#i-new"/></svg>Nový rodokmen</span>
+    <span class="btn"><svg class="icon"><use href="#i-open"/></svg>Otevřít soubor</span>
+    <span class="btn primary"><svg class="icon"><use href="#i-save"/></svg>Uložit soubor</span>
+    <span class="btn"><svg class="icon"><use href="#i-key"/></svg>Změnit heslo</span>
+    <span class="btn quiet"><svg class="icon"><use href="#i-plain"/></svg>Uložit bez šifrování</span>
+  </div>
+  <div class="bar"><span class="tag">2</span>
+    <span class="btn"><svg class="icon"><use href="#i-add"/></svg>Přidat osobu</span><span class="sep"></span>
+    Hledat osobu <span class="field"></span><span class="sep"></span>
+    <span class="btn"><svg class="icon"><use href="#i-in"/></svg>Přiblížit</span>
+    <span class="btn"><svg class="icon"><use href="#i-out"/></svg>Oddálit</span>
+    <span class="btn"><svg class="icon"><use href="#i-fit"/></svg>Zobrazit celý strom</span>
+  </div>
+  <div class="bar note"><span class="tag">3</span><span class="legend"><span>Plná čára: partneři a jejich děti</span><span>Přerušovaná čára: adopce</span></span></div>
+  <div class="stage low"></div>
+</div></div>
+<ul class="note">
+  <li>1: lišta souboru se čtyřmi až pěti tlačítky. 2: lišta stromu. 3: legenda, která se v okně 1280 px láme na vlastní řádek.</li>
+</ul>
+
+<h2>2. Nově: stav se stromem</h2>
+<div class="frame"><div class="app">
+  <div class="head"><b>Rodokmen</b><span>Otevřený soubor: vzorny.rodokmen</span><span class="unsaved">Neuložené změny</span>
+    <span class="legend"><span><svg width="36" height="8"><path class="link" d="M0 4H36"/></svg>Plná čára: partneři a jejich děti</span><span><svg width="36" height="8"><path class="link dashed" d="M0 4H36"/></svg>Přerušovaná čára: adopce</span></span></div>
+  <div class="bar">
+    <span class="btn"><svg class="icon"><use href="#i-open"/></svg>Soubor ▾</span>
+    <span class="btn primary"><svg class="icon"><use href="#i-save"/></svg>Uložit soubor</span><span class="sep"></span>
+    <span class="btn"><svg class="icon"><use href="#i-add"/></svg>Přidat osobu</span><span class="sep"></span>
+    Hledat osobu <span class="field"></span>
+  </div>
+  <div class="stage">
+    <svg class="tree"><use href="#tree"/></svg>
+    <div class="zoom">
+      <span class="btn" title="Přiblížit"><svg class="icon"><use href="#i-in"/></svg></span>
+      <span class="btn" title="Oddálit"><svg class="icon"><use href="#i-out"/></svg></span>
+      <span class="btn" title="Zobrazit celý strom"><svg class="icon"><use href="#i-fit"/></svg></span>
+    </div>
+    <div class="panel"><b>Eva Příkladná</b><span class="btn">Upravit</span> <span class="btn">Smazat</span><p class="note">Detail osoby se nemění.</p></div>
+  </div>
+</div></div>
+
+<h2>3. Otevřená nabídka „Soubor“</h2>
+<div class="grid">
+  <div class="variant"><strong>Se zapamatovaným heslem, klávesnicí (fokus na první položce)</strong>
+    <div class="bar"><span class="menu-wrap"><span class="btn"><svg class="icon"><use href="#i-open"/></svg>Soubor ▴</span>
+      <div class="menu">
+        <div class="on"><svg class="icon"><use href="#i-new"/></svg>Nový rodokmen</div>
+        <div><svg class="icon"><use href="#i-open"/></svg>Otevřít soubor</div>
+        <div><svg class="icon"><use href="#i-key"/></svg>Změnit heslo</div>
+        <hr>
+        <div class="quiet"><svg class="icon"><use href="#i-plain"/></svg>Uložit bez šifrování</div>
+      </div></span>
+      <span class="btn primary">Uložit soubor</span></div>
+    <div class="stage"><svg class="tree"><use href="#tree"/></svg></div>
+    <p class="note">Šipky vybírají, Enter spustí, Escape zavře a vrátí fokus na „Soubor“.</p>
+  </div>
+  <div class="variant"><strong>Bez hesla, během přípravy stromu</strong>
+    <div class="bar"><span class="menu-wrap"><span class="btn focused"><svg class="icon"><use href="#i-open"/></svg>Soubor ▴</span>
+      <div class="menu">
+        <div class="off"><svg class="icon"><use href="#i-new"/></svg>Nový rodokmen</div>
+        <div class="off"><svg class="icon"><use href="#i-open"/></svg>Otevřít soubor</div>
+        <hr>
+        <div class="off"><svg class="icon"><use href="#i-plain"/></svg>Uložit bez šifrování</div>
+      </div></span>
+      <span class="btn primary off">Uložit soubor</span></div>
+    <div class="stage"><span class="msg">Strom se připravuje…</span></div>
+    <p class="note">„Změnit heslo“ chybí, dokud si aplikace žádné heslo nepamatuje.</p>
+  </div>
+</div>
+
+<h2>4. Stav bez stromu</h2>
+<div class="grid">
+  <div class="variant"><strong>Strom se připravuje</strong>
+    <div class="head"><b>Rodokmen</b><span>Ukázková data</span></div>
+    <div class="bar"><span class="btn">Soubor ▾</span><span class="btn primary off">Uložit soubor</span><span class="sep"></span><span class="btn off">Přidat osobu</span></div>
+    <div class="note">Strom se připravuje…</div>
+  </div>
+  <div class="variant"><strong>Strom se nepodařilo zobrazit</strong>
+    <div class="head"><b>Rodokmen</b><span>Ukázková data</span></div>
+    <div class="bar"><span class="btn">Soubor ▾</span><span class="btn primary">Uložit soubor</span><span class="sep"></span><span class="btn">Přidat osobu</span></div>
+    <div style="color:var(--error);font-weight:600">Strom se nepodařilo zobrazit.</div>
+  </div>
+</div>
+<p class="note">Bez stromu nejsou hledání, tlačítka přiblížení ani legenda, stejně jako dnes. Plocha se v těchto stavech nekreslí.</p>
+
+<h2>5. Úzké okno (600 px)</h2>
+<div class="frame" style="max-width:600px"><div class="app">
+  <div class="head"><b>Rodokmen</b><span>Otevřený soubor: rodina-vzornych-a-prikladnych-2026.rodokmen</span><span class="unsaved">Neuložené změny</span>
+    <span class="legend" style="margin-left:0"><span>Plná čára: partneři a jejich děti</span><span>Přerušovaná čára: adopce</span></span></div>
+  <div class="bar"><span class="btn">Soubor ▾</span><span class="btn primary">Uložit soubor</span><span class="sep"></span><span class="btn">Přidat osobu</span><span class="sep"></span>Hledat osobu <span class="field"></span></div>
+  <div class="stage low"><svg class="tree"><use href="#tree"/></svg>
+    <div class="zoom"><span class="btn"><svg class="icon"><use href="#i-in"/></svg></span><span class="btn"><svg class="icon"><use href="#i-out"/></svg></span><span class="btn"><svg class="icon"><use href="#i-fit"/></svg></span></div></div>
+</div></div>
+<p class="note">Lišta i hlavička se zalomí, nic se neschová. V oknech 800 px a širších je lišta na jednom řádku.</p>
+
+<h2>6. Varianty k rozhodnutí</h2>
+
+<h2>H1. Kde je „Uložit soubor“</h2>
+<div class="grid">
+  <div class="variant"><strong>A (doporučeno): tlačítko v liště</strong><div class="bar"><span class="btn">Soubor ▾</span><span class="btn primary">Uložit soubor</span><span class="sep"></span><span class="btn">Přidat osobu</span></div></div>
+  <div class="variant"><strong>B: jen v nabídce</strong><div class="bar"><span class="btn">Soubor ▾</span><span class="sep"></span><span class="btn">Přidat osobu</span></div><div class="menu" style="position:static;width:240px"><div>Nový rodokmen</div><div>Otevřít soubor</div><div><b>Uložit soubor</b></div><div>Změnit heslo</div><hr><div class="quiet">Uložit bez šifrování</div></div></div>
+  <div class="variant"><strong>C: v liště i v nabídce</strong><div class="bar"><span class="btn">Soubor ▾</span><span class="btn primary">Uložit soubor</span></div><div class="menu" style="position:static;width:240px"><div>Nový rodokmen</div><div>Otevřít soubor</div><div><b>Uložit soubor</b></div><div>Změnit heslo</div><hr><div class="quiet">Uložit bez šifrování</div></div></div>
+</div>
+
+<h2>H2. Hlavička a lišta</h2>
+<div class="grid">
+  <div class="variant"><strong>A (doporučeno): hlavička zvlášť, pod ní jedna lišta</strong>
+    <div class="head"><b>Rodokmen</b><span>vzorny.rodokmen</span><span class="unsaved">Neuložené změny</span></div>
+    <div class="bar"><span class="btn">Soubor ▾</span><span class="btn primary">Uložit soubor</span><span class="btn">Přidat osobu</span></div>
+    <div class="stage"><svg class="tree"><use href="#tree"/></svg></div></div>
+  <div class="variant"><strong>B: všechno v jednom řádku</strong>
+    <div class="bar" style="flex-wrap:nowrap;overflow:hidden;font-size:12px;gap:4px"><b style="font:600 17px var(--serif)">Rodokmen</b><span class="btn" style="padding:3px 6px">Soubor ▾</span><span class="btn primary" style="padding:3px 6px">Uložit</span><span class="btn" style="padding:3px 6px">Přidat osobu</span><span class="field" style="width:60px;height:26px"></span><span class="unsaved" style="font-size:11px">Neuložené změny</span></div>
+    <div class="stage" style="height:248px"><svg class="tree"><use href="#tree"/></svg></div>
+    <p class="note">Zkráceno kvůli místu; v aplikaci by v širokém okně byl i název souboru.</p></div>
+</div>
+
+<h2>H3. Tlačítka přiblížení</h2>
+<div class="grid">
+  <div class="variant"><strong>A (doporučeno): vlevo dole, symboly pod sebou</strong><div class="stage"><svg class="tree"><use href="#tree"/></svg><div class="zoom"><span class="btn"><svg class="icon"><use href="#i-in"/></svg></span><span class="btn"><svg class="icon"><use href="#i-out"/></svg></span><span class="btn"><svg class="icon"><use href="#i-fit"/></svg></span></div><div class="panel"><b>Detail</b></div></div></div>
+  <div class="variant"><strong>B: vpravo dole, s detailem uhnou doleva</strong><div class="stage"><svg class="tree"><use href="#tree"/></svg><div class="panel"><b>Detail</b></div><div class="zoom beside"><span class="btn"><svg class="icon"><use href="#i-in"/></svg></span><span class="btn"><svg class="icon"><use href="#i-out"/></svg></span><span class="btn"><svg class="icon"><use href="#i-fit"/></svg></span></div></div><p class="note">Bez detailu by byla u pravého okraje.</p></div>
+  <div class="variant"><strong>C: vlevo dole vedle sebe s popisky</strong><div class="stage"><svg class="tree"><use href="#tree"/></svg><div class="zoom row" style="flex-wrap:wrap;right:12px"><span class="btn">Přiblížit</span><span class="btn">Oddálit</span><span class="btn">Zobrazit celý strom</span></div></div></div>
+</div>
+
+<h2>H4. Legenda čar</h2>
+<div class="grid">
+  <div class="variant"><strong>A (doporučeno): v hlavičce vpravo</strong><div class="head"><b>Rodokmen</b><span class="legend"><span>Plná čára: partneři a jejich děti</span><span>Přerušovaná: adopce</span></span></div><div class="stage"><svg class="tree"><use href="#tree"/></svg></div></div>
+  <div class="variant"><strong>B: v levém horním rohu plochy</strong><div class="head"><b>Rodokmen</b></div><div class="stage"><svg class="tree"><use href="#tree"/></svg><div class="float-legend"><span>Plná čára: partneři a jejich děti</span><span>Přerušovaná čára: adopce</span></div></div></div>
+</div>
+
+</div>
+</body>
+</html>
