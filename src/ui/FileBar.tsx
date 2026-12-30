@@ -152,6 +152,7 @@ export function FileBar({ busy, onNew, onOpen, onSave, onSavePlain, onChangePass
             disabled={busy}
             onClick={() => choose(() => field.current!.click())}
           />
+          <MenuItem icon="saveFile" label={strings.saveFile} disabled={busy} onClick={() => choose(onSave)} />
           {onChangePassword && (
             <MenuItem
               icon="changePassword"

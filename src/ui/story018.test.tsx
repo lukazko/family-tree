@@ -59,6 +59,7 @@ describe('the toolbar (AC1, AC8)', () => {
     strings.fileMenu,
     strings.newTree,
     strings.openFile,
+    strings.saveFile,
     '[line]',
     strings.savePlain,
     strings.saveFile,
@@ -102,17 +103,35 @@ describe('the menu (AC2, AC12)', () => {
 
     expect(html).toContain('aria-haspopup="menu" aria-expanded="false"')
     expect(html).toMatch(/role="menu"[^>]*hidden=""/)
-    expect(items(html)).toHaveLength(4)
+    expect(items(html)).toHaveLength(5)
     for (const tag of items(html)) expect(tag).toContain('tabindex="-1"')
   })
 
-  it('offers changing the password after opening the file, and saving unencrypted as the quiet item', () => {
+  it('offers saving after opening the file, then changing the password, and saving unencrypted as the quiet item', () => {
     const menu = between(bar(false, () => {}), 'role="menu"', 'type="file"')
 
-    expect(parts(menu)).toEqual([strings.newTree, strings.openFile, strings.changePassword, '[line]', strings.savePlain])
+    expect(parts(menu)).toEqual([
+      strings.newTree,
+      strings.openFile,
+      strings.saveFile,
+      strings.changePassword,
+      '[line]',
+      strings.savePlain,
+    ])
     expect(menu).toMatch(new RegExp(`class="quiet"[^>]*>${strings.savePlain}<`))
-    expect(menu).not.toContain(strings.saveFile)
     expect(bar(false)).not.toContain(strings.changePassword)
+  })
+
+  it('has saving with the same icon and label as the button of the toolbar, which stays', () => {
+    const html = renderToStaticMarkup(
+      <FileBar busy={false} onNew={() => {}} onOpen={() => {}} onSave={() => {}} onSavePlain={() => {}} />,
+    )
+    const saving = [...html.matchAll(/<button[^>]*>(<svg(?:(?!<\/svg>).)*<\/svg>)([^<]*)<\/button>/g)].filter(
+      ([, , label]) => label === strings.saveFile,
+    )
+
+    expect(saving).toHaveLength(2)
+    expect(saving[0][1]).toBe(saving[1][1])
   })
 
   it('keeps the file field outside, so that it stays while the menu is closed', () => {

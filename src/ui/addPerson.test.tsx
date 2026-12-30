@@ -213,8 +213,8 @@ describe('controls', () => {
       }
     }
     click(bar.props.children)
-    // Four items of the menu and "save".
-    expect(clicked).toBe(5)
+    // Five items of the menu and the button for saving.
+    expect(clicked).toBe(6)
     expect(started).toEqual([])
   })
 

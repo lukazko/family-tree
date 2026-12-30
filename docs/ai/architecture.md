@@ -42,7 +42,7 @@ docs/stories/    user stories s AC a výsledky testů
 Zásada: logika (model, io) je nezávislá na UI a pokrytá unit testy.
 
 ## Lišta a nabídka „Soubor“
-`App` drží jedinou lištu (`.toolbar`): `FileBar` (nabídka „Soubor“ a „Uložit soubor“), „Přidat osobu“ a hledání. Hledání je v liště jen se zobrazeným stromem. Legenda (`ui/Legend.tsx`) je v hlavičce vždy, bez stromu neviditelná (`visibility: hidden`), aby se lišta po přípravě stromu neposunula.
+`App` drží jedinou lištu (`.toolbar`): `FileBar` (nabídka „Soubor“ a tlačítko „Uložit soubor“; uložení je i položkou nabídky se stejným `onSave`), „Přidat osobu“ a hledání. Hledání je v liště jen se zobrazeným stromem. Legenda (`ui/Legend.tsx`) je v hlavičce vždy, bez stromu neviditelná (`visibility: hidden`), aby se lišta po přípravě stromu neposunula.
 
 - Lišta je mimo `TreeContent` (ten má `key={shown.id}`), aby její tlačítka po otevření souboru neztratila fokus.
 - Co lišta potřebuje od stromu, dostane přes `ref` (`TreeHandle` v `ui/TreeView.tsx`: `goTo`, `closeDetail`). Hledání má `key={shown.id}`, takže se s novým stromem vymaže.

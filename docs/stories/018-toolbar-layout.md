@@ -14,7 +14,7 @@ Dnes jsou nad stromem tři řádky: hlavička, lišta souboru (4–5 tlačítek)
 V přískoku (ve znění doporučených variant H1–H4, všechny A):
 - hlavička: název, odkud data jsou, „Neuložené změny“ a vpravo legenda čar,
 - jedna lišta: „Soubor ▾“, „Uložit soubor“, „Přidat osobu“, „Hledat osobu“,
-- nabídka „Soubor“: „Nový rodokmen“, „Otevřít soubor“, „Změnit heslo“, oddělovač, „Uložit bez šifrování“,
+- nabídka „Soubor“: „Nový rodokmen“, „Otevřít soubor“, „Uložit soubor“, „Změnit heslo“, oddělovač, „Uložit bez šifrování“,
 - přiblížení, oddálení a celý strom jako tři tlačítka v levém dolním rohu plochy.
 
 **Není v přískoku:**
@@ -51,14 +51,14 @@ Výchozí stav: sestavená aplikace (`npm run build`, `npm run preview`) s ukáz
 4. S otevřeným detailem otevřít nabídku a stisknout Escape → zavře se jen nabídka; další Escape zavře detail.
 5. S neuloženou změnou: z nabídky „Nový rodokmen“ a „Otevřít soubor“ → dotaz; „Zrušit“ nic nezmění, fokus na „Soubor“. „Zahodit“ pokračuje.
 6. „Otevřít soubor“ a zrušit okno výběru; poté otevřít zašifrovaný soubor a dialog hesla zrušit; neplatný soubor z `examples/` → fokus na „Soubor“, u neplatného souboru hlášení, které jde zavřít.
-7. Uložit s heslem → v nabídce přibude „Změnit heslo“; změnit heslo a zrušit dialog; „Uložit bez šifrování“ zrušit i potvrdit → stáhne se jen po potvrzení, fokus na „Soubor“.
+7. Uložit s heslem z nabídky „Soubor“ → dialog hesla a stažení jako z tlačítka v liště, fokus na „Soubor“; v nabídce přibude „Změnit heslo“; změnit heslo a zrušit dialog; „Uložit bez šifrování“ zrušit i potvrdit → stáhne se jen po potvrzení, fokus na „Soubor“.
 8. Obnovit stránku a hned otevřít nabídku (stav přípravy; chybu rozvržení ověří automatický test) → položky nedostupné, nic nespustí; po přípravě fungují.
 9. „+“, „−“ a „celý strom“ v rohu, také s otevřeným detailem, a klávesy +, −, 0 na ploše → stejné chování jako dosud, detail se nezavře.
 10. Okno 800 × 600 a šířka 600 px, dlouhý název souboru, otevřený detail, nabídka a hledání `vzorn` → AC13.
 11. S neuloženou změnou zavřít záložku s otevřenou nabídkou → varování prohlížeče.
 
 ## Technický návrh (stručně)
-- `ui/FileBar.tsx`: tlačítko „Soubor“ s nabídkou (vzor menu button), „Uložit soubor“ vedle. Rozhraní `Props` zachovat (testy komponentu nahrazují). Logiku kláves jako čistou funkci (obdoba `searchState.ts`).
+- `ui/FileBar.tsx`: tlačítko „Soubor“ s nabídkou (vzor menu button), „Uložit soubor“ vedle i jako položka nabídky (stejné `onSave`, `opener` je tlačítko „Soubor“). Rozhraní `Props` zachovat (testy komponentu nahrazují). Logiku kláves jako čistou funkci (obdoba `searchState.ts`).
 - Lištu drží `App`, mimo `TreeContent` s `key={shown.id}`, jinak se po otevření souboru znovu vytvoří a ztratí fokus. Hledání potřebuje `goTo` z `TreeView` (např. přes ref) a s novým stromem se má vymazat jako dosud.
 - `ui/TreeView.tsx`: tlačítka měřítka jako sourozenec plochy `.stage` (ne potomek, jinak je zachytí tažení), legenda se přesune do hlavičky.
 - `ui/styles.css`: nabídka a plovoucí tlačítka; styl hlavního a nenápadného tlačítka třídou místo pozice (upravit i `conventions.md`).
@@ -75,7 +75,7 @@ Po přískoku doplnit `architecture.md` (lišta, nabídka) a `conventions.md`.
 
 ## Bezpečnostní poznámky
 - Šifrování, CSP ani práce se soubory se nemění; ikonky jsou dál vlastní inline SVG.
-- „Uložit bez šifrování“ zůstává oddělené, se stejným potvrzením a fokusem na bezpečné volbě; „Uložit soubor“ je viditelné, aby bylo šifrované uložení nejsnazší.
+- „Uložit bez šifrování“ zůstává oddělené, se stejným potvrzením a fokusem na bezpečné volbě; tlačítko „Uložit soubor“ je viditelné, aby bylo šifrované uložení nejsnazší.
 - Soubor návrhu je samostatná ukázka se smyšlenými jmény, do aplikace se nesestavuje.
 
 ## Body k rozhodnutí
@@ -103,7 +103,7 @@ Varianty jsou nakreslené v návrhu pod stejným označením. Kritéria výše p
 - B: plovoucí v levém horním rohu plochy. Je u čar, ale může zakrýt karty.
 - Doporučení: A.
 
-Rozhodnutí uživatele (2026-12-30): H1 A, H2 A, H3 A, H4 A („vše podle doporučení“). AC platí beze změny.
+Rozhodnutí uživatele (2026-12-30): H1 A, H2 A, H3 A, H4 A („vše podle doporučení“). AC platí beze změny. Po uživatelském testu se H1 změnilo na C (viz „Rozhodnutí uživatele“ na konci).
 
 ## Implementační poznámky
 **Co a proč**
@@ -114,6 +114,8 @@ Rozhodnutí uživatele (2026-12-30): H1 A, H2 A, H3 A, H4 A („vše podle dopor
 - Hlavní a nenápadné tlačítko má třídu místo selektoru podle pozice.
 - Nabídka se zavře i tehdy, když fokus převezme něco jiného (typicky dialog během otevírání souboru). Ztráta fokusu „do ničeho“ (klik na tlačítko v Safari a Firefoxu) ji nezavírá.
 - V okně užším než 800 px má hledání vlastní řádek a oddělovač před ním se skryje (jen CSS).
+
+**Po uživatelském testu (AC2):** „Uložit soubor“ je i položkou nabídky mezi „Otevřít soubor“ a „Změnit heslo“, se stejnou ikonkou, popiskem a `onSave` jako tlačítko v liště. Jako `opener` dostane tlačítko „Soubor“, takže se na něj po uložení nebo zrušeném dialogu hesla vrátí fokus. Nedostupnost a klávesy má společné s ostatními položkami. Návrh `018-mockup.html` zůstal beze změny, položku neukazuje. Recenze a výsledek testování níže jsou z doby před touto úpravou. Po úpravě prošly lint, typecheck, testy 764/764 a build; v bezhlavém Edge v 800 × 600 ověřeno spuštění položky klávesnicí, dialog hesla, návrat fokusu na „Soubor“ po jeho zrušení a nabídka celá v okně.
 
 **Nad rámec znění AC (kvůli scénáři 4):** Escape na tlačítku „Soubor“ se zavřenou nabídkou zavře detail. Bez toho by po zavření nabídky druhý Escape neudělal nic, protože fokus je mimo plochu a detail.
 
@@ -196,7 +198,7 @@ Spuštění: `npm run build`, pak `npm run preview` a otevřít adresu, kterou p
 4. Otevřete detail osoby, pak nabídku: první Escape zavře nabídku, druhý detail.
 5. Přidejte osobu, pak „Soubor“ a „Nový rodokmen“: má přijít dotaz na zahození, „Zrušit“ nic nezmění.
 6. „Soubor“ a „Otevřít soubor“: okno výběru zavřete bez výběru, potom otevřete `examples/004/chyba-neni-json.json` a hlášení zavřete.
-7. „Uložit soubor“ se zkušebním heslem: v nabídce přibude „Změnit heslo“. Vyzkoušejte „Uložit bez šifrování“, zrušit i potvrdit.
+7. „Soubor“ a „Uložit soubor“ se zkušebním heslem (stejně funguje tlačítko v liště): po uložení je fokus na „Soubor“ a v nabídce přibude „Změnit heslo“. Vyzkoušejte „Uložit bez šifrování“, zrušit i potvrdit.
 8. Vyzkoušejte tlačítka přiblížení, také s otevřeným detailem.
 9. Zúžete okno (zhruba na polovinu obrazovky) a hledejte `vzorn`: nic nemá být uříznuté ani mimo okno.
 10. S neuloženou změnou zkuste zavřít záložku: prohlížeč má varovat.

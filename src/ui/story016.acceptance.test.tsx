@@ -34,8 +34,8 @@ describe('the icons of the file bar', () => {
   it('are one in every button and hidden from a screen reader', () => {
     const buttons = [...render(true).matchAll(/<button[^>]*>(.*?)<\/button>/g)]
 
-    // Five actions and the button of the menu, which has an arrow after its label.
-    expect(buttons).toHaveLength(6)
+    // Six actions, saving twice, and the button of the menu, which has an arrow after its label.
+    expect(buttons).toHaveLength(7)
     for (const [, content] of buttons) {
       expect(content).toMatch(/^<svg class="icon"[^>]*aria-hidden="true"[^>]*>.*<\/svg>[^<]+(<span aria-hidden="true">.<\/span>)?$/)
     }
